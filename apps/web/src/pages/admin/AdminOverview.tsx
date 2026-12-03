@@ -73,10 +73,55 @@ import {
   Filter,
 } from 'lucide-react';
 
+type TimeFilter = 'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_MONTH' | 'ALL';
+
+function isWithinTimeFilter(item: any, filter: TimeFilter): boolean {
+  if (filter === 'ALL') return true;
+  if (!item || typeof item !== 'object') return false;
+
+  const rawDate =
+    item.createdAt ||
+    item.registeredAt ||
+    item.submittedAt ||
+    item.date ||
+    item.requestedAt ||
+    item.appliedAt ||
+    item.updatedAt;
+
+  if (!rawDate) return false;
+  const parsed = new Date(rawDate).getTime();
+  if (Number.isNaN(parsed)) return false;
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+
+  switch (filter) {
+    case 'TODAY':
+      return parsed >= startOfToday && parsed < startOfTomorrow;
+    case 'YESTERDAY': {
+      const startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+      return parsed >= startOfYesterday && parsed < startOfToday;
+    }
+    case 'LAST_7_DAYS': {
+      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+      return parsed >= sevenDaysAgo && parsed < startOfTomorrow;
+    }
+    case 'LAST_30_DAYS': {
+      const thirtyDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29).getTime();
+      return parsed >= thirtyDaysAgo && parsed < startOfTomorrow;
+    }
+    case 'THIS_MONTH': {
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      return parsed >= startOfMonth && parsed < startOfTomorrow;
+    }
+    default:
+      return true;
+  }
+}
+
 export const AdminOverview: React.FC = () => {
-  const [timeFilter, setTimeFilter] = useState<
-    'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'THIS_MONTH' | 'ALL'
-  >('THIS_MONTH');
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>('ALL');
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [showClearModal, setShowClearModal] = useState(false);
@@ -104,17 +149,47 @@ export const AdminOverview: React.FC = () => {
     };
   }, []);
 
-  // Live Database Stores
-  const customers = useMemo(() => getRegisteredCustomers(), [refreshKey]);
-  const architects = useMemo(() => getArchitectAccounts(), [refreshKey]);
-  const interiorDesigners = useMemo(() => getInteriorDesignerAccounts(), [refreshKey]);
-  const requests = useMemo(() => getPlatformRequests(), [refreshKey]);
-  const bookings = useMemo(() => getPlatformBookings(), [refreshKey]);
-  const projects = useMemo(() => getExecutionProjects(), [refreshKey]);
-  const supportTickets = useMemo(() => getPlatformSupportTickets(), [refreshKey]);
-  const auditLogs = useMemo(() => getPlatformAuditLogs(), [refreshKey]);
-  const vendorOrders = useMemo(() => getVendorOrders(), [refreshKey]);
-  const vendorPayouts = useMemo(() => getVendorPayouts(), [refreshKey]);
+  // Live Database Stores (filtered by active timeFilter)
+  const customers = useMemo(
+    () => getRegisteredCustomers().filter((c) => isWithinTimeFilter(c, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const architects = useMemo(
+    () => getArchitectAccounts().filter((a) => isWithinTimeFilter(a, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const interiorDesigners = useMemo(
+    () => getInteriorDesignerAccounts().filter((d) => isWithinTimeFilter(d, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const requests = useMemo(
+    () => getPlatformRequests().filter((r) => isWithinTimeFilter(r, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const bookings = useMemo(
+    () => getPlatformBookings().filter((b) => isWithinTimeFilter(b, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const projects = useMemo(
+    () => getExecutionProjects().filter((p) => isWithinTimeFilter(p, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const supportTickets = useMemo(
+    () => getPlatformSupportTickets().filter((t) => isWithinTimeFilter(t, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const auditLogs = useMemo(
+    () => getPlatformAuditLogs().filter((l) => isWithinTimeFilter(l, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const vendorOrders = useMemo(
+    () => getVendorOrders().filter((o) => isWithinTimeFilter(o, timeFilter)),
+    [refreshKey, timeFilter]
+  );
+  const vendorPayouts = useMemo(
+    () => getVendorPayouts().filter((vp) => isWithinTimeFilter(vp, timeFilter)),
+    [refreshKey, timeFilter]
+  );
 
   // Load Quotations from localStorage
   const quotations = useMemo(() => {
@@ -122,13 +197,13 @@ export const AdminOverview: React.FC = () => {
       const stored = localStorage.getItem('platform_quotations');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return parsed.filter((q) => isWithinTimeFilter(q, timeFilter));
       }
     } catch {
       // fallback
     }
     return [];
-  }, [refreshKey]);
+  }, [refreshKey, timeFilter]);
 
   // Load Payments from localStorage (Aggregated across material orders and quotation/request fees)
   const paymentsList = useMemo(() => {
@@ -216,7 +291,7 @@ export const AdminOverview: React.FC = () => {
 
     // 4. Financial Ledger Customer Escrow Inflows (Section 12)
     try {
-      const finPayments = getCustomerPayments();
+      const finPayments = getCustomerPayments().filter((fp) => isWithinTimeFilter(fp, timeFilter));
       finPayments.forEach((fp) => {
         list.push({
           id: `pay-fin-${fp.id}`,
@@ -239,8 +314,10 @@ export const AdminOverview: React.FC = () => {
       // ignore
     }
 
-    return list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [vendorOrders, requests, projects, refreshKey]);
+    return list
+      .filter((p) => isWithinTimeFilter(p, timeFilter))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [vendorOrders, requests, projects, refreshKey, timeFilter]);
 
   // Load Payouts for Disbursements Review Table
   const payoutsList = useMemo(() => {
@@ -257,7 +334,7 @@ export const AdminOverview: React.FC = () => {
     }> = [];
 
     try {
-      const archPayouts = getArchitectPayouts();
+      const archPayouts = getArchitectPayouts().filter((p) => isWithinTimeFilter(p, timeFilter));
       archPayouts.forEach((p) => {
         list.push({
           id: p.id,
@@ -289,8 +366,10 @@ export const AdminOverview: React.FC = () => {
       });
     } catch {}
 
-    return list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [vendorPayouts, refreshKey]);
+    return list
+      .filter((p) => isWithinTimeFilter(p, timeFilter))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [vendorPayouts, refreshKey, timeFilter]);
 
   // All 15 Master KPIs calculated directly from actual state
   const metrics = useMemo(() => {
@@ -409,7 +488,7 @@ export const AdminOverview: React.FC = () => {
 
     // Add pending financial ledger architect payouts (Section 13)
     try {
-      const finPayouts = getArchitectPayouts();
+      const finPayouts = getArchitectPayouts().filter((fp) => isWithinTimeFilter(fp, timeFilter));
       const pendingFinPayouts = finPayouts.filter(
         (fp) => fp.status === 'ELIGIBLE' || fp.status === 'PROCESSING'
       );
@@ -451,9 +530,9 @@ export const AdminOverview: React.FC = () => {
       (t) => t.status === 'OPEN' || t.status === 'IN_PROGRESS' || t.status === 'ESCALATED'
     ).length;
     try {
-      const activeDisputes = getComplaintDisputes().filter(
-        (d) => d.status !== 'RESOLVED' && d.status !== 'REJECTED'
-      );
+      const activeDisputes = getComplaintDisputes()
+        .filter((d) => isWithinTimeFilter(d, timeFilter))
+        .filter((d) => d.status !== 'RESOLVED' && d.status !== 'REJECTED');
       openComplaints += activeDisputes.length;
     } catch {
       // ignore
@@ -491,6 +570,7 @@ export const AdminOverview: React.FC = () => {
     vendorOrders,
     vendorPayouts,
     supportTickets,
+    timeFilter,
   ]);
 
   // Milestones waiting for review across all projects
