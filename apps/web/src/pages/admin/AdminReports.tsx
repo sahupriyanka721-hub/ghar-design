@@ -41,6 +41,7 @@ import { getVendorOrders } from '../../data/vendorStore.js';
 import { getExecutionProjects } from '../../data/projectExecutionStore.js';
 import { getCustomerPayments, getArchitectPayouts, getFinancialLedger } from '../../data/financialLedgerStore.js';
 import { getComplaintDisputes } from '../../data/communicationDisputeStore.js';
+import { BarChartCard, DonutChartCard, TrendLineChartCard, ChartDatum } from '../../components/admin/ReportCharts.js';
 
 export type ReportSubView =
   | 'CUSTOMER_REPORTS'
@@ -341,6 +342,297 @@ export const AdminReports: React.FC = () => {
     ];
   }, [financialSummary]);
 
+  // Dynamic Chart Datasets per Report View
+  const activeReportCharts = useMemo(() => {
+    const groupByCount = (items: any[], getKey: (item: any) => string): ChartDatum[] => {
+      const counts = new Map<string, number>();
+      items.forEach((item) => {
+        const key = getKey(item) || 'Other';
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return Array.from(counts.entries())
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+    };
+
+    switch (selectedView) {
+      case 'CUSTOMER_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Customers by City"
+              subtitle="Geographic distribution of registered homeowners"
+              data={groupByCount(customers, (c) => c.city || 'Unspecified')}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Account & KYC Verification Split"
+              subtitle="Status breakdown across registered customers"
+              centerLabel="Customers"
+              data={groupByCount(customers, (c) => c.accountStatus || 'ACTIVE')}
+            />
+          ),
+        };
+
+      case 'ARCHITECT_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Architect Workload & Assignments"
+              subtitle="Assigned quotation requests per architect partner"
+              data={architects.map((a) => ({
+                label: a.fullName?.split(' ').slice(0, 2).join(' ') || a.firmName || 'Architect',
+                value: a.assignedRequestsCount || 1,
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Partner Verification Status"
+              subtitle="COA compliance & account approval status"
+              centerLabel="Architects"
+              data={groupByCount(architects, (a) => a.accountStatus || 'ACTIVE')}
+            />
+          ),
+        };
+
+      case 'QUOTATION_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Commercial RFQ Conversion Funnel"
+              subtitle="Requests ➔ Quotes Published ➔ Executed ➔ Handover"
+              data={commercialFunnel.map((stage) => ({
+                label: stage.stage.replace(/^\d+\.\s*/, '').split(' ').slice(0, 2).join(' '),
+                value: stage.count,
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Quotation Request Status"
+              subtitle="Current pipeline distribution"
+              centerLabel="Requests"
+              data={groupByCount(requests, (r) => r.status || 'SUBMITTED')}
+            />
+          ),
+        };
+
+      case 'PROJECT_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Project Budget Portfolio"
+              subtitle="Allocated construction budget across active projects"
+              valueFormatter={(v) => formatINR(v)}
+              data={executionProjects.map((p) => ({
+                label: p.name?.split(' ').slice(0, 2).join(' ') || p.id,
+                value: p.budgetPaise || 0,
+                displayValue: formatINR(p.budgetPaise || 0),
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Execution Status Breakdown"
+              subtitle="Active vs Completed vs Delayed projects"
+              centerLabel="Projects"
+              data={groupByCount(executionProjects, (p) => p.status || 'ACTIVE')}
+            />
+          ),
+        };
+
+      case 'MILESTONE_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Milestone Escrow Values"
+              subtitle="Top milestone amounts across ongoing projects"
+              valueFormatter={(v) => formatINR(v)}
+              data={allMilestones.slice(0, 8).map((m) => ({
+                label: m.phaseName.split(' ').slice(0, 2).join(' '),
+                value: m.amountPaise,
+                displayValue: formatINR(m.amountPaise),
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="IS 456 Milestone Status"
+              subtitle="Inspection & approval stage distribution"
+              centerLabel="Milestones"
+              data={groupByCount(allMilestones, (m) => m.status || 'IN_PROGRESS')}
+            />
+          ),
+        };
+
+      case 'PAYMENT_REPORTS':
+        return {
+          left: (
+            <TrendLineChartCard
+              title="Customer Escrow Payment Inflows"
+              subtitle="Recent transaction amounts collected"
+              valueFormatter={(v) => formatINR(v)}
+              data={payments.slice(0, 10).map((p) => ({
+                label: p.paymentCode || p.createdAt?.slice(5, 10) || 'PAY',
+                value: p.grossAmountPaise || 0,
+                displayValue: formatINR(p.grossAmountPaise || 0),
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Payment Status & Gateway Health"
+              subtitle="Verified collections vs pending inflows"
+              centerLabel="Payments"
+              data={groupByCount(payments, (p) => p.status || 'PENDING')}
+            />
+          ),
+        };
+
+      case 'PAYOUT_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Architect Net Payouts"
+              subtitle="Disbursements after platform fee & statutory TDS"
+              valueFormatter={(v) => formatINR(v)}
+              data={payouts.map((p) => ({
+                label: p.architectName?.split(' ').slice(0, 2).join(' ') || p.payoutCode,
+                value: p.netPayablePaise || 0,
+                displayValue: formatINR(p.netPayablePaise || 0),
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Payout Release Status"
+              subtitle="Paid vs Eligible vs Processing disbursements"
+              centerLabel="Payouts"
+              data={groupByCount(payouts, (p) => p.status || 'ELIGIBLE')}
+            />
+          ),
+        };
+
+      case 'REVENUE_REPORTS':
+        return {
+          left: (
+            <BarChartCard
+              title="Net Platform Revenue by Stream"
+              subtitle="Earnings across milestones, materials, RFQ & inspections"
+              valueFormatter={(v) => formatINR(v)}
+              data={revenueStreams.map((r) => ({
+                label: r.name.split(' ').slice(0, 2).join(' '),
+                value: r.netRevenuePaise,
+                displayValue: formatINR(r.netRevenuePaise),
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Revenue Stream Share"
+              subtitle="Contribution of each monetization channel"
+              centerLabel="Net Rev"
+              valueFormatter={(v) => formatINR(v)}
+              data={revenueStreams.map((r) => ({
+                label: r.name.split(' ').slice(0, 3).join(' '),
+                value: r.netRevenuePaise,
+                displayValue: formatINR(r.netRevenuePaise),
+              }))}
+            />
+          ),
+        };
+
+      case 'COMMISSION_REPORTS': {
+        const verified = payments.filter((p) => p.status === 'VERIFIED_SUCCESSFUL');
+        return {
+          left: (
+            <TrendLineChartCard
+              title="Platform Commission Trend (10%)"
+              subtitle="Commission earned per verified milestone payment"
+              color="#ea580c"
+              valueFormatter={(v) => formatINR(v)}
+              data={verified.slice(0, 10).map((p) => {
+                const comm = Math.round((p.grossAmountPaise || 0) * 0.1);
+                return {
+                  label: p.paymentCode || 'TXN',
+                  value: comm,
+                  displayValue: formatINR(comm),
+                };
+              })}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Commission Source Mix"
+              subtitle="Milestone fees vs Material margin vs RFQ fees"
+              centerLabel="Commission"
+              valueFormatter={(v) => formatINR(v)}
+              data={[
+                {
+                  label: 'Architecture Milestones (10%)',
+                  value: financialSummary.platformMilestoneRevenuePaise,
+                  displayValue: formatINR(financialSummary.platformMilestoneRevenuePaise),
+                },
+                {
+                  label: 'Civil Materials (5%)',
+                  value: financialSummary.platformMaterialRevenuePaise,
+                  displayValue: formatINR(financialSummary.platformMaterialRevenuePaise),
+                },
+                {
+                  label: 'RFQ Consultation Fees',
+                  value: financialSummary.requestFeesPaise,
+                  displayValue: formatINR(financialSummary.requestFeesPaise),
+                },
+              ]}
+            />
+          ),
+        };
+      }
+
+      case 'PERFORMANCE_REPORTS':
+      default:
+        return {
+          left: (
+            <BarChartCard
+              title="Partner Assignments & Activity"
+              subtitle="Active project & request load per architect"
+              data={architects.map((a) => ({
+                label: a.fullName?.split(' ').slice(0, 2).join(' ') || 'Partner',
+                value: a.assignedRequestsCount || 1,
+              }))}
+            />
+          ),
+          right: (
+            <DonutChartCard
+              title="Dispute & SLA Compliance Health"
+              subtitle="Resolution status across platform complaints"
+              centerLabel="Disputes"
+              data={
+                disputes.length > 0
+                  ? groupByCount(disputes, (d) => d.status || 'OPEN')
+                  : [{ label: 'Zero Open Disputes (100% SLA)', value: 1, color: '#059669' }]
+              }
+            />
+          ),
+        };
+    }
+  }, [
+    selectedView,
+    customers,
+    architects,
+    commercialFunnel,
+    requests,
+    executionProjects,
+    allMilestones,
+    payments,
+    payouts,
+    revenueStreams,
+    financialSummary,
+    disputes,
+  ]);
+
   // Export CSV Handler for all 10 Report Views
   const handleExportCSV = () => {
     let headers: string[] = [];
@@ -587,6 +879,12 @@ export const AdminReports: React.FC = () => {
             Clear Search
           </button>
         </div>
+      </div>
+
+      {/* ---------------- Visual Analytics Graphs (2-Column Grid) ---------------- */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {activeReportCharts.left}
+        {activeReportCharts.right}
       </div>
 
       {/* ---------------- 1. Customer Reports View ---------------- */}
