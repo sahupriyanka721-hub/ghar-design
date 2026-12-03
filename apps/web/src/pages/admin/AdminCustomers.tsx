@@ -1972,17 +1972,6 @@ export const AdminCustomers: React.FC = () => {
             <RotateCcw className={`w-3.5 h-3.5 text-slate-500 ${refreshing ? 'animate-spin text-blue-600' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
-
-          <button
-            onClick={() => {
-              setAddCustomerStep(1);
-              setShowAddModal(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs shrink-0"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Add Customer</span>
-          </button>
         </div>
       </div>
 
