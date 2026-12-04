@@ -2619,18 +2619,18 @@ export const AdminArchitects: React.FC = () => {
             )}
 
             {/* Clean Executive Architects Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
+            <div className="w-full bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="w-full overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-bold">
-                      <th className="py-3 px-3 text-center w-14">Photo</th>
-                      <th className="py-3 px-4">Architect ID</th>
-                      <th className="py-3 px-4">Firm Details</th>
-                      <th className="py-3 px-4">Email &amp; Mobile</th>
-                      <th className="py-3 px-4">Address</th>
-                      <th className="py-3 px-4">KYC Status</th>
-                      <th className="py-3 px-4">Status &amp; Actions</th>
+                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-bold text-[11px]">
+                      <th className="py-3 px-2.5 text-center w-14">Photo</th>
+                      <th className="py-3 px-3">Architect ID</th>
+                      <th className="py-3 px-3">Firm Details</th>
+                      <th className="py-3 px-3">Email &amp; Mobile</th>
+                      <th className="py-3 px-3">Address</th>
+                      <th className="py-3 px-3">KYC Status</th>
+                      <th className="py-3 px-3">Status &amp; Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -2688,7 +2688,7 @@ export const AdminArchitects: React.FC = () => {
                             </td>
 
                             {/* 2. Architect ID */}
-                            <td className="py-3.5 px-4">
+                            <td className="py-3.5 px-3">
                               <div className="flex flex-col gap-0.5">
                                 {isApproved ? (
                                   <>
@@ -2745,8 +2745,8 @@ export const AdminArchitects: React.FC = () => {
                             </td>
 
                             {/* 4. Email & Mobile */}
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-start gap-2 text-slate-700 min-w-0 max-w-[210px]">
+                            <td className="py-3.5 px-3">
+                              <div className="flex items-start gap-2 text-slate-700 min-w-0 max-w-[190px]">
                                 <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-100 mt-0.5">
                                   <Mail className="w-3.5 h-3.5" />
                                 </div>
@@ -2765,7 +2765,7 @@ export const AdminArchitects: React.FC = () => {
                             </td>
 
                             {/* 5. Address */}
-                            <td className="py-3.5 px-4 min-w-[180px] max-w-[240px]">
+                            <td className="py-3.5 px-3 max-w-[210px]">
                               <div className="flex items-start gap-1.5 text-slate-700">
                                 <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
                                 <div className="min-w-0">
@@ -2780,8 +2780,8 @@ export const AdminArchitects: React.FC = () => {
                             </td>
 
                             {/* 6. KYC Status */}
-                            <td className="py-3.5 px-4">
-                              <div className="flex flex-col gap-1.5 min-w-[135px]">
+                            <td className="py-3.5 px-3">
+                              <div className="flex flex-col gap-1.5">
                                 <div>
                                   {(() => {
                                     const coaDoc = arch.documents?.find(
@@ -2864,7 +2864,7 @@ export const AdminArchitects: React.FC = () => {
                             </td>
 
                             {/* 7. Status & Tailored Actions */}
-                            <td className="py-3.5 px-4">
+                            <td className="py-3.5 px-3">
                               <div className="flex flex-col gap-1.5 items-start">
                                 <span
                                   className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
@@ -2906,19 +2906,6 @@ export const AdminArchitects: React.FC = () => {
                                     className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold transition shadow-2xs"
                                   >
                                     Reactivate Partner
-                                  </button>
-                                )}
-
-                                {isPending && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleApprove(arch.id);
-                                    }}
-                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold transition shadow-2xs"
-                                  >
-                                    Approve Partner ✓
                                   </button>
                                 )}
                               </div>
