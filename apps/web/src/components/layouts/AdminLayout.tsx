@@ -408,9 +408,6 @@ export const AdminLayout: React.FC = () => {
     user.role === 'ADMIN' &&
     (!configuredPhone || userPhone === configuredPhone || userPhone === '8319955741' || Boolean(getAdminByPhone(userPhone)))
   );
-  if (!isAuthorizedAdmin) {
-    return <AdminAuthGate />;
-  }
 
   const handleAdminSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -816,6 +813,11 @@ export const AdminLayout: React.FC = () => {
   }, [location.pathname]);
 
   const currentRoleMeta = ADMIN_ROLE_DEFINITIONS[activeRole] || ADMIN_ROLE_DEFINITIONS.SUPER_ADMIN;
+
+  if (!isAuthorizedAdmin) {
+    return <AdminAuthGate />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#edf4fc] via-[#f7faff] to-[#edf4fc]/70 flex flex-col font-sans">
       {/* ---------------- ADMIN TOP NAVBAR (Light Blue Glassmorphic & Logo Colors) ---------------- */}
