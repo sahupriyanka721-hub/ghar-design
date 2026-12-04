@@ -1858,18 +1858,6 @@ export const ArchitectProfileWizard: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    value={personal.dob}
-                    onChange={(e) => setPersonal({ ...personal, dob: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white text-slate-800"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Gender
                   </label>
                   <select
@@ -3962,8 +3950,8 @@ export const ArchitectProfileWizard: React.FC = () => {
                       <strong className="text-navy-950 text-xs">{personal.email || '—'}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Date of Birth & Gender:</span>
-                      <strong className="text-navy-950 text-xs">{personal.dob || '—'} ({personal.gender || '—'})</strong>
+                      <span className="text-slate-500 block text-[11px]">Gender:</span>
+                      <strong className="text-navy-950 text-xs">{personal.gender || '—'}</strong>
                     </div>
                     <div>
                       <span className="text-slate-500 block text-[11px]">Academic Degree:</span>
