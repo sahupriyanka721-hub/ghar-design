@@ -265,7 +265,7 @@ export const MySubmittedQuotations: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => handleDownloadPdf(activeQuote)}
+              onClick={() => window.print()}
               className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
               title="Print or Save as PDF"
             >
