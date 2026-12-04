@@ -132,7 +132,7 @@ export const AdminOverview: React.FC = () => {
 
   const { success, error: toastError } = useToast();
   const activeRole = getActiveAdminRole();
-  const roleMeta = ADMIN_ROLES_V2[activeRole];
+  const roleMeta = ADMIN_ROLES_V2[activeRole] || ADMIN_ROLES_V2.SUPER_ADMIN;
 
   // Refresh trigger listeners
   useEffect(() => {
@@ -222,8 +222,8 @@ export const AdminOverview: React.FC = () => {
     // 1. Material Orders
     vendorOrders.forEach((order) => {
       list.push({
-        id: `pay-order-${order.id}`,
-        code: order.orderCode || `ORD-${order.id.slice(0, 6)}`,
+        id: `pay-order-${order.id || Math.random()}`,
+        code: order.orderCode || `ORD-${String(order.id || '').slice(0, 6)}`,
         payerName: order.customerName || 'Customer',
         payerPhone: order.customerPhone || '',
         purpose: 'Building Materials & Fittings',
@@ -243,8 +243,8 @@ export const AdminOverview: React.FC = () => {
     requests.forEach((req) => {
       if (req.quoteFeePaise || req.isFeePaid) {
         list.push({
-          id: `pay-req-${req.id}`,
-          code: `PAY-REQ-${req.requestCode || req.id.slice(0, 6)}`,
+          id: `pay-req-${req.id || Math.random()}`,
+          code: `PAY-REQ-${req.requestCode || String(req.id || '').slice(0, 6)}`,
           payerName: req.customerName,
           payerPhone: req.customerPhone,
           purpose: `Design Consultation Fee (${req.categorySlug || 'Architecture'})`,
@@ -298,16 +298,16 @@ export const AdminOverview: React.FC = () => {
           code: fp.paymentCode,
           payerName: fp.customerName,
           payerPhone: fp.customerPhone || '',
-          purpose: `${fp.purpose.replace(/_/g, ' ')} (${fp.projectTitle})`,
-          amountPaise: fp.grossAmountPaise,
+          purpose: `${String(fp.purpose || 'ESCROW_PAYMENT').replace(/_/g, ' ')} (${fp.projectTitle || 'Project'})`,
+          amountPaise: fp.grossAmountPaise || 0,
           status:
             fp.status === 'VERIFIED_SUCCESSFUL'
               ? 'PAYMENT_SUCCESSFUL'
               : fp.status === 'REFUNDED'
               ? 'REFUNDED'
               : 'PENDING_COLLECTION',
-          date: fp.createdAt,
-          method: fp.paymentMethod.replace(/_/g, ' '),
+          date: fp.createdAt || new Date().toISOString(),
+          method: String(fp.paymentMethod || 'ONLINE').replace(/_/g, ' '),
         });
       });
     } catch (e) {
@@ -353,8 +353,8 @@ export const AdminOverview: React.FC = () => {
     try {
       vendorPayouts.forEach((vp) => {
         list.push({
-          id: vp.id,
-          code: vp.payoutCode || `VP-${vp.id.slice(0, 6)}`,
+          id: vp.id || `vp-${Math.random()}`,
+          code: vp.payoutCode || `VP-${String(vp.id || '').slice(0, 6)}`,
           payeeName: vp.vendorName || 'Building Materials Vendor',
           payeeRole: 'Material Vendor',
           purpose: vp.notes || 'Vendor Material Fulfillment',

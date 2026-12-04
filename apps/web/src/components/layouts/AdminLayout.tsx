@@ -1132,7 +1132,7 @@ export const AdminLayout: React.FC = () => {
 
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-[#edf4fc] via-[#f7faff] to-[#edf4fc]/70">
-          <SectionErrorBoundary sectionName="Admin Console" fallbackUrl="/admin">
+          <SectionErrorBoundary key={`${location.pathname}${location.search}`} sectionName="Admin Console" fallbackUrl="/admin">
             <Outlet />
           </SectionErrorBoundary>
         </main>
