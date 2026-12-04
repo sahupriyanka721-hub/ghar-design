@@ -246,9 +246,9 @@ export const MySubmittedQuotations: React.FC = () => {
     const advanceAmount = Math.round((totalAmount * advancePercentage) / 100);
 
     return (
-      <div className="max-w-5xl mx-auto space-y-6 pb-16 font-sans animate-in fade-in duration-200">
+      <div className="max-w-5xl mx-auto space-y-6 pb-16 print:pb-0 font-sans animate-in fade-in duration-200">
         {/* Navigation Breadcrumb Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
           <div className="flex items-center gap-3">
             <button
               onClick={handleCloseFullView}
@@ -329,7 +329,7 @@ export const MySubmittedQuotations: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDownloadPdf(activeQuote)}
-                      className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                      className="print:hidden px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                       title="Download Official Spec PDF"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -541,7 +541,7 @@ export const MySubmittedQuotations: React.FC = () => {
           )}
 
           {/* Bottom Action Footer */}
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="print:hidden pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <button
               onClick={handleCloseFullView}
               className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition cursor-pointer"
@@ -553,7 +553,7 @@ export const MySubmittedQuotations: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => handleDownloadPdf(activeQuote)}
+                onClick={() => window.print()}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition cursor-pointer"
               >
                 <Printer className="w-4 h-4 text-slate-500" />

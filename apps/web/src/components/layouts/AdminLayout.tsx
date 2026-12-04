@@ -821,7 +821,7 @@ export const AdminLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#edf4fc] via-[#f7faff] to-[#edf4fc]/70 flex flex-col font-sans">
       {/* ---------------- ADMIN TOP NAVBAR (Light Blue Glassmorphic & Logo Colors) ---------------- */}
-        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-xl text-slate-900 h-16 flex items-center justify-between px-4 sm:px-6 shadow-2xs border-b border-blue-200/80">
+        <header className="print:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-xl text-slate-900 h-16 flex items-center justify-between px-4 sm:px-6 shadow-2xs border-b border-blue-200/80">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -987,7 +987,7 @@ export const AdminLayout: React.FC = () => {
 
         {/* Dedicated Admin Sidebar matching InteriorDesignerLayout */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-30 w-64 sm:w-68 bg-white border-r border-blue-100 shadow-sm flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
+          className={`print:hidden fixed lg:static inset-y-0 left-0 z-30 w-64 sm:w-68 bg-white border-r border-blue-100 shadow-sm flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

@@ -1152,7 +1152,7 @@ export const ProfessionalLayout: React.FC = () => {
 
       {/* ---------------- PROFESSIONAL TOP NAVBAR ---------------- */}
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-800 border-b border-sky-200 shadow-xs h-16 flex items-center justify-between px-4 sm:px-6">
+      <header className="print:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-800 border-b border-sky-200 shadow-xs h-16 flex items-center justify-between px-4 sm:px-6">
 
         <div className="flex items-center gap-3">
 
@@ -1421,7 +1421,7 @@ export const ProfessionalLayout: React.FC = () => {
 
         <aside
 
-          className={`fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-white border-r border-sky-200 text-slate-700 flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0 ${
+          className={`print:hidden fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-64 bg-white border-r border-sky-200 text-slate-700 flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0 ${
 
             sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
 
@@ -1583,11 +1583,11 @@ export const ProfessionalLayout: React.FC = () => {
 
         {/* Main Content Area */}
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full print:p-0 print:overflow-visible">
 
           {/* Real Architect Governance Status Banner */}
           {archRecord && archRecord.accountStatus === 'PENDING_APPROVAL' && (
-            <div className="mb-6 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="print:hidden mb-6 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5 text-amber-600 animate-spin-slow" />
@@ -1614,7 +1614,7 @@ export const ProfessionalLayout: React.FC = () => {
           )}
 
           {archRecord && (archRecord.accountStatus === 'APPROVED' || archRecord.isVerified) && (
-            <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="print:hidden mb-6 p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div>
