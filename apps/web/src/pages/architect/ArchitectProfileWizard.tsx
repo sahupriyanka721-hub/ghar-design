@@ -195,7 +195,7 @@ export const ArchitectProfileWizard: React.FC = () => {
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const totalSteps = 7;
+  const totalSteps = 8;
 
   // Form State
   const [bank, setBank] = useState({
@@ -1670,7 +1670,8 @@ export const ArchitectProfileWizard: React.FC = () => {
     { num: 4, label: 'Portfolio', icon: ImageIcon },
     { num: 5, label: 'KYC Docs', icon: FileCheck2 },
     { num: 6, label: 'Bank & Cheque', icon: CreditCard },
-    { num: 7, label: 'Review & Submit', icon: ShieldCheck },
+    { num: 7, label: 'Service Areas', icon: MapPin },
+    { num: 8, label: 'Final Review', icon: ShieldCheck },
   ];
 
   return (
@@ -3638,16 +3639,16 @@ export const ArchitectProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ---------------- STEP 7: SERVICE CITIES & REVIEW SUBMIT ---------------- */}
+          {/* ---------------- STEP 7: SERVICE COVERAGE AREAS ---------------- */}
           {currentStep === 7 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-sky-600" />
-                  <span>Step 7: Service Coverage Areas & Final Review</span>
+                  <MapPin className="w-5 h-5 text-sky-600" />
+                  <span>Step 7: Service Coverage Areas</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Confirm your operating geographic regions and review your profile summary before dispatching for verification.
+                  Select your operating cities, localities, and remote consultation preferences where your firm takes up architectural projects.
                 </p>
               </div>
 
@@ -3890,9 +3891,24 @@ export const ArchitectProfileWizard: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {/* ---------------- STEP 8: FINAL REVIEW & SUBMIT ---------------- */}
+          {currentStep === 8 && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-sky-600" />
+                  <span>Step 8: Final Review & Submit</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Review your complete profile summary below before dispatching your application for verification.
+                </p>
+              </div>
 
               {/* ================= COMPREHENSIVE APPLICATION REVIEW ================= */}
-              <div className="space-y-6 pt-4 border-t border-slate-200">
+              <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
                   <div>
                     <h4 className="text-base font-black text-navy-950 flex items-center gap-2">
