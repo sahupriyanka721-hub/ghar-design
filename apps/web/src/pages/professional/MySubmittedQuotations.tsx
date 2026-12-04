@@ -262,24 +262,6 @@ export const MySubmittedQuotations: React.FC = () => {
               {activeQuote.quotationCode || activeQuote.id}
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => window.print()}
-              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-              title="Print or Save as PDF"
-            >
-              <Printer className="w-4 h-4 text-slate-500" />
-              <span>Print / Save PDF</span>
-            </button>
-            <button
-              onClick={() => handleDownloadPdf(activeQuote)}
-              className="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download Spec PDF</span>
-            </button>
-          </div>
         </div>
 
         {/* Executive Hero Card */}
@@ -325,16 +307,6 @@ export const MySubmittedQuotations: React.FC = () => {
                       <MapPin className="w-3.5 h-3.5 text-rose-500" />
                       <span>{customerInfo.city}</span>
                     </span>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadPdf(activeQuote)}
-                      className="print:hidden px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
-                      title="Download Official Spec PDF"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download Spec PDF</span>
-                    </button>
                   </div>
                 </div>
               </div>
@@ -557,7 +529,7 @@ export const MySubmittedQuotations: React.FC = () => {
                 className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition cursor-pointer"
               >
                 <Printer className="w-4 h-4 text-slate-500" />
-                <span>Print Document</span>
+                <span>Print / Save PDF</span>
               </button>
 
               <button
