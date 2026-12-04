@@ -1706,12 +1706,12 @@ export const ArchitectProfileWizard: React.FC = () => {
             Build Your Architectural Practice Profile
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Complete the 7 sections below to submit your credentials to our Operations Governance Desk.
+            Complete the 8 sections below to submit your credentials to our Operations Governance Desk.
           </p>
         </div>
 
         {/* Step Indicator Navigation Pills */}
-        <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
           {stepsList.map((s) => {
             const isDone = s.num < currentStep;
             const isCurrent = s.num === currentStep;
