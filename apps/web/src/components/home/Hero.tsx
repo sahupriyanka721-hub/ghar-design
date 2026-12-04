@@ -395,11 +395,11 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative w-full"
           >
-            {/* Visualizer Shell (Frosted Glass & Luxury Border) */}
-            <div className="bg-white/85 backdrop-blur-2xl rounded-3xl p-2.5 sm:p-3 border border-blue-100/90 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.15)] relative overflow-hidden transition-all duration-300 hover:shadow-2xl">
+            {/* Visualizer Shell (Frosted Glass & Luxury Border - Portrait Frame) */}
+            <div className="bg-white/85 backdrop-blur-2xl rounded-3xl p-2.5 sm:p-3 border border-blue-100/90 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.15)] relative overflow-hidden transition-all duration-300 hover:shadow-2xl max-w-[420px] mx-auto">
               
-              {/* Automatic Sliding Visual Display Frame - Text-Free, Larger Image, Non-stop Auto Transition */}
-              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] border border-blue-200/80 shadow-inner group">
+              {/* Automatic Sliding Visual Display Frame - Portrait Aspect Ratio */}
+              <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] border border-blue-200/80 shadow-inner group">
                 
                 {/* Auto-Slide Progress Bar */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-black/30 z-30 overflow-hidden">
