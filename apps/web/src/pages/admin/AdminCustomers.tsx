@@ -656,6 +656,12 @@ export const AdminCustomers: React.FC = () => {
     return matchesSearch && matchesStatus;
   }).sort((a, b) => new Date(b.registeredAt || 0).getTime() - new Date(a.registeredAt || 0).getTime());
 
+  // Counts for quick filter pills (must run before any early return)
+  const activeCount = useMemo(() => customers.filter((c) => c.status === 'ACTIVE').length, [customers]);
+  const verifiedCount = useMemo(() => customers.filter((c) => c.status === 'VERIFIED').length, [customers]);
+  const suspendedCount = useMemo(() => customers.filter((c) => c.status === 'SUSPENDED').length, [customers]);
+  const blockedCount = useMemo(() => customers.filter((c) => c.status === 'BLOCKED').length, [customers]);
+
   // =========================================================================
   // 1. FULL-PAGE CUSTOMER PROFILE VIEW (Section 6 Specification)
   // =========================================================================
@@ -1906,12 +1912,6 @@ export const AdminCustomers: React.FC = () => {
       </div>
     );
   }
-
-  // Counts for quick filter pills
-  const activeCount = useMemo(() => customers.filter((c) => c.status === 'ACTIVE').length, [customers]);
-  const verifiedCount = useMemo(() => customers.filter((c) => c.status === 'VERIFIED').length, [customers]);
-  const suspendedCount = useMemo(() => customers.filter((c) => c.status === 'SUSPENDED').length, [customers]);
-  const blockedCount = useMemo(() => customers.filter((c) => c.status === 'BLOCKED').length, [customers]);
 
   // =========================================================================
   // 2. MAIN CUSTOMER DIRECTORY TABLE (Section 6 Specification)
