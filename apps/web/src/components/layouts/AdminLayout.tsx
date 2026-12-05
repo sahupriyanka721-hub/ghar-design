@@ -554,7 +554,18 @@ export const AdminLayout: React.FC = () => {
         { label: 'Quotation History', path: '/admin/quotations?view=HISTORY', view: 'HISTORY' },
       ],
     },
-    { label: 'Cost Estimator Rates Matrix', path: '/admin/calculator', icon: Calculator },
+    {
+      label: 'Cost Estimator Rates Matrix',
+      path: '/admin/calculator',
+      icon: Calculator,
+      subItems: [
+        { label: 'Material Rate Cards', path: '/admin/calculator?view=RATES', view: 'RATES' },
+        { label: 'Construction Packages', path: '/admin/calculator?view=PACKAGES', view: 'PACKAGES' },
+        { label: 'City Multipliers', path: '/admin/calculator?view=CITIES', view: 'CITIES' },
+        { label: 'Customer Inquiries', path: '/admin/calculator?view=ESTIMATES', view: 'ESTIMATES' },
+        { label: 'Admin Instant Simulator', path: '/admin/calculator?view=SIMULATOR', view: 'SIMULATOR' },
+      ],
+    },
     { label: 'Service & Category Pricing', path: '/admin/services-config?view=PRICING_CONFIGURATION', icon: Layers },
     {
       label: 'Project Management',

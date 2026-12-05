@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useToast } from '../../context/ToastContext.js';
 import { formatINR } from '../../lib/utils.js';
@@ -100,8 +101,21 @@ const INITIAL_ESTIMATES: SavedEstimate[] = [];
 
 export const AdminCostCalculator: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  type CalcTab = 'RATES' | 'PACKAGES' | 'CITIES' | 'ESTIMATES' | 'SIMULATOR';
+  const validTabs: CalcTab[] = ['RATES', 'PACKAGES', 'CITIES', 'ESTIMATES', 'SIMULATOR'];
+  const urlView = searchParams.get('view') as CalcTab | null;
 
-  const [activeTab, setActiveTab] = useState<'RATES' | 'PACKAGES' | 'CITIES' | 'ESTIMATES' | 'SIMULATOR'>('RATES');
+  const [activeTab, setActiveTab] = useState<CalcTab>(
+    urlView && validTabs.includes(urlView) ? urlView : 'RATES'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view') as CalcTab | null;
+    if (v && validTabs.includes(v)) {
+      setActiveTab(v);
+    }
+  }, [searchParams]);
   const [materialRates, setMaterialRates] = useState<MaterialRate[]>(() => {
     const saved = localStorage.getItem('gd_admin_material_rates');
     return saved ? JSON.parse(saved) : DEFAULT_MATERIAL_RATES;
@@ -298,7 +312,10 @@ export const AdminCostCalculator: React.FC = () => {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => {
+                setActiveTab(tab.id as CalcTab);
+                setSearchParams({ view: tab.id });
+              }}
               className={`py-3.5 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition -mb-px ${
                 isActive
                   ? 'border-amber-500 text-amber-600'
