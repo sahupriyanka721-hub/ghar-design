@@ -780,7 +780,19 @@ export const AdminLayout: React.FC = () => {
         { label: 'Notification History', path: '/admin/notifications?view=NOTIFICATION_HISTORY', view: 'NOTIFICATION_HISTORY' },
       ],
     },
-    { label: 'Coupons & Promotional Engine', path: '/admin/coupons', icon: Tag },
+    {
+      label: 'Coupons & Promotional Engine',
+      path: '/admin/coupons',
+      icon: Tag,
+      subItems: [
+        { label: 'All Coupons', path: '/admin/coupons?view=ALL', view: 'ALL' },
+        { label: 'Active Campaigns', path: '/admin/coupons?view=ACTIVE', view: 'ACTIVE' },
+        { label: 'Inactive / Expired', path: '/admin/coupons?view=INACTIVE', view: 'INACTIVE' },
+        { label: 'Service Coupons', path: '/admin/coupons?view=SERVICES', view: 'SERVICES' },
+        { label: 'Material Store Coupons', path: '/admin/coupons?view=MATERIALS', view: 'MATERIALS' },
+        { label: 'Interior Design Coupons', path: '/admin/coupons?view=DESIGN', view: 'DESIGN' },
+      ],
+    },
     { label: 'Territory & Coverage Locations', path: '/admin/locations', icon: MapPin },
     {
       label: 'CMS & Platform Content Management',

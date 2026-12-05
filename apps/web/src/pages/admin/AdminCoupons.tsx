@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Tag,
@@ -35,10 +36,31 @@ import {
 
 export const AdminCoupons: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlView = searchParams.get('view') || 'ALL';
+
   const [coupons, setCoupons] = useState<PlatformCoupon[]>(() => getPlatformCoupons());
   const [search, setSearch] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
-  const [selectedScope, setSelectedScope] = useState<string>('ALL');
+  const [selectedStatus, setSelectedStatus] = useState<string>(
+    ['ACTIVE', 'INACTIVE'].includes(urlView) ? urlView : 'ALL'
+  );
+  const [selectedScope, setSelectedScope] = useState<string>(
+    ['SERVICES', 'MATERIALS', 'DESIGN'].includes(urlView) ? urlView : 'ALL'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v === 'ALL') {
+      setSelectedStatus('ALL');
+      setSelectedScope('ALL');
+    } else if (v === 'ACTIVE' || v === 'INACTIVE') {
+      setSelectedStatus(v);
+      setSelectedScope('ALL');
+    } else if (v === 'SERVICES' || v === 'MATERIALS' || v === 'DESIGN') {
+      setSelectedStatus('ALL');
+      setSelectedScope(v);
+    }
+  }, [searchParams]);
 
   // Create Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -236,7 +258,11 @@ export const AdminCoupons: React.FC = () => {
             <Filter className="w-3.5 h-3.5 text-slate-500" />
             <select
               value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedStatus(val);
+                setSearchParams({ view: val });
+              }}
               className="bg-transparent text-slate-800 font-semibold focus:outline-none text-xs"
             >
               <option value="ALL">All Statuses</option>
