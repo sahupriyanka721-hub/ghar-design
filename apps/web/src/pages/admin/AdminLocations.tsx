@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin,
@@ -30,14 +31,32 @@ import {
 
 export const AdminLocations: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams] = useSearchParams();
+  const urlView = searchParams.get('view') || 'ALL';
+
   const [locations, setLocations] = useState<PlatformServiceLocation[]>(() =>
     getPlatformServiceLocations()
   );
   const [search, setSearch] = useState('');
   const [selectedState, setSelectedState] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PAUSED'>(
+    urlView === 'ACTIVE' || urlView === 'PAUSED' ? urlView : 'ALL'
+  );
 
   // Add Location Modal
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(urlView === 'ADD_LOCATION');
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v === 'ADD_LOCATION') {
+      setStatusFilter('ALL');
+      setShowAddModal(true);
+    } else if (v === 'ACTIVE' || v === 'PAUSED') {
+      setStatusFilter(v);
+    } else if (v === 'ALL') {
+      setStatusFilter('ALL');
+    }
+  }, [searchParams]);
   const [locStep, setLocStep] = useState<1 | 2>(1);
   const [state, setState] = useState('Haryana');
   const [city, setCity] = useState('');
@@ -59,9 +78,13 @@ export const AdminLocations: React.FC = () => {
         loc.pincodes.some((pin) => pin.includes(search));
 
       const matchesState = selectedState === 'ALL' || loc.state === selectedState;
-      return matchesSearch && matchesState;
+      const matchesStatus =
+        statusFilter === 'ALL' ||
+        (statusFilter === 'ACTIVE' && loc.serviceAvailable) ||
+        (statusFilter === 'PAUSED' && !loc.serviceAvailable);
+      return matchesSearch && matchesState && matchesStatus;
     });
-  }, [locations, search, selectedState]);
+  }, [locations, search, selectedState, statusFilter]);
 
   const stats = useMemo(() => {
     const totalPins = locations.reduce((sum, loc) => sum + loc.pincodes.length, 0);

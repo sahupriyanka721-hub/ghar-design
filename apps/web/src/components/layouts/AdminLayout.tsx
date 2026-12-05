@@ -805,7 +805,17 @@ export const AdminLayout: React.FC = () => {
         { label: 'Interior Design Coupons', path: '/admin/coupons?view=DESIGN', view: 'DESIGN' },
       ],
     },
-    { label: 'Territory & Coverage Locations', path: '/admin/locations', icon: MapPin },
+    {
+      label: 'Territory & Coverage Locations',
+      path: '/admin/locations',
+      icon: MapPin,
+      subItems: [
+        { label: 'All Territory Cities', path: '/admin/locations?view=ALL', view: 'ALL' },
+        { label: 'Active Service Zones', path: '/admin/locations?view=ACTIVE', view: 'ACTIVE' },
+        { label: 'Paused / Inactive Zones', path: '/admin/locations?view=PAUSED', view: 'PAUSED' },
+        { label: 'Add New City / PINs', path: '/admin/locations?view=ADD_LOCATION', view: 'ADD_LOCATION' },
+      ],
+    },
     {
       label: 'CMS & Platform Content Management',
       path: '/admin/cms',
