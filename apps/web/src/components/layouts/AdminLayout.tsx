@@ -171,34 +171,6 @@ const AdminAuthGate: React.FC = () => {
         </div>
         {/* Compact Card Body */}
         <div className="bg-white/95 backdrop-blur-xl border border-sky-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_15px_35px_rgba(14,165,233,0.12)] space-y-4">
-          {/* Quick RBAC Test Persona Picker */}
-          <div>
-            <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
-              <span>Quick Test Personas (8 Roles)</span>
-              <Sparkles className="w-3 h-3 text-amber-500" />
-            </div>
-            <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-1 scrollbar-thin">
-              {INITIAL_ADMIN_STAFF_V2.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    setPhone(p.phone);
-                    setName(p.name);
-                    setActiveAdminRole(p.role);
-                  }}
-                  className="p-1.5 rounded-lg border border-slate-200 hover:border-sky-400 bg-slate-50/70 hover:bg-sky-50 text-left transition flex items-center gap-1.5 cursor-pointer text-[10px]"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />
-                  <div className="truncate">
-                    <div className="font-bold text-navy-950 truncate">{p.name.split(' ')[0]}</div>
-                    <div className="text-[9px] text-slate-500 uppercase font-mono truncate">{p.role.replace('_ADMIN', '').replace('_MANAGER', '')}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {step === 'PHONE' ? (
             <form onSubmit={handleRequestOtp} className="space-y-3.5">
               <div>
