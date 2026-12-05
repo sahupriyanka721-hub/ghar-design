@@ -55,6 +55,7 @@ import {
   MessageSquare,
   Calculator,
   MapPin,
+  Clock,
 } from 'lucide-react';
 
 
@@ -760,6 +761,7 @@ const ProfessionalAuthGate: React.FC = () => {
 
 export const ProfessionalLayout: React.FC = () => {
   const { user, logout } = useAuth();
+  const { success, error } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
