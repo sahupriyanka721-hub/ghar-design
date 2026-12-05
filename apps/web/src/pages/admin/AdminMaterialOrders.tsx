@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { formatINR, formatRupees, formatDate } from '../../lib/utils.js';
 import { useToast } from '../../context/ToastContext.js';
 import {
@@ -98,15 +99,34 @@ const DEFAULT_ORDERS: AdminOrderRecord[] = [];
 
 export const AdminMaterialOrders: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  type OrderStatusView = 'ALL' | 'CONFIRMED' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
+  const validStatuses: OrderStatusView[] = ['ALL', 'CONFIRMED', 'DISPATCHED', 'DELIVERED', 'CANCELLED'];
+  const urlView = searchParams.get('view');
+
   const [orders, setOrders] = useState<AdminOrderRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'CONFIRMED' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<OrderStatusView>(
+    urlView && validStatuses.includes(urlView as OrderStatusView) ? (urlView as OrderStatusView) : 'ALL'
+  );
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderRecord | null>(null);
   const [showAddOrderModal, setShowAddOrderModal] = useState(false);
   const [orderStep, setOrderStep] = useState<number>(1);
 
   // Tab Switcher between Retail Orders and Bulk BOQ Procurement Bids
-  const [activeMainTab, setActiveMainTab] = useState<'RETAIL_ORDERS' | 'BOQ_BIDS'>('RETAIL_ORDERS');
+  const [activeMainTab, setActiveMainTab] = useState<'RETAIL_ORDERS' | 'BOQ_BIDS'>(
+    urlView === 'BOQ_BIDS' ? 'BOQ_BIDS' : 'RETAIL_ORDERS'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v === 'BOQ_BIDS') {
+      setActiveMainTab('BOQ_BIDS');
+    } else if (v && validStatuses.includes(v as OrderStatusView)) {
+      setActiveMainTab('RETAIL_ORDERS');
+      setStatusFilter(v as OrderStatusView);
+    }
+  }, [searchParams]);
   const [boqRequests, setBoqRequests] = useState<VendorMaterialRequest[]>([]);
   const [vendorQuotations, setVendorQuotations] = useState<VendorMaterialQuotation[]>([]);
   const [expandedBoqId, setExpandedBoqId] = useState<string | null>(null);
@@ -447,7 +467,11 @@ export const AdminMaterialOrders: React.FC = () => {
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
+            onChange={(e) => {
+              const val = e.target.value as OrderStatusView;
+              setStatusFilter(val);
+              setSearchParams({ view: val });
+            }}
             className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-blue-600"
           >
             <option value="ALL">All Delivery Statuses</option>

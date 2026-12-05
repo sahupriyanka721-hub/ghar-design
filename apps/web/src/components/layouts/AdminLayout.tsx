@@ -710,7 +710,19 @@ export const AdminLayout: React.FC = () => {
         { label: 'Final Settlement', path: '/admin/invoices?view=FINAL_SETTLEMENT', view: 'FINAL_SETTLEMENT' },
       ],
     },
-    { label: 'Civil Material Store Orders', path: '/admin/materials', icon: ShoppingBag },
+    {
+      label: 'Civil Material Store Orders',
+      path: '/admin/materials',
+      icon: ShoppingBag,
+      subItems: [
+        { label: 'All Material Orders', path: '/admin/materials?view=ALL', view: 'ALL' },
+        { label: 'Confirmed / Allocated', path: '/admin/materials?view=CONFIRMED', view: 'CONFIRMED' },
+        { label: 'In Transit (Dispatched)', path: '/admin/materials?view=DISPATCHED', view: 'DISPATCHED' },
+        { label: 'Delivered to Site', path: '/admin/materials?view=DELIVERED', view: 'DELIVERED' },
+        { label: 'Cancelled Orders', path: '/admin/materials?view=CANCELLED', view: 'CANCELLED' },
+        { label: 'Bulk BOQ Procurement Bids', path: '/admin/materials?view=BOQ_BIDS', view: 'BOQ_BIDS' },
+      ],
+    },
     {
       label: 'Communication Management',
       path: '/admin/communications',
