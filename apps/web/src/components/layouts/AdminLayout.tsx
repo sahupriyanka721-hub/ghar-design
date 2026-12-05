@@ -566,7 +566,22 @@ export const AdminLayout: React.FC = () => {
         { label: 'Admin Instant Simulator', path: '/admin/calculator?view=SIMULATOR', view: 'SIMULATOR' },
       ],
     },
-    { label: 'Service & Category Pricing', path: '/admin/services-config?view=PRICING_CONFIGURATION', icon: Layers },
+    {
+      label: 'Service & Category Pricing',
+      path: '/admin/services-config',
+      icon: Layers,
+      subItems: [
+        { label: 'Service Categories', path: '/admin/services-config?view=SERVICE_CATEGORIES', view: 'SERVICE_CATEGORIES' },
+        { label: 'Subcategories', path: '/admin/services-config?view=SUBCATEGORIES', view: 'SUBCATEGORIES' },
+        { label: 'Service Types', path: '/admin/services-config?view=SERVICE_TYPES', view: 'SERVICE_TYPES' },
+        { label: 'Project Types', path: '/admin/services-config?view=PROJECT_TYPES', view: 'PROJECT_TYPES' },
+        { label: 'Pricing Configuration', path: '/admin/services-config?view=PRICING_CONFIGURATION', view: 'PRICING_CONFIGURATION' },
+        { label: 'Quotation Request Fee', path: '/admin/services-config?view=QUOTATION_FEE', view: 'QUOTATION_FEE' },
+        { label: 'Platform Commission Settings', path: '/admin/services-config?view=COMMISSION_SETTINGS', view: 'COMMISSION_SETTINGS' },
+        { label: 'Milestone Templates', path: '/admin/services-config?view=MILESTONE_TEMPLATES', view: 'MILESTONE_TEMPLATES' },
+        { label: 'Project Status Settings', path: '/admin/services-config?view=PROJECT_STATUS_SETTINGS', view: 'PROJECT_STATUS_SETTINGS' },
+      ],
+    },
     {
       label: 'Project Management',
       path: '/admin/projects',
