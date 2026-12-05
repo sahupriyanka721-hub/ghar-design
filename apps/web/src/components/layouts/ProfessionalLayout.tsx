@@ -833,11 +833,6 @@ export const ProfessionalLayout: React.FC = () => {
     setImgError(false);
   }, [avatarUrl, profileRefreshTick]);
 
-  // Strict RBAC gate: Only authenticated users with role === 'PROFESSIONAL' can access
-  if (!user || user.role !== 'PROFESSIONAL') {
-    return <ProfessionalAuthGate />;
-  }
-
   // Collapsible Accordion Sub-Menu States (17 Sections Spec)
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
     dashboard: false,
@@ -1072,6 +1067,11 @@ export const ProfessionalLayout: React.FC = () => {
       }
     });
   }, [location.pathname]);
+
+  // Strict RBAC gate: Only authenticated users with role === 'PROFESSIONAL' can access
+  if (!user || user.role !== 'PROFESSIONAL') {
+    return <ProfessionalAuthGate />;
+  }
 
   if (archRecord) {
     if (archRecord.accountStatus === 'PROFILE_INCOMPLETE') {
