@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   HardHat,
@@ -41,9 +42,25 @@ import { formatDate } from '../../lib/utils.js';
 
 export const AdminContractors: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlView = searchParams.get('view') || 'ALL';
 
-  const [activeTab, setActiveTab] = useState<'CONTRACTORS' | 'CENTRAL_VERIFICATION'>('CONTRACTORS');
-  const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [activeTab, setActiveTab] = useState<'CONTRACTORS' | 'CENTRAL_VERIFICATION'>(
+    urlView === 'CENTRAL_VERIFICATION' ? 'CENTRAL_VERIFICATION' : 'CONTRACTORS'
+  );
+  const [filterStatus, setFilterStatus] = useState<string>(
+    ['ALL', 'VERIFIED', 'PENDING', 'REJECTED'].includes(urlView) ? urlView : 'ALL'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v === 'CENTRAL_VERIFICATION') {
+      setActiveTab('CENTRAL_VERIFICATION');
+    } else if (v && ['ALL', 'VERIFIED', 'PENDING', 'REJECTED'].includes(v)) {
+      setActiveTab('CONTRACTORS');
+      setFilterStatus(v);
+    }
+  }, [searchParams]);
   const [search, setSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -232,7 +249,10 @@ export const AdminContractors: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
-              onClick={() => setActiveTab('CONTRACTORS')}
+              onClick={() => {
+                setActiveTab('CONTRACTORS');
+                setSearchParams({ view: filterStatus });
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                 activeTab === 'CONTRACTORS'
                   ? 'bg-navy-950 text-white shadow-xs'
@@ -244,7 +264,10 @@ export const AdminContractors: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActiveTab('CENTRAL_VERIFICATION')}
+              onClick={() => {
+                setActiveTab('CENTRAL_VERIFICATION');
+                setSearchParams({ view: 'CENTRAL_VERIFICATION' });
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                 activeTab === 'CENTRAL_VERIFICATION'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -260,7 +283,11 @@ export const AdminContractors: React.FC = () => {
             {activeTab === 'CONTRACTORS' && (
               <select
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFilterStatus(val);
+                  setSearchParams({ view: val });
+                }}
                 className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:outline-none"
               >
                 <option value="ALL">All KYC Statuses</option>

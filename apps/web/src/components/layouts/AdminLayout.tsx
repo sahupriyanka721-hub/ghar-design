@@ -461,7 +461,18 @@ export const AdminLayout: React.FC = () => {
         { label: 'Architect Payment Details', path: '/admin/architects?view=PAYMENT_DETAILS', view: 'PAYMENT_DETAILS' },
       ],
     },
-    { label: 'Contractor Directory & KYC', path: '/admin/contractors', icon: HardHat },
+    {
+      label: 'Contractor Directory & KYC',
+      path: '/admin/contractors',
+      icon: HardHat,
+      subItems: [
+        { label: 'All Contractors', path: '/admin/contractors?view=ALL', view: 'ALL' },
+        { label: 'Verified Contractors', path: '/admin/contractors?view=VERIFIED', view: 'VERIFIED' },
+        { label: 'Pending KYC Verification', path: '/admin/contractors?view=PENDING', view: 'PENDING' },
+        { label: 'Rejected / Suspended', path: '/admin/contractors?view=REJECTED', view: 'REJECTED' },
+        { label: 'Central Verification Desk', path: '/admin/contractors?view=CENTRAL_VERIFICATION', view: 'CENTRAL_VERIFICATION' },
+      ],
+    },
     { label: 'Interior Designers Network', path: '/admin/interior-designers', icon: Palette },
     { label: 'Material Vendors & Depots', path: '/admin/vendors', icon: Store },
     {
