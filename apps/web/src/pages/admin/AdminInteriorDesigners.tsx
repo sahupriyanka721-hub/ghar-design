@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Palette,
@@ -51,8 +52,17 @@ import { getOriginalFile, downloadOriginalDocument } from '../../lib/documentSto
 
 export const AdminInteriorDesigners: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlView = searchParams.get('view') || 'ALL';
   const [designers, setDesigners] = useState<InteriorDesignerAccount[]>([]);
-  const [selectedStatusTab, setSelectedStatusTab] = useState<string>('ALL');
+  const [selectedStatusTab, setSelectedStatusTab] = useState<string>(urlView);
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v) {
+      setSelectedStatusTab(v);
+    }
+  }, [searchParams]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDesigner, setSelectedDesigner] = useState<InteriorDesignerAccount | null>(null);
 
@@ -393,7 +403,10 @@ export const AdminInteriorDesigners: React.FC = () => {
         ].map((t) => (
           <button
             key={t.tab}
-            onClick={() => setSelectedStatusTab(t.tab)}
+            onClick={() => {
+              setSelectedStatusTab(t.tab);
+              setSearchParams({ view: t.tab });
+            }}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
               selectedStatusTab === t.tab
                 ? 'bg-blue-600 text-white shadow-xs'

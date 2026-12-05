@@ -473,7 +473,20 @@ export const AdminLayout: React.FC = () => {
         { label: 'Central Verification Desk', path: '/admin/contractors?view=CENTRAL_VERIFICATION', view: 'CENTRAL_VERIFICATION' },
       ],
     },
-    { label: 'Interior Designers Network', path: '/admin/interior-designers', icon: Palette },
+    {
+      label: 'Interior Designers Network',
+      path: '/admin/interior-designers',
+      icon: Palette,
+      subItems: [
+        { label: 'All Applications', path: '/admin/interior-designers?view=ALL', view: 'ALL' },
+        { label: 'Pending Review', path: '/admin/interior-designers?view=PENDING', view: 'PENDING' },
+        { label: 'Approved Partners', path: '/admin/interior-designers?view=APPROVED', view: 'APPROVED' },
+        { label: 'Docs Required', path: '/admin/interior-designers?view=DOCUMENTS_REQUIRED', view: 'DOCUMENTS_REQUIRED' },
+        { label: 'Resubmission Required', path: '/admin/interior-designers?view=RESUBMISSION_REQUIRED', view: 'RESUBMISSION_REQUIRED' },
+        { label: 'Rejected', path: '/admin/interior-designers?view=REJECTED', view: 'REJECTED' },
+        { label: 'Suspended / Inactive', path: '/admin/interior-designers?view=SUSPENDED', view: 'SUSPENDED' },
+      ],
+    },
     { label: 'Material Vendors & Depots', path: '/admin/vendors', icon: Store },
     {
       label: 'Quotation Request Management',
