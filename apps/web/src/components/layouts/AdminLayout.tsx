@@ -487,7 +487,19 @@ export const AdminLayout: React.FC = () => {
         { label: 'Suspended / Inactive', path: '/admin/interior-designers?view=SUSPENDED', view: 'SUSPENDED' },
       ],
     },
-    { label: 'Material Vendors & Depots', path: '/admin/vendors', icon: Store },
+    {
+      label: 'Material Vendors & Depots',
+      path: '/admin/vendors',
+      icon: Store,
+      subItems: [
+        { label: 'Vendor Accounts', path: '/admin/vendors?view=VENDORS', view: 'VENDORS' },
+        { label: 'Product Approvals', path: '/admin/vendors?view=PRODUCTS', view: 'PRODUCTS' },
+        { label: 'Material Quotations', path: '/admin/vendors?view=QUOTATIONS', view: 'QUOTATIONS' },
+        { label: 'Category Requests', path: '/admin/vendors?view=CATEGORIES', view: 'CATEGORIES' },
+        { label: 'Brand Requests', path: '/admin/vendors?view=BRANDS', view: 'BRANDS' },
+        { label: '5% Commission & Payouts', path: '/admin/vendors?view=PAYOUTS', view: 'PAYOUTS' },
+      ],
+    },
     {
       label: 'Quotation Request Management',
       path: '/admin/requests',

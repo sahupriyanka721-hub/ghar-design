@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext.js';
 import { formatINR, formatDate } from '../../lib/utils.js';
 import {
@@ -58,8 +59,21 @@ import {
 
 export const AdminVendors: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  type VendorTab = 'VENDORS' | 'PRODUCTS' | 'CATEGORIES' | 'BRANDS' | 'QUOTATIONS' | 'PAYOUTS';
+  const validTabs: VendorTab[] = ['VENDORS', 'PRODUCTS', 'CATEGORIES', 'BRANDS', 'QUOTATIONS', 'PAYOUTS'];
+  const urlView = searchParams.get('view') as VendorTab | null;
 
-  const [activeTab, setActiveTab] = useState<'VENDORS' | 'PRODUCTS' | 'CATEGORIES' | 'BRANDS' | 'QUOTATIONS' | 'PAYOUTS'>('VENDORS');
+  const [activeTab, setActiveTab] = useState<VendorTab>(
+    urlView && validTabs.includes(urlView) ? urlView : 'VENDORS'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view') as VendorTab | null;
+    if (v && validTabs.includes(v)) {
+      setActiveTab(v);
+    }
+  }, [searchParams]);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Live Data State
@@ -299,6 +313,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('VENDORS');
+            setSearchParams({ view: 'VENDORS' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[160px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
@@ -319,6 +334,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('PRODUCTS');
+            setSearchParams({ view: 'PRODUCTS' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[160px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
@@ -339,6 +355,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('QUOTATIONS');
+            setSearchParams({ view: 'QUOTATIONS' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[160px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
@@ -359,6 +376,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('CATEGORIES');
+            setSearchParams({ view: 'CATEGORIES' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[140px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
@@ -379,6 +397,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('BRANDS');
+            setSearchParams({ view: 'BRANDS' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[140px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
@@ -399,6 +418,7 @@ export const AdminVendors: React.FC = () => {
         <button
           onClick={() => {
             setActiveTab('PAYOUTS');
+            setSearchParams({ view: 'PAYOUTS' });
             setSearchQuery('');
           }}
           className={`flex-1 min-w-[160px] py-2.5 px-4 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 ${
