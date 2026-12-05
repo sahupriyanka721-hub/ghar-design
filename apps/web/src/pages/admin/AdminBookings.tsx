@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CalendarCheck,
@@ -40,8 +41,20 @@ import { getPlatformContractors, recordPlatformAuditLog } from '../../data/admin
 
 export const AdminBookings: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const validViews = ['ALL', 'PENDING_CONFIRMATION', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
+  const urlView = searchParams.get('view');
 
-  const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [filterStatus, setFilterStatus] = useState<string>(
+    urlView && validViews.includes(urlView) ? urlView : 'ALL'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view');
+    if (v && validViews.includes(v)) {
+      setFilterStatus(v);
+    }
+  }, [searchParams]);
   const [search, setSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -181,7 +194,10 @@ export const AdminBookings: React.FC = () => {
             ].map((tab) => (
               <button
                 key={tab.value}
-                onClick={() => setFilterStatus(tab.value)}
+                onClick={() => {
+                  setFilterStatus(tab.value);
+                  setSearchParams({ view: tab.value });
+                }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                   filterStatus === tab.value
                     ? 'bg-navy-950 text-white shadow-xs'

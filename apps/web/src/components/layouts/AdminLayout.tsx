@@ -651,7 +651,18 @@ export const AdminLayout: React.FC = () => {
         { label: 'Issues & Delays Desk', path: '/admin/execution?view=ISSUES_DELAYS', view: 'ISSUES_DELAYS' },
       ],
     },
-    { label: 'Confirmed Service Bookings', path: '/admin/bookings', icon: CalendarCheck },
+    {
+      label: 'Confirmed Service Bookings',
+      path: '/admin/bookings',
+      icon: CalendarCheck,
+      subItems: [
+        { label: 'All Bookings', path: '/admin/bookings?view=ALL', view: 'ALL' },
+        { label: 'Pending Confirmation', path: '/admin/bookings?view=PENDING_CONFIRMATION', view: 'PENDING_CONFIRMATION' },
+        { label: 'Confirmed Bookings', path: '/admin/bookings?view=CONFIRMED', view: 'CONFIRMED' },
+        { label: 'Completed Bookings', path: '/admin/bookings?view=COMPLETED', view: 'COMPLETED' },
+        { label: 'Cancelled Bookings', path: '/admin/bookings?view=CANCELLED', view: 'CANCELLED' },
+      ],
+    },
     { label: 'Legal Agreements & Contracts', path: '/admin/agreements', icon: ShieldAlert },
     {
       label: 'Payment Management',
