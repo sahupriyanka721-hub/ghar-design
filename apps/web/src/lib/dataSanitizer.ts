@@ -126,6 +126,33 @@ export function sanitizeStorage(): void {
         localStorage.removeItem('material_orders');
       }
     }
+
+    // 6. Sanitize Customer Cart & Addresses & Session JSON
+    ['customer_cart', 'customer_addresses'].forEach((key) => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          localStorage.setItem(key, '[]');
+        }
+      } catch {
+        localStorage.removeItem(key);
+      }
+    });
+
+    ['user', 'gd_customer_user', 'gd_admin_user', 'gd_pro_user', 'gd_vendor_user'].forEach((key) => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') {
+          localStorage.removeItem(key);
+        }
+      } catch {
+        localStorage.removeItem(key);
+      }
+    });
   } catch (err) {
     console.error('[Sanitizer] Error during storage sanitization:', err);
   }

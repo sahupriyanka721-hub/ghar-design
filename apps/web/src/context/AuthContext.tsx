@@ -168,8 +168,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return [];
   });
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('customer_cart');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('customer_cart');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch {}
+    return [];
   });
 
   // Auto clean legacy dummy data once on startup
@@ -242,27 +248,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    if (token) {
-      localStorage.setItem('token', token);
-    } else {
-      localStorage.removeItem('token');
-    }
+    try {
+      if (token) {
+        localStorage.setItem('token', token);
+      } else {
+        localStorage.removeItem('token');
+      }
+    } catch {}
   }, [token]);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('user');
-    }
+    try {
+      if (user) {
+        localStorage.setItem('user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('user');
+      }
+    } catch {}
   }, [user]);
 
   useEffect(() => {
-    localStorage.setItem('customer_addresses', JSON.stringify(addresses));
+    try {
+      localStorage.setItem('customer_addresses', JSON.stringify(addresses));
+    } catch {}
   }, [addresses]);
 
   useEffect(() => {
-    localStorage.setItem('customer_cart', JSON.stringify(cart));
+    try {
+      localStorage.setItem('customer_cart', JSON.stringify(cart));
+    } catch {}
   }, [cart]);
 
   const requestOtp = async (phone: string, name?: string, customOtp?: string) => {
@@ -997,7 +1011,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     apiRequest('/auth/logout', { method: 'POST' }).catch(() => {});
   };
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = Array.isArray(cart)
+    ? cart.reduce((sum, item) => sum + (item?.quantity || 0), 0)
+    : 0;
 
   return (
     <AuthContext.Provider

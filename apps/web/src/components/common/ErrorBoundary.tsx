@@ -2,6 +2,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { BrandLogo } from './BrandLogo.js';
 import { Home, LayoutDashboard, RefreshCw, Wrench, ShieldCheck } from 'lucide-react';
 import { selfHealStorage } from '../../lib/dataSanitizer.js';
+import { freeLocalStorageSpace } from '../../lib/safeStorage.js';
 
 interface Props {
   children: ReactNode;
@@ -25,11 +26,17 @@ export class ErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('[GharDesign Root ErrorBoundary] Caught Component Error:', error, errorInfo);
     // Automatically sanitize and repair corrupted storage data in the background
-    selfHealStorage();
+    try {
+      freeLocalStorageSpace();
+      selfHealStorage();
+    } catch {}
   }
 
   private handleAutoRepair = () => {
-    selfHealStorage();
+    try {
+      freeLocalStorageSpace();
+      selfHealStorage();
+    } catch {}
     this.setState({ hasError: false, error: null });
   };
 
