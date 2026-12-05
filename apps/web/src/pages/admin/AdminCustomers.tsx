@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { formatDate, formatINR } from '../../lib/utils.js';
 import { useToast } from '../../context/ToastContext.js';
 import {
@@ -66,9 +67,23 @@ import {
 
 export const AdminCustomers: React.FC = () => {
   const { success, error } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  type CustomerStatusFilter = 'ALL' | 'ACTIVE' | 'VERIFIED' | 'SUSPENDED' | 'BLOCKED';
+  const validViews: CustomerStatusFilter[] = ['ALL', 'ACTIVE', 'VERIFIED', 'SUSPENDED', 'BLOCKED'];
+  const urlView = searchParams.get('view') as CustomerStatusFilter | null;
+
   const [customers, setCustomers] = useState<RegisteredCustomer[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'VERIFIED' | 'SUSPENDED' | 'BLOCKED'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<CustomerStatusFilter>(
+    urlView && validViews.includes(urlView) ? urlView : 'ALL'
+  );
+
+  useEffect(() => {
+    const v = searchParams.get('view') as CustomerStatusFilter | null;
+    if (v && validViews.includes(v)) {
+      setStatusFilter(v);
+    }
+  }, [searchParams]);
   const [selectedCustomer, setSelectedCustomer] = useState<RegisteredCustomer | null>(null);
   const [activeProfileTab, setActiveProfileTab] = useState<
     'OVERVIEW' | 'ACTIVITY' | 'REQUESTS' | 'PROJECTS' | 'ORDERS' | 'PAYMENTS' | 'COMPLAINTS' | 'NOTES'
@@ -1952,7 +1967,11 @@ export const AdminCustomers: React.FC = () => {
             <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) => {
+                const val = e.target.value as CustomerStatusFilter;
+                setStatusFilter(val);
+                setSearchParams({ view: val });
+              }}
               className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
               <option value="ALL">All Statuses ({customers.length})</option>
@@ -1987,7 +2006,11 @@ export const AdminCustomers: React.FC = () => {
           <button
             key={tab.value}
             type="button"
-            onClick={() => setStatusFilter(tab.value as any)}
+            onClick={() => {
+              const val = tab.value as CustomerStatusFilter;
+              setStatusFilter(val);
+              setSearchParams({ view: val });
+            }}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
               statusFilter === tab.value
                 ? 'bg-navy-950 text-white shadow-xs'

@@ -441,7 +441,18 @@ export const AdminLayout: React.FC = () => {
 
   const navItems = [
     { label: 'Dashboard / Overview', path: '/admin', icon: LayoutDashboard, exact: true },
-    { label: 'Customer Management', path: '/admin/customers', icon: Users },
+    {
+      label: 'Customer Management',
+      path: '/admin/customers',
+      icon: Users,
+      subItems: [
+        { label: 'All Customers', path: '/admin/customers?view=ALL', view: 'ALL' },
+        { label: 'Active Customers', path: '/admin/customers?view=ACTIVE', view: 'ACTIVE' },
+        { label: 'Verified KYC', path: '/admin/customers?view=VERIFIED', view: 'VERIFIED' },
+        { label: 'Suspended', path: '/admin/customers?view=SUSPENDED', view: 'SUSPENDED' },
+        { label: 'Blocked', path: '/admin/customers?view=BLOCKED', view: 'BLOCKED' },
+      ],
+    },
     {
       label: 'Architect Management & COA',
       path: '/admin/architects',
