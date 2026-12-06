@@ -1576,69 +1576,6 @@ export const AdminArchitects: React.FC = () => {
         </div>
       </div>
 
-      {/* ---------------- LIVE CLOUD DATABASE SYNC BANNER ---------------- */}
-      <div className="bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 text-white p-4 sm:p-5 rounded-3xl shadow-md border border-sky-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="relative flex items-center justify-center mt-1 sm:mt-0">
-            <span className="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping absolute inline-flex"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 relative inline-flex"></span>
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-black tracking-wider uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-md font-mono">
-                Live Cloud Sync Active
-              </span>
-              <span className="text-xs text-sky-200 font-medium">
-                Multi-Laptop &amp; Mobile Real-Time Relay
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
-              New architect registrations and status changes automatically sync across all computers in real-time. Use the quick action buttons to instantly refresh or share live data.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            onClick={handleCloudPull}
-            disabled={syncingCloud}
-            className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-xs font-bold text-sky-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Fetch latest registrations from cloud database"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncingCloud ? 'animate-spin text-amber-300' : ''}`} />
-            <span>{syncingCloud ? 'Syncing...' : 'Sync Cloud Now'}</span>
-          </button>
-
-          <button
-            onClick={handleShareLink}
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer shadow-sm"
-            title="Copy direct shareable admin link with current registrations"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Share Link</span>
-          </button>
-
-          <button
-            onClick={() => setShowImportModal(true)}
-            className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer"
-            title="Import registration data code"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import Code</span>
-          </button>
-
-          <button
-            onClick={handleCloudPush}
-            disabled={syncingCloud}
-            className="px-3 py-2 rounded-xl bg-indigo-600/40 hover:bg-indigo-600/60 border border-indigo-400/30 text-xs font-bold text-indigo-200 transition flex items-center gap-1.5 cursor-pointer"
-            title="Force push current local records to cloud"
-          >
-            <Cloud className="w-3.5 h-3.5" />
-            <span>Push Data</span>
-          </button>
-        </div>
-      </div>
-
       {/* ---------------- 4 EXECUTIVE KPI SUMMARY STRIP ---------------- */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-blue-200/80 shadow-xs flex items-center justify-between">
