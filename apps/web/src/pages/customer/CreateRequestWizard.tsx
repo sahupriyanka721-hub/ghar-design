@@ -86,6 +86,8 @@ export const CreateRequestWizard: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [isPaymentView, setIsPaymentView] = useState(false);
+  const [paymentStage, setPaymentStage] = useState<'CHECKOUT' | 'SUBMITTED' | 'SUCCESS'>('CHECKOUT');
+  const [paymentTxnId, setPaymentTxnId] = useState<string>('');
   const [createdRequestId, setCreatedRequestId] = useState<string | null>(null);
 
   // Dedicated Payment Checkout State
@@ -433,6 +435,12 @@ export const CreateRequestWizard: React.FC = () => {
   // Complete Payment (Sandbox / Live Razorpay)
   const handleCompletePayment = async () => {
     setIsSubmitting(true);
+    setPaymentStage('SUBMITTED');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const txnId = `pay_${Date.now()}`;
+    const minDisplayDelay = new Promise((resolve) => setTimeout(resolve, 1200));
+
     try {
       // 1. Get payment order
       const orderRes = await apiRequest('/payments/request-fee/order', {
@@ -443,32 +451,34 @@ export const CreateRequestWizard: React.FC = () => {
       const orderData = orderRes.data;
 
       // 2. Complete payment verification (simulated or live signature)
-      await apiRequest('/payments/verify', {
-        method: 'POST',
-        body: JSON.stringify({
-          paymentId: orderData?.paymentId,
-          razorpayOrderId: orderData?.razorpayOrderId,
-          razorpayPaymentId: `pay_mock_${Date.now()}`,
-          razorpaySignature: 'sig_mock_verified',
+      await Promise.all([
+        apiRequest('/payments/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            paymentId: orderData?.paymentId,
+            razorpayOrderId: orderData?.razorpayOrderId,
+            razorpayPaymentId: txnId,
+            razorpaySignature: 'sig_mock_verified',
+          }),
         }),
-      });
+        minDisplayDelay,
+      ]);
 
       if (createdRequestId) {
         updatePlatformRequestStatus(createdRequestId, 'UNDER_REVIEW', { isFeePaid: true });
       }
+      setPaymentTxnId(txnId);
+      setPaymentStage('SUCCESS');
       success('Payment of ₹499 verified successfully! Your project request has been submitted for admin verification.');
-      setShowPaymentModal(false);
-      setIsPaymentView(false);
-      navigate(`/dashboard/requests`);
     } catch {
+      await minDisplayDelay;
       // Client mode fallback: simulate instant verification
       if (createdRequestId) {
         updatePlatformRequestStatus(createdRequestId, 'UNDER_REVIEW', { isFeePaid: true });
       }
+      setPaymentTxnId(txnId);
+      setPaymentStage('SUCCESS');
       success('Payment of ₹499 verified successfully! Your project request has been submitted for admin verification.');
-      setShowPaymentModal(false);
-      setIsPaymentView(false);
-      navigate(`/dashboard/requests`);
     } finally {
       setIsSubmitting(false);
     }
@@ -535,6 +545,87 @@ export const CreateRequestWizard: React.FC = () => {
   const selectedCategoryObj = selectedCategoriesList[0] || platformCategories.find((c) => c.slug === formData.categorySlug) || SERVICE_CATEGORIES.find((c) => c.slug === formData.categorySlug);
 
   if (isPaymentView) {
+    if (paymentStage === 'SUBMITTED') {
+      return (
+        <div className="max-w-xl mx-auto my-12 p-8 bg-white rounded-3xl border border-blue-200 shadow-lg text-center space-y-5 font-sans">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center mx-auto">
+            <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          </div>
+          <div className="space-y-1.5">
+            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold uppercase tracking-wider border border-blue-200">
+              Step 1 of 2 • Gateway Processing
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black font-display text-navy-950">
+              Payment Submitted
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+              Your payment of <strong>{formatINR(requestFeePaise)}</strong> has been submitted. Verifying transaction and locking escrow protection...
+            </p>
+          </div>
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+            <span>Project Title:</span>
+            <strong className="text-navy-950">{formData.projectName || 'Architectural Project'}</strong>
+          </div>
+        </div>
+      );
+    }
+
+    if (paymentStage === 'SUCCESS') {
+      return (
+        <div className="max-w-xl mx-auto my-10 p-8 bg-white rounded-3xl border border-emerald-200 shadow-xl text-center space-y-6 font-sans">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+            <CheckCircle2 className="w-9 h-9 text-emerald-600" />
+          </div>
+          <div className="space-y-1.5">
+            <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold uppercase tracking-wider border border-emerald-200">
+              Payment Successful
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black font-display text-navy-950">
+              Payment Confirmed!
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+              Your technical vetting fee of <strong>{formatINR(requestFeePaise)}</strong> has been received. Your project request is now submitted for Admin &amp; Architect review.
+            </p>
+          </div>
+
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5 text-xs text-left">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Transaction ID</span>
+              <span className="font-mono font-bold text-navy-950">{paymentTxnId || `pay_${Date.now()}`}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Request ID</span>
+              <span className="font-mono font-bold text-navy-950">{createdRequestId || 'Submitted'}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Amount Paid</span>
+              <span className="font-bold text-emerald-700">{formatINR(requestFeePaise)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Status</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                PAID &amp; UNDER REVIEW
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowPaymentModal(false);
+              setIsPaymentView(false);
+              setPaymentStage('CHECKOUT');
+              navigate('/dashboard/requests');
+            }}
+            className="w-full btn-gold py-3.5 px-6 rounded-xl font-black text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+          >
+            <span>Continue to My Requests (Final)</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div className="max-w-6xl mx-auto space-y-6 pb-16 font-sans">
         {/* Top Header & Breadcrumb Bar */}
