@@ -202,7 +202,7 @@ export const CreateRequestWizard: React.FC = () => {
     } catch (e) {}
   }, []);
 
-  const requestFeePaise = 49900; // ₹499
+  const requestFeePaise = 11682; // ₹116.82
 
   // Multi-select toggle for service categories (Step 1)
   const toggleCategory = (slug: string) => {
@@ -1088,19 +1088,19 @@ export const CreateRequestWizard: React.FC = () => {
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Base Technical Vetting Fee:</span>
-                  <span className="font-semibold text-slate-800">₹422.88</span>
+                  <span className="font-semibold text-slate-800">₹99</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Central GST (CGST 9.0%):</span>
-                  <span className="font-semibold text-slate-800">₹38.06</span>
+                  <span className="font-semibold text-slate-800">₹8.91</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>State GST (SGST 9.0%):</span>
-                  <span className="font-semibold text-slate-800">₹38.06</span>
+                  <span className="font-semibold text-slate-800">₹8.91</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-500 text-[11px] pt-1 border-t border-dashed border-slate-200">
                   <span>Total Statutory GST (18%):</span>
-                  <span className="font-semibold text-slate-700">₹76.12</span>
+                  <span className="font-semibold text-slate-700">₹17.82</span>
                 </div>
 
                 <div className="pt-3 border-t-2 border-slate-200 flex items-center justify-between">
@@ -2025,11 +2025,11 @@ export const CreateRequestWizard: React.FC = () => {
             <div className="p-5 bg-amber-50/70 border border-gold-200 rounded-2xl space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-700">Nominal Quotation Compilation Fee:</span>
-                <span className="font-semibold text-slate-900">₹422.88</span>
+                <span className="font-semibold text-slate-900">₹99</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-700">Statutory CGST + SGST (18%):</span>
-                <span className="font-semibold text-slate-900">₹76.12</span>
+                <span className="font-semibold text-slate-900">₹17.82</span>
               </div>
               <div className="pt-2 border-t border-gold-200 flex items-center justify-between text-sm font-bold text-navy-950">
                 <span>Total Payable Now:</span>
@@ -2092,7 +2092,7 @@ export const CreateRequestWizard: React.FC = () => {
               disabled={isSubmitting}
               className="btn-gold text-xs py-3 px-8 flex items-center gap-2 font-black shadow-md rounded-xl hover:scale-102 active:scale-98 transition cursor-pointer"
             >
-              <span>{isSubmitting ? 'Processing Request...' : 'Proceed to Secure Payment Checkout (₹499)'}</span>
+              <span>{isSubmitting ? 'Processing Request...' : 'Proceed to Secure Payment Checkout (₹116.82)'}</span>
               <ArrowRight className="w-4 h-4 text-emerald-900" />
             </button>
           )}
