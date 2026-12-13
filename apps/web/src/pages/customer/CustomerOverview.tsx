@@ -64,15 +64,9 @@ export const CustomerOverview: React.FC = () => {
       }
       return !user?.id && !rawPhone;
     });
-    if (allReqs.length === 0) {
-      allReqs = getPlatformRequests();
-    }
 
     // 2. Real Execution Projects
-    let allProjects = getExecutionProjects(user?.id, user?.phone);
-    if (allProjects.length === 0) {
-      allProjects = getExecutionProjects();
-    }
+    const allProjects = getExecutionProjects(user?.id, user?.phone);
 
     // 3. Real Quotations
     let allQuotes: any[] = [];
@@ -87,14 +81,6 @@ export const CustomerOverview: React.FC = () => {
             if (user?.id && q.customerId === user.id) return true;
             return false;
           });
-          if (allQuotes.length === 0) {
-            allQuotes = parsed.filter(
-              (q: any) =>
-                q.status === 'PUBLISHED_TO_CUSTOMER' ||
-                q.status === 'PUBLISHED' ||
-                q.status === 'APPROVED'
-            );
-          }
         }
       }
     } catch {}
@@ -108,9 +94,6 @@ export const CustomerOverview: React.FC = () => {
       }
       return !user?.id && !rawPhone;
     });
-    if (allBks.length === 0) {
-      allBks = getPlatformBookings();
-    }
 
     // 5. Real Material Orders
     const allOrds = getVendorOrders(user?.phone || user?.id || '');

@@ -762,7 +762,7 @@ export const ensureArchitectStatutoryDocuments = (arch: ArchitectAccount, fallba
       fileUrl: resolvedPhoto,
       storageKey: `arch_photo_${cleanUserPhone}`,
       isOriginalUpload: true,
-      status: 'VERIFIED',
+      status: 'PENDING',
       uploadedAt: now,
     });
   }
@@ -886,7 +886,7 @@ export const ensureArchitectStatutoryDocuments = (arch: ArchitectAccount, fallba
     fileUrl: chequeUrl,
     storageKey: (arch.bankDetails as any)?.cancelledChequeStorageKey || `arch_cheque_${cleanUserPhone}`,
     isOriginalUpload: Boolean(chequeUrl && chequeUrl.length > 20),
-    status: arch.bankDetails?.isChequeAccepted ? 'VERIFIED' : 'PENDING',
+    status: arch.bankDetails?.isVerified ? 'VERIFIED' : 'PENDING',
     uploadedAt: now,
   });
 
@@ -963,7 +963,7 @@ export const ensureArchitectStatutoryDocuments = (arch: ArchitectAccount, fallba
   }
   const chequeDoc = finalDocs.find((d) => d.id === 'doc-cancelled-cheque' || d.id === 'doc-cheque' || (d as any).documentType === 'BANK_CANCELLED_CHEQUE' || (d as any).documentType === 'CANCELLED_CHEQUE');
   if (chequeDoc) {
-    if (arch.bankDetails?.isVerified || arch.bankDetails?.isChequeAccepted) {
+    if (arch.bankDetails?.isVerified) {
       chequeDoc.status = 'VERIFIED';
     }
     if (!arch.bankDetails || !arch.bankDetails.cancelledChequeUrl) {

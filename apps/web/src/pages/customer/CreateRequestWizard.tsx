@@ -366,7 +366,7 @@ export const CreateRequestWizard: React.FC = () => {
       plotArea: calculatedPlotArea || 1800,
       measurementUnit: formData.measurementUnit || 'FEET',
       status: 'UNDER_REVIEW',
-      quoteFeePaise: 49900,
+      quoteFeePaise: 11682,
       isFeePaid: false,
       assignedCount: 0,
       quotationsCount: 0,
