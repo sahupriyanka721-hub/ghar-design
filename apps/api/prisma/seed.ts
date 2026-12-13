@@ -109,9 +109,9 @@ async function main() {
       experienceYears: 12,
       serviceCities: ['New Delhi', 'Gurugram', 'Noida', 'Faridabad'],
       portfolioUrls: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'],
-      isVerified: true,
+      isVerified: false,
       availabilityStatus: true,
-      verificationStatus: 'APPROVED',
+      verificationStatus: 'PENDING',
     },
   });
 
@@ -139,9 +139,9 @@ async function main() {
       experienceYears: 15,
       serviceCities: ['New Delhi', 'Noida', 'Ghaziabad', 'Greater Noida'],
       portfolioUrls: ['https://images.unsplash.com/photo-1541888946425-d0fbb1861564?w=800'],
-      isVerified: true,
+      isVerified: false,
       availabilityStatus: true,
-      verificationStatus: 'APPROVED',
+      verificationStatus: 'PENDING',
     },
   });
 
