@@ -332,10 +332,7 @@ export const MyQuotations: React.FC = () => {
         return false;
       });
 
-      let displayQuotes = customerQuotes;
-      if (displayQuotes.length === 0 && localQuotes.length > 0) {
-        displayQuotes = localQuotes;
-      }
+      const displayQuotes = customerQuotes;
 
       // Safe merge with API: never wipe out local quotes
       const mergedMap = new Map<string, any>();
