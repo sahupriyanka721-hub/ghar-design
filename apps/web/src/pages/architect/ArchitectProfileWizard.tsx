@@ -2605,41 +2605,45 @@ export const ArchitectProfileWizard: React.FC = () => {
                 })()}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {ALL_ARCHITECTURAL_SERVICES.map((srv, idx) => {
-                  const isChecked = selectedServices.includes(srv.name);
-                  return (
-                    <div
-                      key={idx}
-                      onClick={() => toggleService(srv.name)}
-                      className={`p-3.5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                        isChecked
-                          ? 'bg-sky-50/90 border-sky-500 shadow-2xs'
-                          : 'bg-white border-slate-200 hover:border-sky-300'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                              isChecked ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            {srv.category}
-                          </span>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => {}} // handled by parent div
-                            className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500"
-                          />
+              {/* Added Services List */}
+              <div className="space-y-3">
+                <div className="text-xs font-black text-navy-950">
+                  Selected Services ({selectedServices.length})
+                </div>
+                {selectedServices.length === 0 ? (
+                  <div className="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                    No services added yet. Choose a Category and Sub-Category above and click <strong>Add Service</strong>.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {selectedServices.map((srvName) => {
+                      const srv = ALL_ARCHITECTURAL_SERVICES.find((s) => s.name === srvName);
+                      return (
+                        <div
+                          key={srvName}
+                          className="p-3.5 rounded-2xl border-2 bg-sky-50/70 border-sky-400 shadow-2xs flex flex-col justify-between gap-2"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-sky-600 text-white">
+                                {srv?.category || 'Service'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleService(srvName)}
+                                className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                            <h4 className="text-xs font-bold text-navy-950 mb-1">{srvName}</h4>
+                            {srv?.desc && <p className="text-[11px] text-slate-600 leading-snug">{srv.desc}</p>}
+                          </div>
                         </div>
-                        <h4 className="text-xs font-bold text-navy-950 mb-1">{srv.name}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{srv.desc}</p>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
