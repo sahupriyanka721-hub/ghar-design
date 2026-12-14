@@ -2451,112 +2451,128 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-blue-600" />
-                  <span>Step I: Final Review and Submission</span>
+                  <ShieldCheck className="w-5 h-5 text-sky-600" />
+                  <span>Step 8: Final Review and Submission</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Carefully verify all profile information across Sections A through H before dispatching to Admin.
+                  Carefully verify all profile information across Steps 1 through 7 before final submission to Admin.
                 </p>
               </div>
 
-              {/* Comprehensive Summary Cards */}
+              {/* Step-by-Step Review Cards (Steps 1 to 7) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                {/* Personal & Business Summary */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                {/* Step 1: Personal */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="font-black text-navy-950 flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Personal & Business Info</span>
+                      <User className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 1: Personal Details</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(1)}
-                      className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setCurrentStep(1)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
                       Edit
                     </button>
                   </div>
-                  <div><span className="text-slate-500">Name:</span> <strong className="text-slate-900">{personal.name || 'Not provided'}</strong></div>
+                  <div><span className="text-slate-500">Full Name:</span> <strong className="text-slate-900">{personal.name || 'Not provided'}</strong></div>
                   <div><span className="text-slate-500">Mobile:</span> <strong className="font-mono text-slate-900">+91 {personal.phone}</strong></div>
-                  <div><span className="text-slate-500">Email:</span> <strong className="text-slate-900">{personal.email}</strong></div>
-                  <div><span className="text-slate-500">Firm Name:</span> <strong className="text-slate-900">{business.businessName || 'Not provided'}</strong></div>
-                  <div><span className="text-slate-500">Entity:</span> <strong className="text-slate-900">{business.businessType} ({business.businessRegistrationType})</strong></div>
+                  <div><span className="text-slate-500">Email:</span> <strong className="text-slate-900">{personal.email || 'Not provided'}</strong></div>
                   <div><span className="text-slate-500">Location:</span> <strong className="text-slate-900">{personal.city}, {personal.state} - {personal.pincode}</strong></div>
                 </div>
 
-                {/* Qualifications & Specializations */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                {/* Step 2: Firm Details */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="font-black text-navy-950 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Qualifications & Services</span>
+                      <Building2 className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 2: Firm &amp; Qualifications</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(3)}
-                      className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setCurrentStep(2)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
                       Edit
                     </button>
                   </div>
-                  <div><span className="text-slate-500">Degree:</span> <strong className="text-slate-900">{qualification.highestQualification} ({qualification.degreeName})</strong></div>
-                  <div><span className="text-slate-500">Institution:</span> <strong className="text-slate-900">{qualification.institutionName || 'Not specified'}</strong></div>
-                  <div><span className="text-slate-500">Experience:</span> <strong className="text-slate-900">{qualification.workExperienceYears} Years (Team of {business.teamSize})</strong></div>
-                  <div><span className="text-slate-500">Services Offered:</span> <strong className="text-blue-700 font-bold">{selectedServices.length} of 23 Services</strong></div>
+                  <div><span className="text-slate-500">Firm Name:</span> <strong className="text-slate-900">{business.businessName || 'Not provided'}</strong></div>
+                  <div><span className="text-slate-500">Entity:</span> <strong className="text-slate-900">{business.businessType} ({business.businessRegistrationType})</strong></div>
+                  <div><span className="text-slate-500">Qualification:</span> <strong className="text-slate-900">{qualification.highestQualification} ({qualification.degreeName})</strong></div>
+                  <div><span className="text-slate-500">Experience:</span> <strong className="text-slate-900">{qualification.workExperienceYears} Years • Team of {business.teamSize}</strong></div>
+                </div>
+
+                {/* Step 3: Services */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="font-black text-navy-950 flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 3: Services Offered</span>
+                    </span>
+                    <button type="button" onClick={() => setCurrentStep(3)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
+                      Edit
+                    </button>
+                  </div>
+                  <div><span className="text-slate-500">Selected Services:</span> <strong className="text-sky-700 font-bold">{selectedServices.length} of 23 Services</strong></div>
+                  <div className="text-[11px] text-slate-600 line-clamp-2">{selectedServices.join(', ') || 'None selected'}</div>
                   <div><span className="text-slate-500">Pricing Method:</span> <strong className="text-slate-900">{pricingMethod}</strong></div>
                 </div>
 
-                {/* Portfolio & Documents */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                {/* Step 4: Portfolio */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="font-black text-navy-950 flex items-center gap-1.5">
-                      <FileCheck2 className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Portfolio & Documents</span>
+                      <Award className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 4: Portfolio Projects</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(5)}
-                      className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setCurrentStep(4)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
                       Edit
                     </button>
                   </div>
-                  <div><span className="text-slate-500">Portfolio Projects:</span> <strong className="text-slate-900">{portfolioProjects.length} Projects added</strong></div>
-                  <div>
-                    <span className="text-slate-500">Attached Documents:</span>{' '}
-                    <strong className="text-slate-900">
-                      {documents.filter((d) => d.fileUrl && d.fileUrl !== '#').length} of {documents.length} Uploaded
-                    </strong>
+                  <div><span className="text-slate-500">Projects Added:</span> <strong className="text-slate-900">{portfolioProjects.length} Projects</strong></div>
+                  <div className="text-[11px] text-slate-600 line-clamp-2">
+                    {portfolioProjects.map((p) => p.title).join(', ') || 'No portfolio projects added yet'}
                   </div>
-                  <div><span className="text-slate-500">Service Radius:</span> <strong className="text-slate-900">{serviceAreasState.serviceRadiusKm} km</strong></div>
-                  <div><span className="text-slate-500">Primary Cities:</span> <strong className="text-slate-900">{serviceAreasState.primaryCities.join(', ')}</strong></div>
                 </div>
 
-                {/* Bank Account Details */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                {/* Step 5: KYC Docs */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="font-black text-navy-950 flex items-center gap-1.5">
-                      <CreditCard className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Bank & Escrow Payouts</span>
+                      <FileCheck2 className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 5: KYC Verification Docs</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(8)}
-                      className="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setCurrentStep(5)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
+                      Edit
+                    </button>
+                  </div>
+                  <div><span className="text-slate-500">Directors / Owners:</span> <strong className="text-slate-900">{directors.length} Added ({directors.filter((d) => d.name).length} Named)</strong></div>
+                  <div><span className="text-slate-500">Firm PAN:</span> <strong className="font-mono text-slate-900">{businessKyc.firmPanNumber || 'Not provided'}</strong></div>
+                  <div><span className="text-slate-500">Documents Uploaded:</span> <strong className="text-slate-900">{documents.filter((d) => d.fileUrl && d.fileUrl !== '#').length} of {documents.length}</strong></div>
+                </div>
+
+                {/* Step 6: Bank & Cheque */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="font-black text-navy-950 flex items-center gap-1.5">
+                      <CreditCard className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 6: Bank &amp; Cheque</span>
+                    </span>
+                    <button type="button" onClick={() => setCurrentStep(6)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
                       Edit
                     </button>
                   </div>
                   <div><span className="text-slate-500">Account Holder:</span> <strong className="text-slate-900">{bank.accountHolderName || 'Not specified'}</strong></div>
-                  <div><span className="text-slate-500">Bank:</span> <strong className="text-slate-900">{bank.bankName}</strong></div>
-                  <div>
-                    <span className="text-slate-500">Account Number:</span>{' '}
-                    <strong className="font-mono text-slate-900">
-                      {bank.accountNumber ? `•••• •••• •••• ${bank.accountNumber.slice(-4)}` : 'Not provided'}
-                    </strong>
+                  <div><span className="text-slate-500">Bank &amp; Type:</span> <strong className="text-slate-900">{bank.bankName || 'Not specified'} ({bank.accountType})</strong></div>
+                  <div><span className="text-slate-500">IFSC Code:</span> <strong className="font-mono text-slate-900">{bank.ifscCode || 'Not specified'}</strong></div>
+                </div>
+
+                {/* Step 7: Service Areas */}
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 md:col-span-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="font-black text-navy-950 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Step 7: Service Areas &amp; Reach</span>
+                    </span>
+                    <button type="button" onClick={() => setCurrentStep(7)} className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">
+                      Edit
+                    </button>
                   </div>
-                  <div><span className="text-slate-500">IFSC Code:</span> <strong className="font-mono text-slate-900">{bank.ifscCode || 'Not provided'}</strong></div>
-                  <div><span className="text-slate-500">Account Type:</span> <strong className="text-slate-900">{bank.accountType} Account</strong></div>
+                  <div><span className="text-slate-500">Service Radius:</span> <strong className="text-slate-900">{serviceAreasState.serviceRadiusKm} km</strong></div>
+                  <div><span className="text-slate-500">Operating Cities:</span> <strong className="text-slate-900">{serviceAreasState.primaryCities.join(', ') || 'None selected'}</strong></div>
                 </div>
               </div>
 
