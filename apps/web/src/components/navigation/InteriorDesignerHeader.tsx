@@ -10,6 +10,8 @@ import {
   Sparkles,
   Compass,
   Store,
+  LogIn,
+  ArrowRight,
 } from 'lucide-react';
 
 export const InteriorDesignerHeader: React.FC = () => {
@@ -116,6 +118,23 @@ export const InteriorDesignerHeader: React.FC = () => {
 
         {/* Right: CTAs */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="hidden sm:flex items-center gap-2">
+            <Link
+              to="/interior-designer/login"
+              className="px-4 py-2 rounded-full text-xs font-bold text-sky-900 hover:text-sky-950 bg-sky-50 hover:bg-sky-100/90 border border-sky-200 transition shadow-2xs flex items-center gap-1.5"
+            >
+              <LogIn className="w-3.5 h-3.5 text-sky-600" />
+              <span>Interior Login</span>
+            </Link>
+            <Link
+              to="/interior-designer/register"
+              className="px-4 py-2 rounded-full text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition shadow-sm hover:shadow-sky-500/20 flex items-center gap-1.5"
+            >
+              <span>Register</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
           {/* Mobile Hamburger Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -156,6 +175,25 @@ export const InteriorDesignerHeader: React.FC = () => {
                     {link.label}
                   </a>
                 ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <Link
+                  to="/interior-designer/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-xs py-2.5 px-3 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 font-bold flex items-center justify-center gap-1.5"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-sky-600" />
+                  <span>Interior Login</span>
+                </Link>
+                <Link
+                  to="/interior-designer/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-xs py-2.5 px-3 rounded-xl bg-sky-600 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <span>Register</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
           </motion.div>
