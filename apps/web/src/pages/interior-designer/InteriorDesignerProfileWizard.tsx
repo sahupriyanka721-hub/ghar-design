@@ -1094,25 +1094,25 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-blue-600" />
-                  <span>Step B: Business Information</span>
+                  <Building2 className="w-5 h-5 text-sky-600" />
+                  <span>Step 2: Interior Design Firm &amp; Practice Credentials</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Studio structure, registration classification, commercial experience, and capacity.
+                  Registration and statutory tax compliance details for invoicing and contracts.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business / Studio Name <span className="text-rose-500">*</span>
+                    Firm Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={business.businessName}
                     onChange={(e) => setBusiness({ ...business, businessName: e.target.value })}
-                    placeholder="e.g. Studio Luxe Interiors & Architecture"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    placeholder="e.g. Studio Luxe Interiors"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
@@ -1123,7 +1123,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <select
                     value={business.businessType}
                     onChange={(e) => setBusiness({ ...business, businessType: e.target.value as InteriorDesignerBusinessType })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   >
                     {ALL_INTERIOR_BUSINESS_TYPES.map((bt) => (
                       <option key={bt} value={bt}>
@@ -1133,151 +1133,219 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business Registration Type <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    value={business.businessRegistrationType}
-                    onChange={(e) => setBusiness({ ...business, businessRegistrationType: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  >
-                    {ALL_INTERIOR_REGISTRATION_TYPES.map((rt) => (
-                      <option key={rt} value={rt}>
-                        {rt}
-                      </option>
-                    ))}
-                  </select>
+                {/* Highlighted Registration Box */}
+                <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-300 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-bold text-navy-950">
+                      IIID / Practice Registration Number
+                    </label>
+                    <span className="text-[10px] font-bold text-sky-700">Optional</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={businessKyc.licenseNumber}
+                    onChange={(e) => setBusinessKyc((p) => ({ ...p, licenseNumber: e.target.value.toUpperCase() }))}
+                    placeholder="ENTER REGISTRATION NUMBER (E.G. IIID/2026/12345)"
+                    className="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Year of Establishment
+                    Year of Establishment <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"
                     value={business.yearOfEstablishment || ''}
                     onChange={(e) => setBusiness({ ...business, yearOfEstablishment: e.target.value === '' ? '' : Number(e.target.value) })}
                     placeholder="e.g. 2019"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
+              </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Team Members Count <span className="text-rose-500">*</span>
+                    Total Team Size <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="number"
                     value={business.teamSize || ''}
                     onChange={(e) => setBusiness({ ...business, teamSize: e.target.value === '' ? '' : Number(e.target.value) })}
-                    placeholder="e.g. 8"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    placeholder="1"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
-                <div className="sm:col-span-3">
+                <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business / Studio Address <span className="text-rose-500">*</span>
+                    Designers on Team <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    defaultValue={1}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Company / Firm PAN <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
-                    value={business.businessAddress}
-                    onChange={(e) => setBusiness({ ...business, businessAddress: e.target.value })}
-                    placeholder="Office / Design Experience Center Street Address"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    maxLength={10}
+                    value={businessKyc.firmPanNumber}
+                    onChange={(e) =>
+                      setBusinessKyc((p) => ({
+                        ...p,
+                        firmPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10),
+                      }))
+                    }
+                    placeholder="ENTER 10-CHARACTER PAN (E.G. ABCDE1234F)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Office Contact Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={business.officeContact}
-                    onChange={(e) => setBusiness({ ...business, officeContact: e.target.value })}
-                    placeholder="e.g. 0124-4288111"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business Email Address <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    value={business.businessEmail}
-                    onChange={(e) => setBusiness({ ...business, businessEmail: e.target.value })}
-                    placeholder="contact@studioluxe.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Website / Online Portfolio Link
-                  </label>
-                  <input
-                    type="url"
-                    value={business.website}
-                    onChange={(e) => setBusiness({ ...business, website: e.target.value })}
-                    placeholder="https://studioluxe.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    GST Number (if applicable)
+                    GSTIN Number (Optional if unregistered)
                   </label>
                   <input
                     type="text"
                     maxLength={15}
                     value={business.gstNumber}
                     onChange={(e) => setBusiness({ ...business, gstNumber: e.target.value.toUpperCase() })}
-                    placeholder="e.g. 07AAAAA0000A1Z5"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-blue-500"
+                    placeholder="ENTER 15-CHARACTER GSTIN (OPTIONAL)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business Registration / CIN / Udyam Number
+                    Studio / Official Business Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    value={business.businessEmail}
+                    onChange={(e) => setBusiness({ ...business, businessEmail: e.target.value })}
+                    placeholder="e.g. contact@designstudio.in"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Studio / Desk Phone (Optional)
+                  </label>
+                  <input
+                    type="tel"
+                    value={business.officeContact}
+                    onChange={(e) => setBusiness({ ...business, officeContact: e.target.value })}
+                    placeholder="e.g. 011-23456789 / 080-..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Firm / MSME / ROC Reg No. (Optional)
                   </label>
                   <input
                     type="text"
                     value={business.businessRegistrationNumber}
                     onChange={(e) => setBusiness({ ...business, businessRegistrationNumber: e.target.value })}
-                    placeholder="CIN / UDYAM-XX-XX-XXXX"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-blue-500"
+                    placeholder="e.g. UDYAM-XX-00-0000000 / CIN / Reg No."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Completed Projects Count <span className="text-rose-500">*</span>
+                    Firm Profile / Brochure (PDF/Doc)
+                  </label>
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span className="text-xs text-slate-500 truncate">
+                      {documents.find((d) => d.id === 'doc-brochure')?.fileUrl ? 'Brochure Attached' : 'No document selected'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => triggerFileUpload('doc-brochure')}
+                      className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>Upload</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Office Street Address <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={business.businessAddress}
+                  onChange={(e) => setBusiness({ ...business, businessAddress: e.target.value })}
+                  placeholder="Office / studio street address"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    State <span className="text-rose-500">*</span>
                   </label>
                   <input
-                    type="number"
-                    value={business.completedProjectsCount || ''}
-                    onChange={(e) => setBusiness({ ...business, completedProjectsCount: e.target.value === '' ? '' : Number(e.target.value) })}
-                    placeholder="e.g. 35"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    type="text"
+                    value={personal.state}
+                    onChange={(e) => setPersonal({ ...personal, state: e.target.value })}
+                    placeholder="Type to search State (e.g. Haryana, UP...)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
-                <div className="sm:col-span-3">
+                <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Business Description & Design Philosophy <span className="text-rose-500">*</span>
+                    District
                   </label>
-                  <textarea
-                    rows={3}
-                    value={business.businessDescription}
-                    onChange={(e) => setBusiness({ ...business, businessDescription: e.target.value })}
-                    placeholder="Describe your design aesthetics, German modular hardware capabilities, civil execution strengths, and client philosophy."
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500"
+                  <input
+                    type="text"
+                    placeholder="Select or type district..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    City <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={personal.city}
+                    onChange={(e) => setPersonal({ ...personal, city: e.target.value })}
+                    placeholder="Type to search city..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Pincode <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={personal.pincode}
+                    onChange={(e) => setPersonal({ ...personal, pincode: e.target.value.replace(/\D/g, '') })}
+                    placeholder="Enter 6-digit PIN code"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
               </div>
