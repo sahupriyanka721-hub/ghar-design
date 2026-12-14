@@ -2181,30 +2181,18 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
           {/* ================= STEP 6: BANK & CHEQUE DETAILS ================= */}
           {currentStep === 6 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
-                  <span>Step H: Bank & Payout Details</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Designated bank account for milestone escrow disbursements (10% platform commission & 1% TDS deducted).
-                </p>
+              <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-black text-navy-950">Bank Account for Direct Milestone Escrow Settlements</div>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Client funds are deposited in multi-signature escrow tranches and automatically disbursed to this verified bank account upon landowner design phase approvals.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Account Holder Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={bank.accountHolderName}
-                    onChange={(e) => setBank({ ...bank, accountHolderName: e.target.value })}
-                    placeholder="As printed on bank records"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
+                {/* Bank Name */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Bank Name <span className="text-rose-500">*</span>
@@ -2213,25 +2201,96 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     type="text"
                     value={bank.bankName}
                     onChange={(e) => setBank({ ...bank, bankName: e.target.value })}
-                    placeholder="e.g. HDFC Bank, ICICI Bank, SBI"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    placeholder="Type to search Bank (e.g. HDFC, SBI, ICICI, Axis, PNB)..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
+                {/* Account Type Toggle */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Account Number <span className="text-rose-500">*</span>
+                    Account Type <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBank({ ...bank, accountType: 'Current' })}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                        bank.accountType === 'Current'
+                          ? 'bg-sky-700 text-white border-sky-800 shadow-xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <Building2 className="w-3.5 h-3.5" />
+                      <span>Current Account (Firm)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBank({ ...bank, accountType: 'Savings' })}
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                        bank.accountType === 'Savings'
+                          ? 'bg-sky-700 text-white border-sky-800 shadow-xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      <span>Savings Account</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Beneficiary Account Holder Name */}
+                <div className="sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Beneficiary Account Holder Name <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="flex items-center gap-3 text-[11px] font-bold text-sky-700">
+                      {business.firmName && (
+                        <button
+                          type="button"
+                          onClick={() => setBank({ ...bank, accountHolderName: business.firmName })}
+                          className="hover:underline cursor-pointer"
+                        >
+                          Use Firm Name ({business.firmName})
+                        </button>
+                      )}
+                      {personal.fullName && (
+                        <button
+                          type="button"
+                          onClick={() => setBank({ ...bank, accountHolderName: personal.fullName })}
+                          className="hover:underline cursor-pointer"
+                        >
+                          Use Principal Name ({personal.fullName})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={bank.accountHolderName}
+                    onChange={(e) => setBank({ ...bank, accountHolderName: e.target.value })}
+                    placeholder="As printed on bank records"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                {/* Bank Account Number */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Bank Account Number <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     maxLength={18}
                     value={bank.accountNumber}
                     onChange={(e) => setBank({ ...bank, accountNumber: e.target.value.replace(/\D/g, '').slice(0, 18) })}
-                    placeholder="9-18 digit account number"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
+                    placeholder="Enter bank account number (9-18 digits)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
+                {/* Confirm Account Number */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Confirm Account Number <span className="text-rose-500">*</span>
@@ -2242,10 +2301,11 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     value={bank.confirmAccountNumber}
                     onChange={(e) => setBank({ ...bank, confirmAccountNumber: e.target.value.replace(/\D/g, '').slice(0, 18) })}
                     placeholder="Re-enter bank account number"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
+                {/* IFSC Code */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     IFSC Code <span className="text-rose-500">*</span>
@@ -2255,59 +2315,63 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     maxLength={11}
                     value={bank.ifscCode}
                     onChange={(e) => setBank({ ...bank, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11) })}
-                    placeholder="e.g. HDFC0001234"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-blue-500"
+                    placeholder="ENTER 11-DIGIT IFSC CODE (E.G. HDFC0000123)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
+                  <p className="text-[10px] text-slate-400 mt-1">11-character code from cheque or passbook (Branch Name &amp; City auto-fills)</p>
                 </div>
 
+                {/* Branch Name & City */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Branch Name
+                    Branch Name &amp; City
                   </label>
                   <input
                     type="text"
                     value={bank.branch}
                     onChange={(e) => setBank({ ...bank, branch: e.target.value })}
-                    placeholder="e.g. Cyber City Branch, Gurugram"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    placeholder="Enter branch name / location"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Account Type <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    value={bank.accountType}
-                    onChange={(e) => setBank({ ...bank, accountType: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="Current">Current Account</option>
-                    <option value="Savings">Savings Account</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    UPI ID (Optional for fast settlements)
-                  </label>
-                  <input
-                    type="text"
-                    value={bank.upiId}
-                    onChange={(e) => setBank({ ...bank, upiId: e.target.value })}
-                    placeholder="studio@okhdfcbank"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-blue-500"
-                  />
+                  <p className="text-[10px] text-slate-400 mt-1">Auto-filled on entering IFSC, or enter manually if needed</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
-                <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              {/* Cheque Document Proof */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <strong className="block font-bold">Banking Security & Statutory Privacy Notice:</strong>
-                  Your banking information is protected with industry-grade encryption. Account details are accessible strictly to authorized BuildGhar Finance Desk officers during milestone release and 10% commission + 1% TDS reconciliation.
+                  <div className="text-xs font-bold text-slate-800">
+                    Cheque Document Proof <span className="text-rose-500">*</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">
+                    {documents.find((d) => d.id === 'doc-cheque')?.fileUrl
+                      ? `Attached: ${documents.find((d) => d.id === 'doc-cheque')?.fileSize || 'Cheque Uploaded'}`
+                      : 'Scanned cheque / passbook'}
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => triggerFileUpload('doc-cheque')}
+                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{documents.find((d) => d.id === 'doc-cheque')?.fileUrl ? 'Replace Cheque' : 'Upload Cheque'}</span>
+                </button>
               </div>
+
+              {/* Accept Cheque & Verify Account Details */}
+              <label className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-white border border-slate-200 cursor-pointer hover:border-sky-300 transition">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                />
+                <div className="text-xs">
+                  <span className="font-bold text-navy-950 block">Accept Cheque &amp; Verify Account Details</span>
+                  <span className="text-[11px] text-slate-500">
+                    I confirm and accept that the attached cheque belongs to this registered practice and all milestone escrow disbursements should be sent to this verified bank account.
+                  </span>
+                </div>
+              </label>
             </motion.div>
           )}
 
