@@ -346,6 +346,51 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
     setSelectedServices([MASTER_INTERIOR_SERVICES[0].name]);
   };
 
+  const [directors, setDirectors] = useState([
+    {
+      id: 'dir-1',
+      name: '',
+      panNumber: '',
+      panFileUrl: '',
+      panFileName: '',
+      aadharNumber: '',
+      aadharFileUrl: '',
+      aadharFileName: '',
+    },
+  ]);
+
+  const [businessKyc, setBusinessKyc] = useState({
+    licenseNumber: '',
+    firmPanNumber: '',
+    gstNumber: '',
+    businessProofType: 'Certificate of Incorporation',
+    businessProofNumber: '',
+  });
+
+  const handleAddDirector = () => {
+    setDirectors((prev) => [
+      ...prev,
+      {
+        id: `dir-${Date.now()}`,
+        name: '',
+        panNumber: '',
+        panFileUrl: '',
+        panFileName: '',
+        aadharNumber: '',
+        aadharFileUrl: '',
+        aadharFileName: '',
+      },
+    ]);
+  };
+
+  const handleRemoveDirector = (id: string) => {
+    setDirectors((prev) => (prev.length > 1 ? prev.filter((d) => d.id !== id) : prev));
+  };
+
+  const handleUpdateDirector = (id: string, patch: Partial<(typeof directors)[0]>) => {
+    setDirectors((prev) => prev.map((d) => (d.id === id ? { ...d, ...patch } : d)));
+  };
+
   const triggerFileUpload = (docId: string) => {
     setActiveUploadDocId(docId);
     if (fileInputRef.current) {
@@ -371,20 +416,28 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
     try {
       const savedDoc = await saveOriginalFile(docStorageKey, file);
 
-      setDocuments((prev) =>
-        prev.map((d) => {
-          if (d.id === targetDocId) {
-            return {
-              ...d,
-              fileSize: `${sizeFormatted} (${extension}) - ${file.name}`,
-              fileUrl: savedDoc.dataUrl,
-              uploadedAt: new Date().toISOString(),
-              status: 'PENDING' as const,
-            };
-          }
-          return d;
-        })
-      );
+      if (targetDocId.startsWith('dir-pan-')) {
+        const dirId = targetDocId.replace('dir-pan-', '');
+        handleUpdateDirector(dirId, { panFileUrl: savedDoc.dataUrl, panFileName: file.name });
+      } else if (targetDocId.startsWith('dir-aadhar-')) {
+        const dirId = targetDocId.replace('dir-aadhar-', '');
+        handleUpdateDirector(dirId, { aadharFileUrl: savedDoc.dataUrl, aadharFileName: file.name });
+      } else {
+        setDocuments((prev) =>
+          prev.map((d) => {
+            if (d.id === targetDocId) {
+              return {
+                ...d,
+                fileSize: `${sizeFormatted} (${extension}) - ${file.name}`,
+                fileUrl: savedDoc.dataUrl,
+                uploadedAt: new Date().toISOString(),
+                status: 'PENDING' as const,
+              };
+            }
+            return d;
+          })
+        );
+      }
 
       success(`Document "${file.name}" (${sizeFormatted}) uploaded successfully!`);
     } catch (err) {
@@ -1627,7 +1680,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
 
           {/* ================= STEP 5: KYC AND DOCUMENT UPLOAD ================= */}
           {currentStep === 5 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -1638,61 +1691,349 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
 
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <FileCheck2 className="w-5 h-5 text-blue-600" />
-                  <span>Step F: KYC and Document Upload</span>
+                  <FileCheck2 className="w-5 h-5 text-sky-600" />
+                  <span>Step 5: KYC Verification Documents</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Upload statutory credentials, identity proof, registration certifications, and qualification records.
+                  Statutory identity proofs for Directors / Business Owners and official business compliance verification.
                 </p>
               </div>
 
-              <div className="space-y-3">
-                {documents.map((doc) => {
-                  const isUploaded = Boolean(
-                    doc.fileSize &&
-                    !doc.fileSize.includes('Pending') &&
-                    !doc.fileSize.includes('No document') &&
-                    doc.fileUrl &&
-                    doc.fileUrl !== '#'
-                  );
-                  return (
+              {/* ================= 1. DIRECTOR / BUSINESS OWNER KYC ================= */}
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                  <div>
+                    <div className="text-sm font-black text-navy-950 flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                      <span>Director / Business Owner KYC</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Enter details and upload PAN & Aadhaar for all Directors, Partners, or Business Owners.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddDirector}
+                    className="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-300 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer shrink-0 self-start sm:self-auto"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>+ Add Director / Owner</span>
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {directors.map((dir, idx) => (
                     <div
-                      key={doc.id}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                      key={dir.id}
+                      className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-4"
                     >
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-                          {isUploaded ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : <FileText className="w-5 h-5" />}
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span className="text-xs font-extrabold text-navy-950 flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-black">
+                            #{idx + 1}
+                          </span>
+                          <span>Director / Partner / Owner</span>
+                        </span>
+                        {directors.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDirector(dir.id)}
+                            className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            title="Remove this director"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span className="text-[10px]">Remove</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="sm:col-span-3">
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Director / Business Owner Name <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={dir.name}
+                            onChange={(e) => handleUpdateDirector(dir.id, { name: e.target.value })}
+                            placeholder="Enter full name as per official ID (PAN / Aadhaar)"
+                            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                          />
                         </div>
-                        <div>
-                          <div className="text-xs font-black text-navy-950">{doc.title}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">
-                            Status:{' '}
-                            <span className={`font-bold uppercase ${isUploaded ? 'text-emerald-700' : 'text-amber-700'}`}>
-                              {isUploaded ? 'DOCUMENT ATTACHED' : 'PENDING UPLOAD'}
-                            </span>
-                            {isUploaded && doc.fileSize ? (
-                              <span> • {doc.fileSize}</span>
+
+                        {/* PAN Column */}
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+                          <label className="block text-xs font-bold text-slate-700">
+                            PAN Number <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={10}
+                            value={dir.panNumber}
+                            onChange={(e) =>
+                              handleUpdateDirector(dir.id, {
+                                panNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10),
+                              })
+                            }
+                            placeholder="10-character PAN (e.g. ABCDE1234F)"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500"
+                          />
+                          <div className="pt-1">
+                            {dir.panFileUrl ? (
+                              <div className="flex items-center justify-between gap-1 p-2 bg-emerald-50 border border-emerald-200 rounded-lg">
+                                <div className="flex items-center gap-1.5 truncate text-[11px] text-emerald-800 font-bold">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                  <span className="truncate">{dir.panFileName || 'PAN Attached'}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => triggerFileUpload(`dir-pan-${dir.id}`)}
+                                  className="text-[10px] text-sky-700 hover:underline font-bold cursor-pointer shrink-0"
+                                >
+                                  Change
+                                </button>
+                              </div>
                             ) : (
-                              <span className="text-slate-400 italic"> • No document attached</span>
+                              <button
+                                type="button"
+                                onClick={() => triggerFileUpload(`dir-pan-${dir.id}`)}
+                                className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                              >
+                                <Upload className="w-3 h-3" />
+                                <span>Upload PAN Card</span>
+                              </button>
                             )}
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                        <button
-                          type="button"
-                          onClick={() => triggerFileUpload(doc.id)}
-                          className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>{isUploaded ? 'Replace Document' : 'Upload File / PDF'}</span>
-                        </button>
+                        {/* Aadhaar Column */}
+                        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 sm:col-span-2">
+                          <label className="block text-xs font-bold text-slate-700">
+                            Aadhaar Number <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                            <input
+                              type="text"
+                              maxLength={12}
+                              value={dir.aadharNumber}
+                              onChange={(e) =>
+                                handleUpdateDirector(dir.id, {
+                                  aadharNumber: e.target.value.replace(/\D/g, '').slice(0, 12),
+                                })
+                              }
+                              placeholder="12-digit Aadhaar Number"
+                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono font-bold focus:outline-none focus:border-sky-500"
+                            />
+                            <div>
+                              {dir.aadharFileUrl ? (
+                                <div className="flex items-center justify-between gap-1 p-2 bg-emerald-50 border border-emerald-200 rounded-lg">
+                                  <div className="flex items-center gap-1.5 truncate text-[11px] text-emerald-800 font-bold">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                    <span className="truncate">{dir.aadharFileName || 'Aadhaar Attached'}</span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => triggerFileUpload(`dir-aadhar-${dir.id}`)}
+                                    className="text-[10px] text-sky-700 hover:underline font-bold cursor-pointer shrink-0"
+                                  >
+                                    Change
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => triggerFileUpload(`dir-aadhar-${dir.id}`)}
+                                  className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                                >
+                                  <Upload className="w-3 h-3" />
+                                  <span>Upload Aadhaar Card</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddDirector}
+                  className="w-full py-2.5 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 text-sky-700 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Another Director / Partner / Business Owner</span>
+                </button>
+              </div>
+
+              {/* ================= 2. BUSINESS VERIFICATION ================= */}
+              <div className="space-y-4">
+                <div className="pb-2 border-b border-slate-200">
+                  <div className="text-sm font-black text-navy-950 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                    <span>Business Verification</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Fill statutory business details and upload official documents column-wise.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Card 1: IIID / Practice License */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-navy-950">IIID / Practice Registration</span>
+                      <span className="text-[10px] font-mono text-slate-400">Optional</span>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">Registration / License Number</label>
+                      <input
+                        type="text"
+                        value={businessKyc.licenseNumber}
+                        onChange={(e) => setBusinessKyc((p) => ({ ...p, licenseNumber: e.target.value.toUpperCase() }))}
+                        placeholder="E.G. IIID/2026/12345"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">Registration Certificate Document</label>
+                      <button
+                        type="button"
+                        onClick={() => triggerFileUpload('doc-reg')}
+                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{documents.find((d) => d.id === 'doc-reg')?.fileUrl ? 'Certificate Attached (Replace)' : 'Upload Registration Certificate'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Company / Firm PAN */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-navy-950">
+                        Company / Firm PAN <span className="text-rose-500">*</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">10 Characters</span>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Firm PAN Number <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={10}
+                        value={businessKyc.firmPanNumber}
+                        onChange={(e) =>
+                          setBusinessKyc((p) => ({
+                            ...p,
+                            firmPanNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10),
+                          }))
+                        }
+                        placeholder="E.G. ABCDE1234F"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Firm PAN Document <span className="text-rose-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => triggerFileUpload('doc-pan')}
+                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{documents.find((d) => d.id === 'doc-pan')?.fileUrl ? 'Firm PAN Attached (Replace)' : 'Upload Firm PAN Card'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Card 3: GST Registration */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-navy-950">GST Registration (Optional / If Applicable)</span>
+                      <span className="text-[10px] font-mono text-slate-400">15 Characters</span>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">GSTIN Number (Optional)</label>
+                      <input
+                        type="text"
+                        maxLength={15}
+                        value={businessKyc.gstNumber}
+                        onChange={(e) =>
+                          setBusinessKyc((p) => ({
+                            ...p,
+                            gstNumber: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15),
+                          }))
+                        }
+                        placeholder="ENTER GSTIN (OPTIONAL IF EXEMPT)"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">GST Certificate (Optional)</label>
+                      <button
+                        type="button"
+                        onClick={() => triggerFileUpload('doc-gst')}
+                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{documents.find((d) => d.id === 'doc-gst')?.fileUrl ? 'GST Certificate Attached (Replace)' : 'Upload GST Certificate'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Card 4: Business Proof / Firm Registration */}
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-navy-950">
+                        Business Proof / Firm Registration <span className="text-rose-500">*</span>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Proof Type <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                          value={businessKyc.businessProofType}
+                          onChange={(e) => setBusinessKyc((p) => ({ ...p, businessProofType: e.target.value }))}
+                          className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        >
+                          <option value="Certificate of Incorporation">Certificate of Incorporation</option>
+                          <option value="MSME / Udyam Certificate">MSME / Udyam Certificate</option>
+                          <option value="Shop & Establishment License">Shop & Establishment License</option>
+                          <option value="Partnership Deed">Partnership Deed</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1">Registration / Doc Number</label>
+                        <input
+                          type="text"
+                          value={businessKyc.businessProofNumber}
+                          onChange={(e) => setBusinessKyc((p) => ({ ...p, businessProofNumber: e.target.value }))}
+                          placeholder="Enter document number"
+                          className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Business Proof Document <span className="text-rose-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => triggerFileUpload('doc-address')}
+                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{documents.find((d) => d.id === 'doc-address')?.fileUrl ? 'Business Proof Attached (Replace)' : 'Upload Business Proof Document'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
