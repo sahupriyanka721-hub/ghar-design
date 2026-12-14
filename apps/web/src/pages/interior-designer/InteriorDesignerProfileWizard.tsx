@@ -109,15 +109,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
   });
 
   // ---------------- STEP D: SERVICES OFFERED (23 Services) ----------------
-  const [selectedServices, setSelectedServices] = useState<string[]>([
-    'Residential Interior Design',
-    'Living Room Design',
-    'Bedroom Design',
-    'Modular Kitchen Design',
-    'False Ceiling Design',
-    'Lighting Design',
-    '3D Interior Design',
-  ]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [serviceSearch, setServiceSearch] = useState('');
   const [pickerCategory, setPickerCategory] = useState('Residential');
   const [pickerSubCategory, setPickerSubCategory] = useState(MASTER_INTERIOR_SERVICES[0]?.name || '');
