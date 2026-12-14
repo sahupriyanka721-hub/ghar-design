@@ -1363,56 +1363,133 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    State <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={personal.state}
-                    onChange={(e) => setPersonal({ ...personal, state: e.target.value })}
-                    placeholder="Type to search State (e.g. Haryana, UP...)"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                  />
-                </div>
+                {(() => {
+                  const CITY_PINCODE_MAP: Record<string, { state: string; district: string; pincode: string }> = {
+                    'New Delhi': { state: 'Delhi', district: 'New Delhi', pincode: '110001' },
+                    'South Delhi': { state: 'Delhi', district: 'South Delhi', pincode: '110017' },
+                    'Dwarka': { state: 'Delhi', district: 'South West Delhi', pincode: '110075' },
+                    'Rohini': { state: 'Delhi', district: 'North West Delhi', pincode: '110085' },
+                    'Gurugram': { state: 'Haryana', district: 'Gurugram', pincode: '122001' },
+                    'Faridabad': { state: 'Haryana', district: 'Faridabad', pincode: '121001' },
+                    'Noida': { state: 'Uttar Pradesh', district: 'Gautam Buddha Nagar', pincode: '201301' },
+                    'Greater Noida': { state: 'Uttar Pradesh', district: 'Gautam Buddha Nagar', pincode: '201310' },
+                    'Ghaziabad': { state: 'Uttar Pradesh', district: 'Ghaziabad', pincode: '201001' },
+                    'Lucknow': { state: 'Uttar Pradesh', district: 'Lucknow', pincode: '226001' },
+                    'Mumbai': { state: 'Maharashtra', district: 'Mumbai', pincode: '400001' },
+                    'Pune': { state: 'Maharashtra', district: 'Pune', pincode: '411001' },
+                    'Bengaluru': { state: 'Karnataka', district: 'Bengaluru Urban', pincode: '560001' },
+                    'Hyderabad': { state: 'Telangana', district: 'Hyderabad', pincode: '500001' },
+                    'Chennai': { state: 'Tamil Nadu', district: 'Chennai', pincode: '600001' },
+                    'Kolkata': { state: 'West Bengal', district: 'Kolkata', pincode: '700001' },
+                    'Jaipur': { state: 'Rajasthan', district: 'Jaipur', pincode: '302001' },
+                    'Bhopal': { state: 'Madhya Pradesh', district: 'Bhopal', pincode: '462001' },
+                    'Indore': { state: 'Madhya Pradesh', district: 'Indore', pincode: '452001' },
+                    'Ahmedabad': { state: 'Gujarat', district: 'Ahmedabad', pincode: '380001' },
+                    'Chandigarh': { state: 'Chandigarh', district: 'Chandigarh', pincode: '160001' },
+                  };
+                  const states = Array.from(new Set(Object.values(CITY_PINCODE_MAP).map((v) => v.state)));
+                  const districts = Array.from(new Set(Object.values(CITY_PINCODE_MAP).map((v) => v.district)));
+                  const cities = Object.keys(CITY_PINCODE_MAP);
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    District
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Select or type district..."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                  />
-                </div>
+                  const handleCityChange = (val: string) => {
+                    const match = CITY_PINCODE_MAP[val];
+                    if (match) {
+                      setPersonal({
+                        ...personal,
+                        city: val,
+                        state: match.state,
+                        pincode: match.pincode,
+                      });
+                    } else {
+                      setPersonal({ ...personal, city: val });
+                    }
+                  };
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    City <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={personal.city}
-                    onChange={(e) => setPersonal({ ...personal, city: e.target.value })}
-                    placeholder="Type to search city..."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                  />
-                </div>
+                  return (
+                    <>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          State <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          list="id-states-list"
+                          value={personal.state}
+                          onChange={(e) => setPersonal({ ...personal, state: e.target.value })}
+                          placeholder="Type to search State (e.g. Haryana, UP...)"
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        />
+                        <datalist id="id-states-list">
+                          {states.map((s) => (
+                            <option key={s} value={s} />
+                          ))}
+                        </datalist>
+                      </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Pincode <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={personal.pincode}
-                    onChange={(e) => setPersonal({ ...personal, pincode: e.target.value.replace(/\D/g, '') })}
-                    placeholder="Enter 6-digit PIN code"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                  />
-                </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          District
+                        </label>
+                        <input
+                          type="text"
+                          list="id-districts-list"
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const matchEntry = Object.entries(CITY_PINCODE_MAP).find(([, v]) => v.district === val);
+                            if (matchEntry) {
+                              setPersonal({
+                                ...personal,
+                                state: matchEntry[1].state,
+                                city: personal.city || matchEntry[0],
+                                pincode: matchEntry[1].pincode,
+                              });
+                            }
+                          }}
+                          placeholder="Select or type district..."
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        />
+                        <datalist id="id-districts-list">
+                          {districts.map((d) => (
+                            <option key={d} value={d} />
+                          ))}
+                        </datalist>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          City <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          list="id-cities-list"
+                          value={personal.city}
+                          onChange={(e) => handleCityChange(e.target.value)}
+                          placeholder="Type to search city..."
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        />
+                        <datalist id="id-cities-list">
+                          {cities.map((c) => (
+                            <option key={c} value={c} />
+                          ))}
+                        </datalist>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Pincode <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={6}
+                          value={personal.pincode}
+                          onChange={(e) => setPersonal({ ...personal, pincode: e.target.value.replace(/\D/g, '') })}
+                          placeholder="Enter 6-digit PIN code"
+                          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                        />
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </motion.div>
           )}
