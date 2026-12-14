@@ -35,6 +35,16 @@ export const InteriorDesignerApplicationStatus: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   const loadAccount = () => {
+    const params = new URLSearchParams(window.location.search);
+    const queryId = params.get('id') || '';
+    const queryPhone = params.get('phone') || '';
+    const pendingId = (() => {
+      try { return localStorage.getItem('buildghar_pending_interior_designer_id') || ''; } catch { return ''; }
+    })();
+    const pendingPhone = (() => {
+      try { return localStorage.getItem('pending_application_phone') || ''; } catch { return ''; }
+    })();
+
     const rawUser =
       user ||
       (() => {
@@ -45,14 +55,17 @@ export const InteriorDesignerApplicationStatus: React.FC = () => {
         }
       })();
 
-    if (rawUser?.phone) {
-      const cleanPhone = rawUser.phone.replace(/\D/g, '').slice(-10);
+    const targetId = queryId || pendingId || rawUser?.id || '';
+    const targetPhone = (queryPhone || pendingPhone || rawUser?.phone || '').replace(/\D/g, '').slice(-10);
+
+    if (targetId || targetPhone) {
+      const allAccounts = getInteriorDesignerAccounts();
       const found =
-        getInteriorDesignerByPhone(cleanPhone) ||
-        getInteriorDesignerAccounts().find(
+        (targetPhone ? getInteriorDesignerByPhone(targetPhone) : null) ||
+        allAccounts.find(
           (a) =>
-            (a.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone ||
-            (rawUser.id && (a.userId === rawUser.id || a.id === rawUser.id))
+            (targetId && (a.id === targetId || a.applicationId === targetId || a.userId === targetId)) ||
+            (targetPhone && (a.phone || '').replace(/\D/g, '').slice(-10) === targetPhone)
         );
 
       if (found) {

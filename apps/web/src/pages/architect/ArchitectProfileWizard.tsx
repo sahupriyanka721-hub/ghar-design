@@ -1655,8 +1655,19 @@ export const ArchitectProfileWizard: React.FC = () => {
         await pushToCloud();
       } catch (e) {}
 
+      try {
+        localStorage.setItem('buildghar_pending_architect_id', personal.phone || '');
+        localStorage.setItem('pending_application_phone', personal.phone || '');
+        localStorage.removeItem('gd_pro_user');
+        localStorage.removeItem('gd_pro_token');
+        localStorage.removeItem('pro_user');
+        localStorage.removeItem('pro_token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('currentUser');
+      } catch {}
+
       success('Application submitted successfully! Your credentials are now under review by Admin Governance Desk.');
-      navigate('/architect/application-status');
+      navigate(`/architect/application-status?phone=${encodeURIComponent(personal.phone || '')}`);
     } catch (err: any) {
       console.error('Error submitting architect profile:', err);
       error(err?.message || 'Failed to submit profile. Please verify all entries and try again.');

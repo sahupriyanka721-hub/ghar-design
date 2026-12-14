@@ -675,6 +675,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
     });
 
     try {
+      localStorage.setItem('buildghar_pending_interior_designer_id', saved.id || saved.applicationId || '');
+      localStorage.setItem('pending_application_phone', personal.phone || '');
       localStorage.removeItem('gd_pro_user');
       localStorage.removeItem('gd_pro_token');
       localStorage.removeItem('pro_user');
@@ -684,7 +686,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
     } catch {}
 
     success(`Application ${saved.applicationId} submitted to Operations Desk for review!`);
-    navigate('/interior-designer/application-status');
+    navigate(`/interior-designer/application-status?id=${encodeURIComponent(saved.id || saved.applicationId || '')}&phone=${encodeURIComponent(personal.phone || '')}`);
   };
 
   const stepsList = [

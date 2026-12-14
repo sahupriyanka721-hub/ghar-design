@@ -45,6 +45,16 @@ export const ArchitectApplicationStatus: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const loadAccount = () => {
+    const params = new URLSearchParams(window.location.search);
+    const queryId = params.get('id') || '';
+    const queryPhone = params.get('phone') || '';
+    const pendingId = (() => {
+      try { return localStorage.getItem('buildghar_pending_architect_id') || ''; } catch { return ''; }
+    })();
+    const pendingPhone = (() => {
+      try { return localStorage.getItem('pending_application_phone') || ''; } catch { return ''; }
+    })();
+
     const rawUser =
       user ||
       (() => {
@@ -55,8 +65,17 @@ export const ArchitectApplicationStatus: React.FC = () => {
         }
       })();
 
-    const cleanPhone = (rawUser?.phone || '').replace(/\D/g, '').slice(-10);
+    const cleanPhone = (queryPhone || pendingPhone || rawUser?.phone || '').replace(/\D/g, '').slice(-10);
+    const targetId = queryId || pendingId || rawUser?.id || '';
     const allArchs = getArchitectAccounts();
+    if (!cleanPhone && targetId) {
+      const byId = allArchs.find((a) => a.id === targetId || a.userId === targetId);
+      if (byId) {
+        setArchitect(byId);
+        setLoading(false);
+        return;
+      }
+    }
 
     const found =
       (cleanPhone && getArchitectByPhone(cleanPhone)) ||
