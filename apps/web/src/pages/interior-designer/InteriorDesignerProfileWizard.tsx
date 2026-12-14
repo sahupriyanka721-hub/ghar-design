@@ -2781,8 +2781,19 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     value={bank.confirmAccountNumber}
                     onChange={(e) => setBank({ ...bank, confirmAccountNumber: e.target.value.replace(/\D/g, '').slice(0, 18) })}
                     placeholder="Re-enter bank account number"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    className={`w-full px-3.5 py-2.5 bg-slate-50 border rounded-xl text-xs font-mono font-bold focus:outline-none focus:bg-white ${
+                      bank.confirmAccountNumber
+                        ? bank.accountNumber === bank.confirmAccountNumber
+                          ? 'border-emerald-400 focus:border-emerald-500'
+                          : 'border-rose-400 focus:border-rose-500'
+                        : 'border-slate-200 focus:border-sky-500'
+                    }`}
                   />
+                  {bank.confirmAccountNumber && (
+                    <p className={`text-[11px] font-bold mt-1 ${bank.accountNumber === bank.confirmAccountNumber ? 'text-emerald-600' : 'text-rose-600'}`}>
+                      {bank.accountNumber === bank.confirmAccountNumber ? '✓ Account numbers match' : '✗ Account numbers do not match'}
+                    </p>
+                  )}
                 </div>
 
                 {/* IFSC Code */}
@@ -2794,11 +2805,51 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     type="text"
                     maxLength={11}
                     value={bank.ifscCode}
-                    onChange={(e) => setBank({ ...bank, ifscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11) })}
+                    onChange={async (e) => {
+                      const code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+                      setBank((prev) => ({ ...prev, ifscCode: code }));
+                      if (code.length === 11) {
+                        try {
+                          const res = await fetch(`https://ifsc.razorpay.com/${code}`);
+                          if (res.ok) {
+                            const data = await res.json();
+                            setBank((prev) => ({
+                              ...prev,
+                              ifscCode: code,
+                              bankName: data.BANK || prev.bankName,
+                              branch: [data.BRANCH, data.CITY].filter(Boolean).join(', ') || prev.branch,
+                            }));
+                            return;
+                          }
+                        } catch {}
+                        const prefixMap: Record<string, string> = {
+                          HDFC: 'HDFC Bank',
+                          SBIN: 'State Bank of India',
+                          ICIC: 'ICICI Bank',
+                          UTIB: 'Axis Bank',
+                          AXIS: 'Axis Bank',
+                          PUNB: 'Punjab National Bank',
+                          KKBK: 'Kotak Mahindra Bank',
+                          BARB: 'Bank of Baroda',
+                          CNRB: 'Canara Bank',
+                          IDFB: 'IDFC First Bank',
+                          YESB: 'Yes Bank',
+                        };
+                        const bankGuess = prefixMap[code.slice(0, 4)];
+                        if (bankGuess) {
+                          setBank((prev) => ({
+                            ...prev,
+                            ifscCode: code,
+                            bankName: bankGuess,
+                            branch: prev.branch || `${bankGuess} Main Branch`,
+                          }));
+                        }
+                      }
+                    }}
                     placeholder="ENTER 11-DIGIT IFSC CODE (E.G. HDFC0000123)"
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">11-character code from cheque or passbook (Branch Name &amp; City auto-fills)</p>
+                  <p className="text-[10px] text-slate-400 mt-1">11-character code from cheque or passbook (Bank &amp; Branch auto-fills)</p>
                 </div>
 
                 {/* Branch Name & City */}
