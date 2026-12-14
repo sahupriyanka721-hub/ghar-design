@@ -1356,46 +1356,71 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {(() => {
-                  const CITY_PINCODE_MAP: Record<string, { state: string; district: string; pincode: string }> = {
-                    'New Delhi': { state: 'Delhi', district: 'New Delhi', pincode: '110001' },
-                    'South Delhi': { state: 'Delhi', district: 'South Delhi', pincode: '110017' },
-                    'Dwarka': { state: 'Delhi', district: 'South West Delhi', pincode: '110075' },
-                    'Rohini': { state: 'Delhi', district: 'North West Delhi', pincode: '110085' },
-                    'Gurugram': { state: 'Haryana', district: 'Gurugram', pincode: '122001' },
-                    'Faridabad': { state: 'Haryana', district: 'Faridabad', pincode: '121001' },
-                    'Noida': { state: 'Uttar Pradesh', district: 'Gautam Buddha Nagar', pincode: '201301' },
-                    'Greater Noida': { state: 'Uttar Pradesh', district: 'Gautam Buddha Nagar', pincode: '201310' },
-                    'Ghaziabad': { state: 'Uttar Pradesh', district: 'Ghaziabad', pincode: '201001' },
-                    'Lucknow': { state: 'Uttar Pradesh', district: 'Lucknow', pincode: '226001' },
-                    'Mumbai': { state: 'Maharashtra', district: 'Mumbai', pincode: '400001' },
-                    'Pune': { state: 'Maharashtra', district: 'Pune', pincode: '411001' },
-                    'Bengaluru': { state: 'Karnataka', district: 'Bengaluru Urban', pincode: '560001' },
-                    'Hyderabad': { state: 'Telangana', district: 'Hyderabad', pincode: '500001' },
-                    'Chennai': { state: 'Tamil Nadu', district: 'Chennai', pincode: '600001' },
-                    'Kolkata': { state: 'West Bengal', district: 'Kolkata', pincode: '700001' },
-                    'Jaipur': { state: 'Rajasthan', district: 'Jaipur', pincode: '302001' },
-                    'Bhopal': { state: 'Madhya Pradesh', district: 'Bhopal', pincode: '462001' },
-                    'Indore': { state: 'Madhya Pradesh', district: 'Indore', pincode: '452001' },
-                    'Ahmedabad': { state: 'Gujarat', district: 'Ahmedabad', pincode: '380001' },
-                    'Chandigarh': { state: 'Chandigarh', district: 'Chandigarh', pincode: '160001' },
+                  const LOCATION_DATA: Record<string, Record<string, { city: string; pincode: string }[]>> = {
+                    'Delhi': {
+                      'New Delhi': [{ city: 'New Delhi', pincode: '110001' }, { city: 'Connaught Place', pincode: '110001' }],
+                      'South Delhi': [{ city: 'South Delhi', pincode: '110017' }, { city: 'Hauz Khas', pincode: '110016' }, { city: 'Saket', pincode: '110017' }],
+                      'South West Delhi': [{ city: 'Dwarka', pincode: '110075' }, { city: 'Vasant Kunj', pincode: '110070' }],
+                      'North West Delhi': [{ city: 'Rohini', pincode: '110085' }, { city: 'Pitampura', pincode: '110034' }],
+                      'East Delhi': [{ city: 'Preet Vihar', pincode: '110092' }, { city: 'Mayur Vihar', pincode: '110091' }],
+                    },
+                    'Haryana': {
+                      'Gurugram': [{ city: 'Gurugram', pincode: '122001' }, { city: 'DLF Phase 1-5', pincode: '122002' }, { city: 'Sohna', pincode: '122103' }],
+                      'Faridabad': [{ city: 'Faridabad', pincode: '121001' }, { city: 'Ballabgarh', pincode: '121004' }],
+                      'Panchkula': [{ city: 'Panchkula', pincode: '134109' }],
+                      'Sonipat': [{ city: 'Sonipat', pincode: '131001' }],
+                    },
+                    'Uttar Pradesh': {
+                      'Gautam Buddha Nagar': [{ city: 'Noida', pincode: '201301' }, { city: 'Greater Noida', pincode: '201310' }],
+                      'Ghaziabad': [{ city: 'Ghaziabad', pincode: '201001' }, { city: 'Indirapuram', pincode: '201014' }],
+                      'Lucknow': [{ city: 'Lucknow', pincode: '226001' }, { city: 'Gomti Nagar', pincode: '226010' }],
+                      'Agra': [{ city: 'Agra', pincode: '282001' }],
+                      'Varanasi': [{ city: 'Varanasi', pincode: '221001' }],
+                    },
+                    'Maharashtra': {
+                      'Mumbai': [{ city: 'Mumbai', pincode: '400001' }, { city: 'Andheri', pincode: '400053' }, { city: 'Bandra', pincode: '400050' }],
+                      'Pune': [{ city: 'Pune', pincode: '411001' }, { city: 'Hinjewadi', pincode: '411057' }],
+                      'Thane': [{ city: 'Thane', pincode: '400601' }, { city: 'Navi Mumbai', pincode: '400703' }],
+                      'Nagpur': [{ city: 'Nagpur', pincode: '440001' }],
+                    },
+                    'Karnataka': {
+                      'Bengaluru Urban': [{ city: 'Bengaluru', pincode: '560001' }, { city: 'Whitefield', pincode: '560066' }, { city: 'Indiranagar', pincode: '560038' }],
+                      'Mysuru': [{ city: 'Mysuru', pincode: '570001' }],
+                    },
+                    'Telangana': {
+                      'Hyderabad': [{ city: 'Hyderabad', pincode: '500001' }, { city: 'HITEC City', pincode: '500081' }, { city: 'Gachibowli', pincode: '500032' }],
+                    },
+                    'Tamil Nadu': {
+                      'Chennai': [{ city: 'Chennai', pincode: '600001' }, { city: 'Adyar', pincode: '600020' }],
+                      'Coimbatore': [{ city: 'Coimbatore', pincode: '641001' }],
+                    },
+                    'West Bengal': {
+                      'Kolkata': [{ city: 'Kolkata', pincode: '700001' }, { city: 'Salt Lake', pincode: '700091' }],
+                    },
+                    'Rajasthan': {
+                      'Jaipur': [{ city: 'Jaipur', pincode: '302001' }, { city: 'Vaishali Nagar', pincode: '302021' }],
+                      'Udaipur': [{ city: 'Udaipur', pincode: '313001' }],
+                    },
+                    'Madhya Pradesh': {
+                      'Bhopal': [{ city: 'Bhopal', pincode: '462001' }],
+                      'Indore': [{ city: 'Indore', pincode: '452001' }],
+                    },
+                    'Gujarat': {
+                      'Ahmedabad': [{ city: 'Ahmedabad', pincode: '380001' }],
+                      'Surat': [{ city: 'Surat', pincode: '395003' }],
+                    },
+                    'Chandigarh': {
+                      'Chandigarh': [{ city: 'Chandigarh', pincode: '160001' }],
+                    },
                   };
-                  const states = Array.from(new Set(Object.values(CITY_PINCODE_MAP).map((v) => v.state)));
-                  const districts = Array.from(new Set(Object.values(CITY_PINCODE_MAP).map((v) => v.district)));
-                  const cities = Object.keys(CITY_PINCODE_MAP);
 
-                  const handleCityChange = (val: string) => {
-                    const match = CITY_PINCODE_MAP[val];
-                    if (match) {
-                      setPersonal({
-                        ...personal,
-                        city: val,
-                        state: match.state,
-                        pincode: match.pincode,
-                      });
-                    } else {
-                      setPersonal({ ...personal, city: val });
-                    }
-                  };
+                  const states = Object.keys(LOCATION_DATA);
+                  const stateObj = LOCATION_DATA[personal.state] || {};
+                  const districts = Object.keys(stateObj);
+                  const matchedDistrict = districts.find((d) =>
+                    stateObj[d].some((c) => c.city === personal.city)
+                  ) || districts[0] || '';
+                  const cities = matchedDistrict && stateObj[matchedDistrict] ? stateObj[matchedDistrict] : Object.values(stateObj).flat();
 
                   return (
                     <>
@@ -1403,67 +1428,80 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                         <label className="block text-xs font-bold text-slate-700 mb-1">
                           State <span className="text-rose-500">*</span>
                         </label>
-                        <input
-                          type="text"
-                          list="id-states-list"
+                        <select
                           value={personal.state}
-                          onChange={(e) => setPersonal({ ...personal, state: e.target.value })}
-                          placeholder="Type to search State (e.g. Haryana, UP...)"
+                          onChange={(e) => {
+                            const newState = e.target.value;
+                            const firstDist = Object.keys(LOCATION_DATA[newState] || {})[0];
+                            const firstCity = firstDist ? LOCATION_DATA[newState][firstDist][0] : null;
+                            setPersonal({
+                              ...personal,
+                              state: newState,
+                              city: firstCity ? firstCity.city : '',
+                              pincode: firstCity ? firstCity.pincode : '',
+                            });
+                          }}
                           className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                        />
-                        <datalist id="id-states-list">
+                        >
+                          <option value="">Select State</option>
                           {states.map((s) => (
-                            <option key={s} value={s} />
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
                           ))}
-                        </datalist>
+                        </select>
                       </div>
 
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">
                           District
                         </label>
-                        <input
-                          type="text"
-                          list="id-districts-list"
+                        <select
+                          value={matchedDistrict}
                           onChange={(e) => {
-                            const val = e.target.value;
-                            const matchEntry = Object.entries(CITY_PINCODE_MAP).find(([, v]) => v.district === val);
-                            if (matchEntry) {
-                              setPersonal({
-                                ...personal,
-                                state: matchEntry[1].state,
-                                city: personal.city || matchEntry[0],
-                                pincode: matchEntry[1].pincode,
-                              });
-                            }
+                            const dist = e.target.value;
+                            const firstCity = (stateObj[dist] || [])[0];
+                            setPersonal({
+                              ...personal,
+                              city: firstCity ? firstCity.city : '',
+                              pincode: firstCity ? firstCity.pincode : '',
+                            });
                           }}
-                          placeholder="Select or type district..."
                           className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                        />
-                        <datalist id="id-districts-list">
+                        >
+                          <option value="">Select District</option>
                           {districts.map((d) => (
-                            <option key={d} value={d} />
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
                           ))}
-                        </datalist>
+                        </select>
                       </div>
 
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">
                           City <span className="text-rose-500">*</span>
                         </label>
-                        <input
-                          type="text"
-                          list="id-cities-list"
+                        <select
                           value={personal.city}
-                          onChange={(e) => handleCityChange(e.target.value)}
-                          placeholder="Type to search city..."
+                          onChange={(e) => {
+                            const cityName = e.target.value;
+                            const found = cities.find((c) => c.city === cityName);
+                            setPersonal({
+                              ...personal,
+                              city: cityName,
+                              pincode: found ? found.pincode : personal.pincode,
+                            });
+                          }}
                           className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
-                        />
-                        <datalist id="id-cities-list">
+                        >
+                          <option value="">Select City</option>
                           {cities.map((c) => (
-                            <option key={c} value={c} />
+                            <option key={c.city} value={c.city}>
+                              {c.city}
+                            </option>
                           ))}
-                        </datalist>
+                        </select>
                       </div>
 
                       <div>
