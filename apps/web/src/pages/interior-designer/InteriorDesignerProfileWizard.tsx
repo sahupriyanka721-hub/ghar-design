@@ -425,8 +425,23 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
         const dirId = targetDocId.replace('dir-aadhar-', '');
         handleUpdateDirector(dirId, { aadharFileUrl: savedDoc.dataUrl, aadharFileName: file.name });
       } else {
-        setDocuments((prev) =>
-          prev.map((d) => {
+        setDocuments((prev) => {
+          const exists = prev.some((d) => d.id === targetDocId);
+          if (!exists) {
+            return [
+              ...prev,
+              {
+                id: targetDocId,
+                documentType: targetDocId === 'doc-photo' ? 'PROFILE_PHOTO' : 'OTHER',
+                title: targetDocId === 'doc-photo' ? 'Profile Photo' : 'Firm Brochure / Document',
+                fileSize: `${sizeFormatted} (${extension}) - ${file.name}`,
+                fileUrl: savedDoc.dataUrl,
+                uploadedAt: new Date().toISOString(),
+                status: 'PENDING' as const,
+              },
+            ];
+          }
+          return prev.map((d) => {
             if (d.id === targetDocId) {
               return {
                 ...d,
@@ -437,8 +452,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
               };
             }
             return d;
-          })
-        );
+          });
+        });
       }
 
       success(`Document "${file.name}" (${sizeFormatted}) uploaded successfully!`);
@@ -812,6 +827,13 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
         {/* ---------------- WIZARD CARD CONTAINER ---------------- */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-sm relative">
           {/* ================= STEP 1: STEP A - PERSONAL INFORMATION ================= */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+            onChange={handleFileChange}
+          />
           {currentStep === 1 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
@@ -1933,14 +1955,6 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
           {/* ================= STEP 5: KYC AND DOCUMENT UPLOAD ================= */}
           {currentStep === 5 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
-              <input
-                ref={fileInputRef}
-                type="file"
-                className="hidden"
-                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
-                onChange={handleFileChange}
-              />
-
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
                   <FileCheck2 className="w-5 h-5 text-sky-600" />
