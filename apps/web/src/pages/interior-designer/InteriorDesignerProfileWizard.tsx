@@ -1357,18 +1357,133 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {(() => {
                   const LOCATION_DATA: Record<string, Record<string, { city: string; pincode: string }[]>> = {
-                    'Delhi': {
-                      'New Delhi': [{ city: 'New Delhi', pincode: '110001' }, { city: 'Connaught Place', pincode: '110001' }],
-                      'South Delhi': [{ city: 'South Delhi', pincode: '110017' }, { city: 'Hauz Khas', pincode: '110016' }, { city: 'Saket', pincode: '110017' }],
-                      'South West Delhi': [{ city: 'Dwarka', pincode: '110075' }, { city: 'Vasant Kunj', pincode: '110070' }],
-                      'North West Delhi': [{ city: 'Rohini', pincode: '110085' }, { city: 'Pitampura', pincode: '110034' }],
-                      'East Delhi': [{ city: 'Preet Vihar', pincode: '110092' }, { city: 'Mayur Vihar', pincode: '110091' }],
+                    'Andhra Pradesh': {
+                      'Visakhapatnam': [{ city: 'Visakhapatnam', pincode: '530001' }],
+                      'Krishna': [{ city: 'Vijayawada', pincode: '520001' }],
+                      'Guntur': [{ city: 'Guntur', pincode: '522001' }],
+                      'Tirupati': [{ city: 'Tirupati', pincode: '517501' }],
+                    },
+                    'Arunachal Pradesh': {
+                      'Papum Pare': [{ city: 'Itanagar', pincode: '791111' }],
+                    },
+                    'Assam': {
+                      'Kamrup Metropolitan': [{ city: 'Guwahati', pincode: '781001' }],
+                      'Dibrugarh': [{ city: 'Dibrugarh', pincode: '786001' }],
+                      'Cachar': [{ city: 'Silchar', pincode: '788001' }],
+                    },
+                    'Bihar': {
+                      'Patna': [{ city: 'Patna', pincode: '800001' }],
+                      'Gaya': [{ city: 'Gaya', pincode: '823001' }],
+                      'Muzaffarpur': [{ city: 'Muzaffarpur', pincode: '842001' }],
+                      'Bhagalpur': [{ city: 'Bhagalpur', pincode: '812001' }],
+                    },
+                    'Chhattisgarh': {
+                      'Raipur': [{ city: 'Raipur', pincode: '492001' }],
+                      'Durg': [{ city: 'Bhilai', pincode: '490001' }, { city: 'Durg', pincode: '491001' }],
+                      'Bilaspur': [{ city: 'Bilaspur', pincode: '495001' }],
+                    },
+                    'Goa': {
+                      'North Goa': [{ city: 'Panaji', pincode: '403001' }, { city: 'Mapusa', pincode: '403507' }],
+                      'South Goa': [{ city: 'Margao', pincode: '403601' }, { city: 'Vasco da Gama', pincode: '403802' }],
+                    },
+                    'Gujarat': {
+                      'Ahmedabad': [{ city: 'Ahmedabad', pincode: '380001' }],
+                      'Surat': [{ city: 'Surat', pincode: '395003' }],
+                      'Vadodara': [{ city: 'Vadodara', pincode: '390001' }],
+                      'Rajkot': [{ city: 'Rajkot', pincode: '360001' }],
                     },
                     'Haryana': {
                       'Gurugram': [{ city: 'Gurugram', pincode: '122001' }, { city: 'DLF Phase 1-5', pincode: '122002' }, { city: 'Sohna', pincode: '122103' }],
                       'Faridabad': [{ city: 'Faridabad', pincode: '121001' }, { city: 'Ballabgarh', pincode: '121004' }],
                       'Panchkula': [{ city: 'Panchkula', pincode: '134109' }],
                       'Sonipat': [{ city: 'Sonipat', pincode: '131001' }],
+                      'Panipat': [{ city: 'Panipat', pincode: '132103' }],
+                      'Ambala': [{ city: 'Ambala', pincode: '134003' }],
+                      'Karnal': [{ city: 'Karnal', pincode: '132001' }],
+                      'Hisar': [{ city: 'Hisar', pincode: '125001' }],
+                      'Rohtak': [{ city: 'Rohtak', pincode: '124001' }],
+                    },
+                    'Himachal Pradesh': {
+                      'Shimla': [{ city: 'Shimla', pincode: '171001' }],
+                      'Kangra': [{ city: 'Dharamshala', pincode: '176215' }],
+                      'Solan': [{ city: 'Solan', pincode: '173212' }],
+                    },
+                    'Jharkhand': {
+                      'Ranchi': [{ city: 'Ranchi', pincode: '834001' }],
+                      'East Singhbhum': [{ city: 'Jamshedpur', pincode: '831001' }],
+                      'Dhanbad': [{ city: 'Dhanbad', pincode: '826001' }],
+                    },
+                    'Karnataka': {
+                      'Bengaluru Urban': [{ city: 'Bengaluru', pincode: '560001' }, { city: 'Whitefield', pincode: '560066' }, { city: 'Indiranagar', pincode: '560038' }],
+                      'Mysuru': [{ city: 'Mysuru', pincode: '570001' }],
+                      'Dakshina Kannada': [{ city: 'Mangaluru', pincode: '575001' }],
+                      'Dharwad': [{ city: 'Hubballi', pincode: '580020' }],
+                    },
+                    'Kerala': {
+                      'Ernakulam': [{ city: 'Kochi', pincode: '682001' }],
+                      'Thiruvananthapuram': [{ city: 'Thiruvananthapuram', pincode: '695001' }],
+                      'Kozhikode': [{ city: 'Kozhikode', pincode: '673001' }],
+                      'Thrissur': [{ city: 'Thrissur', pincode: '680001' }],
+                    },
+                    'Madhya Pradesh': {
+                      'Bhopal': [{ city: 'Bhopal', pincode: '462001' }],
+                      'Indore': [{ city: 'Indore', pincode: '452001' }],
+                      'Gwalior': [{ city: 'Gwalior', pincode: '474001' }],
+                      'Jabalpur': [{ city: 'Jabalpur', pincode: '482001' }],
+                      'Ujjain': [{ city: 'Ujjain', pincode: '456001' }],
+                    },
+                    'Maharashtra': {
+                      'Mumbai': [{ city: 'Mumbai', pincode: '400001' }, { city: 'Andheri', pincode: '400053' }, { city: 'Bandra', pincode: '400050' }],
+                      'Pune': [{ city: 'Pune', pincode: '411001' }, { city: 'Hinjewadi', pincode: '411057' }],
+                      'Thane': [{ city: 'Thane', pincode: '400601' }, { city: 'Navi Mumbai', pincode: '400703' }],
+                      'Nagpur': [{ city: 'Nagpur', pincode: '440001' }],
+                      'Nashik': [{ city: 'Nashik', pincode: '422001' }],
+                    },
+                    'Manipur': {
+                      'Imphal West': [{ city: 'Imphal', pincode: '795001' }],
+                    },
+                    'Meghalaya': {
+                      'East Khasi Hills': [{ city: 'Shillong', pincode: '793001' }],
+                    },
+                    'Mizoram': {
+                      'Aizawl': [{ city: 'Aizawl', pincode: '796001' }],
+                    },
+                    'Nagaland': {
+                      'Kohima': [{ city: 'Kohima', pincode: '797001' }],
+                      'Dimapur': [{ city: 'Dimapur', pincode: '797112' }],
+                    },
+                    'Odisha': {
+                      'Khordha': [{ city: 'Bhubaneswar', pincode: '751001' }],
+                      'Cuttack': [{ city: 'Cuttack', pincode: '753001' }],
+                      'Sundargarh': [{ city: 'Rourkela', pincode: '769001' }],
+                    },
+                    'Punjab': {
+                      'SAS Nagar': [{ city: 'Mohali', pincode: '160055' }],
+                      'Ludhiana': [{ city: 'Ludhiana', pincode: '141001' }],
+                      'Amritsar': [{ city: 'Amritsar', pincode: '143001' }],
+                      'Jalandhar': [{ city: 'Jalandhar', pincode: '144001' }],
+                      'Patiala': [{ city: 'Patiala', pincode: '147001' }],
+                    },
+                    'Rajasthan': {
+                      'Jaipur': [{ city: 'Jaipur', pincode: '302001' }, { city: 'Vaishali Nagar', pincode: '302021' }],
+                      'Udaipur': [{ city: 'Udaipur', pincode: '313001' }],
+                      'Jodhpur': [{ city: 'Jodhpur', pincode: '342001' }],
+                      'Kota': [{ city: 'Kota', pincode: '324001' }],
+                    },
+                    'Sikkim': {
+                      'Gangtok': [{ city: 'Gangtok', pincode: '737101' }],
+                    },
+                    'Tamil Nadu': {
+                      'Chennai': [{ city: 'Chennai', pincode: '600001' }, { city: 'Adyar', pincode: '600020' }],
+                      'Coimbatore': [{ city: 'Coimbatore', pincode: '641001' }],
+                      'Madurai': [{ city: 'Madurai', pincode: '625001' }],
+                    },
+                    'Telangana': {
+                      'Hyderabad': [{ city: 'Hyderabad', pincode: '500001' }, { city: 'HITEC City', pincode: '500081' }, { city: 'Gachibowli', pincode: '500032' }],
+                      'Warangal': [{ city: 'Warangal', pincode: '506002' }],
+                    },
+                    'Tripura': {
+                      'West Tripura': [{ city: 'Agartala', pincode: '799001' }],
                     },
                     'Uttar Pradesh': {
                       'Gautam Buddha Nagar': [{ city: 'Noida', pincode: '201301' }, { city: 'Greater Noida', pincode: '201310' }],
@@ -1376,41 +1491,49 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                       'Lucknow': [{ city: 'Lucknow', pincode: '226001' }, { city: 'Gomti Nagar', pincode: '226010' }],
                       'Agra': [{ city: 'Agra', pincode: '282001' }],
                       'Varanasi': [{ city: 'Varanasi', pincode: '221001' }],
+                      'Kanpur Nagar': [{ city: 'Kanpur', pincode: '208001' }],
+                      'Prayagraj': [{ city: 'Prayagraj', pincode: '211001' }],
+                      'Meerut': [{ city: 'Meerut', pincode: '250001' }],
                     },
-                    'Maharashtra': {
-                      'Mumbai': [{ city: 'Mumbai', pincode: '400001' }, { city: 'Andheri', pincode: '400053' }, { city: 'Bandra', pincode: '400050' }],
-                      'Pune': [{ city: 'Pune', pincode: '411001' }, { city: 'Hinjewadi', pincode: '411057' }],
-                      'Thane': [{ city: 'Thane', pincode: '400601' }, { city: 'Navi Mumbai', pincode: '400703' }],
-                      'Nagpur': [{ city: 'Nagpur', pincode: '440001' }],
-                    },
-                    'Karnataka': {
-                      'Bengaluru Urban': [{ city: 'Bengaluru', pincode: '560001' }, { city: 'Whitefield', pincode: '560066' }, { city: 'Indiranagar', pincode: '560038' }],
-                      'Mysuru': [{ city: 'Mysuru', pincode: '570001' }],
-                    },
-                    'Telangana': {
-                      'Hyderabad': [{ city: 'Hyderabad', pincode: '500001' }, { city: 'HITEC City', pincode: '500081' }, { city: 'Gachibowli', pincode: '500032' }],
-                    },
-                    'Tamil Nadu': {
-                      'Chennai': [{ city: 'Chennai', pincode: '600001' }, { city: 'Adyar', pincode: '600020' }],
-                      'Coimbatore': [{ city: 'Coimbatore', pincode: '641001' }],
+                    'Uttarakhand': {
+                      'Dehradun': [{ city: 'Dehradun', pincode: '248001' }, { city: 'Rishikesh', pincode: '249201' }],
+                      'Haridwar': [{ city: 'Haridwar', pincode: '249401' }],
+                      'Nainital': [{ city: 'Haldwani', pincode: '263139' }],
                     },
                     'West Bengal': {
                       'Kolkata': [{ city: 'Kolkata', pincode: '700001' }, { city: 'Salt Lake', pincode: '700091' }],
+                      'Howrah': [{ city: 'Howrah', pincode: '711101' }],
+                      'Darjeeling': [{ city: 'Siliguri', pincode: '734001' }],
                     },
-                    'Rajasthan': {
-                      'Jaipur': [{ city: 'Jaipur', pincode: '302001' }, { city: 'Vaishali Nagar', pincode: '302021' }],
-                      'Udaipur': [{ city: 'Udaipur', pincode: '313001' }],
-                    },
-                    'Madhya Pradesh': {
-                      'Bhopal': [{ city: 'Bhopal', pincode: '462001' }],
-                      'Indore': [{ city: 'Indore', pincode: '452001' }],
-                    },
-                    'Gujarat': {
-                      'Ahmedabad': [{ city: 'Ahmedabad', pincode: '380001' }],
-                      'Surat': [{ city: 'Surat', pincode: '395003' }],
+                    'Andaman and Nicobar Islands': {
+                      'South Andaman': [{ city: 'Port Blair', pincode: '744101' }],
                     },
                     'Chandigarh': {
                       'Chandigarh': [{ city: 'Chandigarh', pincode: '160001' }],
+                    },
+                    'Dadra and Nagar Haveli and Daman and Diu': {
+                      'Daman': [{ city: 'Daman', pincode: '396210' }],
+                      'Dadra and Nagar Haveli': [{ city: 'Silvassa', pincode: '396230' }],
+                    },
+                    'Delhi': {
+                      'New Delhi': [{ city: 'New Delhi', pincode: '110001' }, { city: 'Connaught Place', pincode: '110001' }],
+                      'South Delhi': [{ city: 'South Delhi', pincode: '110017' }, { city: 'Hauz Khas', pincode: '110016' }, { city: 'Saket', pincode: '110017' }],
+                      'South West Delhi': [{ city: 'Dwarka', pincode: '110075' }, { city: 'Vasant Kunj', pincode: '110070' }],
+                      'North West Delhi': [{ city: 'Rohini', pincode: '110085' }, { city: 'Pitampura', pincode: '110034' }],
+                      'East Delhi': [{ city: 'Preet Vihar', pincode: '110092' }, { city: 'Mayur Vihar', pincode: '110091' }],
+                    },
+                    'Jammu and Kashmir': {
+                      'Srinagar': [{ city: 'Srinagar', pincode: '190001' }],
+                      'Jammu': [{ city: 'Jammu', pincode: '180001' }],
+                    },
+                    'Ladakh': {
+                      'Leh': [{ city: 'Leh', pincode: '194101' }],
+                    },
+                    'Lakshadweep': {
+                      'Lakshadweep': [{ city: 'Kavaratti', pincode: '682555' }],
+                    },
+                    'Puducherry': {
+                      'Puducherry': [{ city: 'Puducherry', pincode: '605001' }],
                     },
                   };
 
