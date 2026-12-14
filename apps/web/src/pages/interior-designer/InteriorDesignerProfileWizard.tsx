@@ -2296,14 +2296,26 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">Registration Certificate Document</label>
-                      <button
-                        type="button"
-                        onClick={() => triggerFileUpload('doc-reg')}
-                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>{documents.find((d) => d.id === 'doc-reg')?.fileUrl ? 'Certificate Attached (Replace)' : 'Upload Registration Certificate'}</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {documents.find((d) => d.id === 'doc-reg')?.fileUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc({ title: 'CIDD Registration Certificate', url: documents.find((d) => d.id === 'doc-reg')!.fileUrl })}
+                            className="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => triggerFileUpload('doc-reg')}
+                          className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{documents.find((d) => d.id === 'doc-reg')?.fileUrl ? 'Certificate Attached (Replace)' : 'Upload Registration Certificate'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -2337,14 +2349,26 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
                         Firm PAN Document <span className="text-rose-500">*</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => triggerFileUpload('doc-pan')}
-                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>{documents.find((d) => d.id === 'doc-pan')?.fileUrl ? 'Firm PAN Attached (Replace)' : 'Upload Firm PAN Card'}</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {documents.find((d) => d.id === 'doc-pan')?.fileUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc({ title: 'Company / Firm PAN Card', url: documents.find((d) => d.id === 'doc-pan')!.fileUrl })}
+                            className="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => triggerFileUpload('doc-pan')}
+                          className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{documents.find((d) => d.id === 'doc-pan')?.fileUrl ? 'Firm PAN Attached (Replace)' : 'Upload Firm PAN Card'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -2372,14 +2396,26 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">GST Certificate (Optional)</label>
-                      <button
-                        type="button"
-                        onClick={() => triggerFileUpload('doc-gst')}
-                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>{documents.find((d) => d.id === 'doc-gst')?.fileUrl ? 'GST Certificate Attached (Replace)' : 'Upload GST Certificate'}</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {documents.find((d) => d.id === 'doc-gst')?.fileUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc({ title: 'GST Registration Certificate', url: documents.find((d) => d.id === 'doc-gst')!.fileUrl })}
+                            className="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => triggerFileUpload('doc-gst')}
+                          className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{documents.find((d) => d.id === 'doc-gst')?.fileUrl ? 'GST Certificate Attached (Replace)' : 'Upload GST Certificate'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -2421,14 +2457,26 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
                         Business Proof Document <span className="text-rose-500">*</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => triggerFileUpload('doc-address')}
-                        className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>{documents.find((d) => d.id === 'doc-address')?.fileUrl ? 'Business Proof Attached (Replace)' : 'Upload Business Proof Document'}</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {documents.find((d) => d.id === 'doc-address')?.fileUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc({ title: 'Business Proof / Firm Registration', url: documents.find((d) => d.id === 'doc-address')!.fileUrl })}
+                            className="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => triggerFileUpload('doc-address')}
+                          className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{documents.find((d) => d.id === 'doc-address')?.fileUrl ? 'Business Proof Attached (Replace)' : 'Upload Business Proof Document'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
