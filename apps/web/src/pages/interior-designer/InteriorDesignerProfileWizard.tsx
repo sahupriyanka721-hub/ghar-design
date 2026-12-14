@@ -816,31 +816,44 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <User className="w-5 h-5 text-blue-600" />
-                  <span>Step A: Personal Information</span>
+                  <User className="w-5 h-5 text-sky-600" />
+                  <span>Step 1: Principal Interior Designer / Lead Personal Details</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Details of the principal interior designer or practice head.
+                  Details of the lead practitioner spearheading this interior design practice.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Full Name <span className="text-rose-500">*</span>
+                    Full Professional Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={personal.name}
                     onChange={(e) => setPersonal({ ...personal, name: e.target.value })}
                     placeholder="Enter full name"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Mobile Number (Verified) <span className="text-rose-500">*</span>
+                    Designation / Title <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={personal.designation || 'Principal Interior Designer'}
+                    onChange={(e) => setPersonal({ ...personal, designation: e.target.value } as any)}
+                    placeholder="Principal Interior Designer"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Phone Number (OTP Verified) <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="tel"
@@ -852,27 +865,27 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Alternate Mobile Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={personal.alternatePhone}
-                    onChange={(e) => setPersonal({ ...personal, alternatePhone: e.target.value })}
-                    placeholder="Alternate contact"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Email Address <span className="text-rose-500">*</span>
+                    Professional Email Address <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="email"
                     value={personal.email}
                     onChange={(e) => setPersonal({ ...personal, email: e.target.value })}
                     placeholder="designer@studio.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Alternate Phone / WhatsApp (Optional)
+                  </label>
+                  <input
+                    type="tel"
+                    value={personal.alternatePhone}
+                    onChange={(e) => setPersonal({ ...personal, alternatePhone: e.target.value })}
+                    placeholder="Enter 10-digit alternate mobile"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
@@ -883,65 +896,193 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <select
                     value={personal.gender}
                     onChange={(e) => setPersonal({ ...personal, gender: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   >
-                    <option value="Female">Female</option>
                     <option value="Male">Male</option>
+                    <option value="Female">Female</option>
                     <option value="Non-Binary">Non-Binary</option>
                     <option value="Other">Other / Prefer not to say</option>
                   </select>
                 </div>
 
-                <div className="sm:col-span-3">
+                <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Complete Residential Address <span className="text-rose-500">*</span>
+                    Years of Interior Design Experience <span className="text-rose-500">*</span>
                   </label>
                   <input
-                    type="text"
-                    value={personal.residentialAddress}
-                    onChange={(e) => setPersonal({ ...personal, residentialAddress: e.target.value })}
-                    placeholder="House / Flat No., Society / Street Name"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
+                    type="number"
+                    min={0}
+                    max={60}
+                    value={qualification.workExperienceYears}
+                    onChange={(e) => setQualification({ ...qualification, workExperienceYears: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    City <span className="text-rose-500">*</span>
+                    Profile Photo
                   </label>
-                  <input
-                    type="text"
-                    value={personal.city}
-                    onChange={(e) => setPersonal({ ...personal, city: e.target.value })}
-                    placeholder="e.g. Gurugram"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl">
+                    <span className="text-xs text-slate-500 truncate">
+                      {documents.find((d) => d.id === 'doc-photo')?.fileUrl ? 'Photo Attached' : 'No photo selected'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => triggerFileUpload('doc-photo')}
+                      className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>Upload Photo</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Academic & Professional Credentials */}
+              <div className="pt-4 border-t border-slate-100 space-y-4">
+                <div className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  Academic &amp; Professional Credentials
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Highest Qualification <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      value={qualification.highestQualification}
+                      onChange={(e) => setQualification({ ...qualification, highestQualification: e.target.value })}
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    >
+                      <option value="B.Des Interior Design">B.Des Interior Design</option>
+                      <option value="M.Des Interior Architecture">M.Des Interior Architecture</option>
+                      <option value="B.Arch">B.Arch (Bachelor of Architecture)</option>
+                      <option value="Diploma in Interior Design">Diploma in Interior Design</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Degree / Specialization Title
+                    </label>
+                    <input
+                      type="text"
+                      value={qualification.degreeName}
+                      onChange={(e) => setQualification({ ...qualification, degreeName: e.target.value })}
+                      placeholder="Bachelor of Interior Design"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      College / University
+                    </label>
+                    <input
+                      type="text"
+                      value={qualification.institutionName}
+                      onChange={(e) => setQualification({ ...qualification, institutionName: e.target.value })}
+                      placeholder="e.g. NID / CEPT / Pearl"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Graduation Year
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      value={qualification.graduationYear}
+                      onChange={(e) => setQualification({ ...qualification, graduationYear: e.target.value.replace(/\D/g, '') })}
+                      placeholder="e.g. 2016"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    />
+                  </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    State <span className="text-rose-500">*</span>
+                    Primary Interior Specialization <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    value={personal.state}
-                    onChange={(e) => setPersonal({ ...personal, state: e.target.value })}
-                    placeholder="e.g. Haryana"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
+                  <select
+                    value={qualification.specialization || 'Residential Interior Design & Luxury Homes'}
+                    onChange={(e) => setQualification({ ...qualification, specialization: e.target.value } as any)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                  >
+                    <option value="Residential Interior Design & Luxury Homes">Residential Interior Design &amp; Luxury Homes</option>
+                    <option value="Modular Kitchens & Custom Joinery">Modular Kitchens &amp; Custom Joinery</option>
+                    <option value="Commercial Offices & Retail Spaces">Commercial Offices &amp; Retail Spaces</option>
+                    <option value="Turnkey Interior Execution & Styling">Turnkey Interior Execution &amp; Styling</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Languages for Customer Consultation
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['English', 'Hindi', 'Punjabi', 'Bengali', 'Marathi', 'Gujarati', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Urdu'].map((lang) => {
+                      const active = (personal.languages || ['English', 'Hindi']).includes(lang);
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => {
+                            const cur = personal.languages || ['English', 'Hindi'];
+                            const next = active ? cur.filter((l: string) => l !== lang) : [...cur, lang];
+                            setPersonal({ ...personal, languages: next } as any);
+                          }}
+                          className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                            active ? 'bg-sky-600 text-white border-sky-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-sky-50'
+                          }`}
+                        >
+                          {active ? `✓ ${lang}` : lang}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Technical Software &amp; Drafting Tools Proficiencies
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['AutoCAD', 'SketchUp', '3ds Max', 'V-Ray', 'Revit BIM', 'Lumion', 'Enscape', 'Photoshop', 'Rhino', 'Chief Architect'].map((tool) => {
+                      const active = (qualification.softwareProficiencies || ['AutoCAD', 'SketchUp', '3ds Max']).includes(tool);
+                      return (
+                        <button
+                          key={tool}
+                          type="button"
+                          onClick={() => {
+                            const cur = qualification.softwareProficiencies || ['AutoCAD', 'SketchUp', '3ds Max'];
+                            const next = active ? cur.filter((t: string) => t !== tool) : [...cur, tool];
+                            setQualification({ ...qualification, softwareProficiencies: next } as any);
+                          }}
+                          className={`px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                            active ? 'bg-sky-600 text-white border-sky-700' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-sky-50'
+                          }`}
+                        >
+                          {active ? `✓ ${tool}` : tool}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    PIN Code <span className="text-rose-500">*</span>
+                    Professional Biography &amp; Design Philosophy <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={personal.pincode}
-                    onChange={(e) => setPersonal({ ...personal, pincode: e.target.value.replace(/\D/g, '') })}
-                    placeholder="6-digit PIN"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-none focus:border-blue-500"
+                  <textarea
+                    rows={3}
+                    value={qualification.bio || ''}
+                    onChange={(e) => setQualification({ ...qualification, bio: e.target.value } as any)}
+                    placeholder="Describe your design philosophy, specializations, and residential project experience..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                   />
                 </div>
               </div>
