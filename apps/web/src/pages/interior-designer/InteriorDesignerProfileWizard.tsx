@@ -1137,7 +1137,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-300 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <label className="block text-xs font-bold text-navy-950">
-                      IIID / Practice Registration Number
+                      Council of Interior Design &amp; Decoration (CIDD) Registration Number
                     </label>
                     <span className="text-[10px] font-bold text-sky-700">Optional</span>
                   </div>
@@ -1145,7 +1145,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     type="text"
                     value={businessKyc.licenseNumber}
                     onChange={(e) => setBusinessKyc((p) => ({ ...p, licenseNumber: e.target.value.toUpperCase() }))}
-                    placeholder="ENTER REGISTRATION NUMBER (E.G. IIID/2026/12345)"
+                    placeholder="ENTER REGISTRATION NUMBER (E.G. CIDD/2026/12345)"
                     className="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:border-sky-500"
                   />
                 </div>
@@ -2132,19 +2132,19 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Card 1: IIID / Practice License */}
+                  {/* Card 1: CIDD Registration */}
                   <div className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-sky-300 transition-all shadow-xs space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-navy-950">IIID / Practice Registration</span>
+                      <span className="text-xs font-black text-navy-950">Council of Interior Design &amp; Decoration (CIDD)</span>
                       <span className="text-[10px] font-mono text-slate-400">Optional</span>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">Registration / License Number</label>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">CIDD Registration Number</label>
                       <input
                         type="text"
                         value={businessKyc.licenseNumber}
                         onChange={(e) => setBusinessKyc((p) => ({ ...p, licenseNumber: e.target.value.toUpperCase() }))}
-                        placeholder="E.G. IIID/2026/12345"
+                        placeholder="E.G. CIDD/2026/12345"
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
                       />
                     </div>
