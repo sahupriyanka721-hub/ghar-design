@@ -692,14 +692,14 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <div className="mb-6 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-navy-950 text-xs font-black uppercase font-mono mb-2">
-            <Palette className="w-3.5 h-3.5 text-blue-600" />
-            <span>BuildGhar Interior Designer Onboarding Wizard (Steps A through I)</span>
+            <Palette className="w-3.5 h-3.5 text-sky-600" />
+            <span>BuildGhar Interior Designer Onboarding Wizard (Steps A through H)</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black font-display text-navy-950">
             Professional Practice & Credential Verification
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Complete the 9 official sections below to submit your practice for BuildGhar Centralized Admin verification.
+            Complete the 8 official sections below to submit your practice for BuildGhar Centralized Admin verification.
           </p>
         </div>
 
@@ -734,10 +734,10 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 onClick={() => setCurrentStep(s.num)}
                 className={`p-2.5 rounded-2xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
                   isCurrent
-                    ? 'bg-blue-600 text-white border-blue-700 shadow-md scale-[1.02]'
+                    ? 'bg-sky-600 text-white border-sky-700 shadow-md scale-[1.02]'
                     : isDone
                     ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50/50'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50/50'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-1">
@@ -745,7 +745,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   {isDone ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   ) : (
-                    <s.icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-blue-200' : 'text-slate-400'}`} />
+                    <s.icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-sky-200' : 'text-slate-400'}`} />
                   )}
                 </div>
                 <div className="font-black text-[11px] truncate">{s.label}</div>
@@ -2139,7 +2139,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCurrentStep(currentStep + 1)}
-                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-md cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-md cursor-pointer"
               >
                 <span>Continue to Step {currentStep + 1}</span>
                 <ArrowRight className="w-4 h-4" />
