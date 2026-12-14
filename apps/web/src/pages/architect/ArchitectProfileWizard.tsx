@@ -406,6 +406,8 @@ export const ArchitectProfileWizard: React.FC = () => {
   });
 
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [pickerCategory, setPickerCategory] = useState(ALL_ARCHITECTURAL_SERVICES[0]?.category || '');
+  const [pickerSubCategory, setPickerSubCategory] = useState(ALL_ARCHITECTURAL_SERVICES[0]?.name || '');
 
   const [portfolioProjects, setPortfolioProjects] = useState<ArchitectPortfolioProject[]>([]);
 
@@ -2534,6 +2536,73 @@ export const ArchitectProfileWizard: React.FC = () => {
                 <div className="text-xs font-bold px-3 py-1 bg-sky-100 text-sky-900 rounded-full font-mono">
                   {selectedServices.length} of {ALL_ARCHITECTURAL_SERVICES.length} Selected
                 </div>
+              </div>
+
+              {/* Choose Category, Sub-Category & Description */}
+              <div className="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-3">
+                <div className="text-xs font-black text-navy-950">Choose Service by Category &amp; Sub-Category</div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Category</label>
+                    <select
+                      value={pickerCategory}
+                      onChange={(e) => {
+                        const cat = e.target.value;
+                        setPickerCategory(cat);
+                        const firstInCat = ALL_ARCHITECTURAL_SERVICES.find((s) => s.category === cat);
+                        setPickerSubCategory(firstInCat ? firstInCat.name : '');
+                      }}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500"
+                    >
+                      {Array.from(new Set(ALL_ARCHITECTURAL_SERVICES.map((s) => s.category))).map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Sub-Category</label>
+                    <select
+                      value={pickerSubCategory}
+                      onChange={(e) => setPickerSubCategory(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500"
+                    >
+                      {ALL_ARCHITECTURAL_SERVICES.filter((s) => s.category === pickerCategory).map((srv, idx) => (
+                        <option key={idx} value={srv.name}>
+                          {srv.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pickerSubCategory && !selectedServices.includes(pickerSubCategory)) {
+                          setSelectedServices((prev) => [...prev, pickerSubCategory]);
+                          success(`Added "${pickerSubCategory}"`);
+                        }
+                      }}
+                      className="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{selectedServices.includes(pickerSubCategory) ? 'Already Selected' : 'Add Service'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {(() => {
+                  const chosen = ALL_ARCHITECTURAL_SERVICES.find((s) => s.name === pickerSubCategory);
+                  return chosen ? (
+                    <div className="p-3 rounded-xl bg-white border border-sky-100 text-xs">
+                      <span className="font-bold text-slate-700">Description: </span>
+                      <span className="text-slate-600">{chosen.desc}</span>
+                    </div>
+                  ) : null;
+                })()}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
