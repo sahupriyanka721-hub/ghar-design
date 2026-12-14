@@ -946,16 +946,25 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     Profile Photo
                   </label>
                   <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl">
-                    <span className="text-xs text-slate-500 truncate">
-                      {documents.find((d) => d.id === 'doc-photo')?.fileUrl ? 'Photo Attached' : 'No photo selected'}
-                    </span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {documents.find((d) => d.id === 'doc-photo')?.fileUrl ? (
+                        <img
+                          src={documents.find((d) => d.id === 'doc-photo')?.fileUrl}
+                          alt="Profile Preview"
+                          className="w-9 h-9 rounded-lg object-cover border border-sky-200 shrink-0"
+                        />
+                      ) : null}
+                      <span className="text-xs text-slate-600 font-medium truncate">
+                        {documents.find((d) => d.id === 'doc-photo')?.fileUrl ? 'Photo Attached' : 'No photo selected'}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => triggerFileUpload('doc-photo')}
                       className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
                     >
                       <Upload className="w-3 h-3" />
-                      <span>Upload Photo</span>
+                      <span>{documents.find((d) => d.id === 'doc-photo')?.fileUrl ? 'Change Photo' : 'Upload Photo'}</span>
                     </button>
                   </div>
                 </div>
