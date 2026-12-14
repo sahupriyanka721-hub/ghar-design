@@ -55,15 +55,28 @@ export const ArchitectHeader: React.FC = () => {
     setProfileDropdownOpen(false);
   }, [location.pathname, location.hash]);
 
-  // Resolve active architect partner session
-  const proUser = (user && user.role === 'PROFESSIONAL') ? user : (() => {
+  // Resolve active architect partner session strictly by role and approval status
+  const isApprovedArchitect = (u: any): boolean => {
+    if (!u) return false;
+    const role = String(u.role || '').toUpperCase();
+    const cat = String(u.category || u.partnerType || u.roleType || '').toUpperCase();
+    if (cat === 'INTERIOR_DESIGNER' || cat === 'INTERIOR' || role === 'INTERIOR_DESIGNER') return false;
+    if (role !== 'PROFESSIONAL' && role !== 'ARCHITECT') return false;
+    const status = String(u.status || '').toUpperCase();
+    return status === 'APPROVED' || u.isApproved === true;
+  };
+
+  const proUser = isApprovedArchitect(user) ? user : (() => {
     try {
       const raw = localStorage.getItem('gd_pro_user') || localStorage.getItem('pro_user');
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (isApprovedArchitect(parsed)) return parsed;
+      }
       const legacy = localStorage.getItem('user');
       if (legacy) {
         const parsed = JSON.parse(legacy);
-        if (parsed.role === 'PROFESSIONAL') return parsed;
+        if (isApprovedArchitect(parsed)) return parsed;
       }
     } catch {}
     return null;

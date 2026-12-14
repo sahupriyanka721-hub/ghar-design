@@ -156,7 +156,7 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
     try {
       const url = `${candidateApi.replace(/\/$/, '')}/api/sync`;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(new Error('Render API sync timeout')), 15000) : null;
       try {
         const res = await fetch(method === 'GET' ? `${url}?t=${Date.now()}` : url, {
           method,
@@ -173,8 +173,10 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
       }
-    } catch (e) {
-      console.debug('Render API sync attempt error:', e);
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') {
+        console.debug('Render API sync attempt error:', e);
+      }
     }
   }
 
@@ -184,6 +186,14 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
   try {
     if (method === 'GET') {
       const res = await fetch(`${RELAY_URL}?t=${Date.now()}`);
+      if (res.status === 404) {
+        await fetch(RELAY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        }).catch(() => {});
+        return {};
+      }
       if (res.ok) {
         const raw = await res.text();
         if (raw && !raw.trim().startsWith('<') && !raw.trim().startsWith('<!DOCTYPE')) {

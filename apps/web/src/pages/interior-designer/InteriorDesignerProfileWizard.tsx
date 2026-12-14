@@ -682,6 +682,15 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
       isVerified: false,
     });
 
+    try {
+      localStorage.removeItem('gd_pro_user');
+      localStorage.removeItem('gd_pro_token');
+      localStorage.removeItem('pro_user');
+      localStorage.removeItem('pro_token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('currentUser');
+    } catch {}
+
     success(`Application ${saved.applicationId} submitted to Operations Desk for review!`);
     navigate('/interior-designer/application-status');
   };
