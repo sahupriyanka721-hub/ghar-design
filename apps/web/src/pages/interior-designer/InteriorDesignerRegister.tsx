@@ -258,7 +258,7 @@ export const InteriorDesignerRegister: React.FC = () => {
               {/* Lead Name */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Lead Designer / Principal Architect Name <span className="text-rose-500">*</span>
+                  Professional Full Name <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
