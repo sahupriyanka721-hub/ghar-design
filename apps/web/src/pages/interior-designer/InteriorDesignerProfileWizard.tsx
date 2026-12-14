@@ -58,7 +58,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
   const [activeUploadDocId, setActiveUploadDocId] = useState<string | null>(null);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const totalSteps = 9;
+  const totalSteps = 8;
 
   // ---------------- STEP A: PERSONAL INFORMATION ----------------
   const [personal, setPersonal] = useState({
@@ -616,15 +616,14 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
   };
 
   const stepsList = [
-    { num: 1, stepLetter: 'A', label: 'A. Personal', icon: User },
-    { num: 2, stepLetter: 'B', label: 'B. Business', icon: Building2 },
-    { num: 3, stepLetter: 'C', label: 'C. Qualification', icon: Award },
-    { num: 4, stepLetter: 'D', label: 'D. 23 Services', icon: Layers },
-    { num: 5, stepLetter: 'E', label: 'E. Portfolio', icon: ImageIcon },
-    { num: 6, stepLetter: 'F', label: 'F. KYC Docs', icon: FileCheck2 },
-    { num: 7, stepLetter: 'G', label: 'G. Service Areas', icon: MapPin },
-    { num: 8, stepLetter: 'H', label: 'H. Bank Details', icon: CreditCard },
-    { num: 9, stepLetter: 'I', label: 'I. Review & Submit', icon: ShieldCheck },
+    { num: 1, stepLetter: '1', label: 'Personal', icon: User },
+    { num: 2, stepLetter: '2', label: 'Firm Details', icon: Building2 },
+    { num: 3, stepLetter: '3', label: '23 Services', icon: Layers },
+    { num: 4, stepLetter: '4', label: 'Portfolio', icon: ImageIcon },
+    { num: 5, stepLetter: '5', label: 'KYC Docs', icon: FileCheck2 },
+    { num: 6, stepLetter: '6', label: 'Bank & Cheque', icon: CreditCard },
+    { num: 7, stepLetter: '7', label: 'Service Areas', icon: MapPin },
+    { num: 8, stepLetter: '8', label: 'Final Review', icon: ShieldCheck },
   ];
 
   const serviceCategories = [
@@ -723,8 +722,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </div>
           )}
 
-        {/* ---------------- STEP INDICATOR PILLS (9 Steps) ---------------- */}
-        <div className="mb-8 grid grid-cols-3 sm:grid-cols-9 gap-2">
+        {/* ---------------- STEP INDICATOR PILLS (8 Steps) ---------------- */}
+        <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
           {stepsList.map((s) => {
             const isDone = s.num < currentStep;
             const isCurrent = s.num === currentStep;
@@ -742,7 +741,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-mono font-bold text-[10px]">{s.stepLetter}</span>
+                  <span className="font-mono font-bold">Step {s.num}</span>
                   {isDone ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   ) : (
@@ -818,18 +817,6 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                     value={personal.email}
                     onChange={(e) => setPersonal({ ...personal, email: e.target.value })}
                     placeholder="designer@studio.com"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    value={personal.dob}
-                    onChange={(e) => setPersonal({ ...personal, dob: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
                   />
                 </div>
@@ -1101,8 +1088,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 3: STEP C - QUALIFICATION AND EXPERIENCE ================= */}
-          {currentStep === 3 && (
+          {/* ================= STEP C - QUALIFICATION (MERGED INTO 8-STEP FLOW) ================= */}
+          {false && currentStep === 3 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
@@ -1239,8 +1226,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 4: STEP D - SERVICES OFFERED (23 SERVICES) ================= */}
-          {currentStep === 4 && (
+          {/* ================= STEP 3: 23 SERVICES OFFERED ================= */}
+          {currentStep === 3 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -1433,8 +1420,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 5: STEP E - PORTFOLIO MANAGEMENT ================= */}
-          {currentStep === 5 && (
+          {/* ================= STEP 4: PORTFOLIO MANAGEMENT ================= */}
+          {currentStep === 4 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4 flex items-center justify-between">
                 <div>
@@ -1638,8 +1625,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 6: STEP F - KYC AND DOCUMENT UPLOAD ================= */}
-          {currentStep === 6 && (
+          {/* ================= STEP 5: KYC AND DOCUMENT UPLOAD ================= */}
+          {currentStep === 5 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <input
                 ref={fileInputRef}
@@ -1850,8 +1837,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 8: STEP H - BANK DETAILS ================= */}
-          {currentStep === 8 && (
+          {/* ================= STEP 6: BANK & CHEQUE DETAILS ================= */}
+          {currentStep === 6 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
@@ -1983,8 +1970,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 9: STEP I - FINAL REVIEW AND SUBMISSION ================= */}
-          {currentStep === 9 && (
+          {/* ================= STEP 8: FINAL REVIEW & SUBMIT ================= */}
+          {currentStep === 8 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
@@ -2154,7 +2141,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 onClick={() => setCurrentStep(currentStep + 1)}
                 className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-md cursor-pointer"
               >
-                <span>Continue to Step {stepsList[currentStep]?.stepLetter || currentStep + 1}</span>
+                <span>Continue to Step {currentStep + 1}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
