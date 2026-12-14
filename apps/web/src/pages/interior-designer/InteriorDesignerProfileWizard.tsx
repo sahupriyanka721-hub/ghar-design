@@ -2289,24 +2289,20 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                       Beneficiary Account Holder Name <span className="text-rose-500">*</span>
                     </label>
                     <div className="flex items-center gap-3 text-[11px] font-bold text-sky-700">
-                      {business.firmName && (
-                        <button
-                          type="button"
-                          onClick={() => setBank({ ...bank, accountHolderName: business.firmName })}
-                          className="hover:underline cursor-pointer"
-                        >
-                          Use Firm Name ({business.firmName})
-                        </button>
-                      )}
-                      {personal.fullName && (
-                        <button
-                          type="button"
-                          onClick={() => setBank({ ...bank, accountHolderName: personal.fullName })}
-                          className="hover:underline cursor-pointer"
-                        >
-                          Use Principal Name ({personal.fullName})
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => business.businessName && setBank({ ...bank, accountHolderName: business.businessName })}
+                        className="hover:underline cursor-pointer"
+                      >
+                        Use Firm Name ({business.businessName || 'Firm'})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => personal.name && setBank({ ...bank, accountHolderName: personal.name })}
+                        className="hover:underline cursor-pointer"
+                      >
+                        Use Principal Name ({personal.name || 'Principal'})
+                      </button>
                     </div>
                   </div>
                   <input
