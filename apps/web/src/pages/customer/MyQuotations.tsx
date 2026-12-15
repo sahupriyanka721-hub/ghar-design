@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
 import { apiRequest } from '../../lib/api.js';
@@ -62,6 +62,7 @@ export const MyQuotations: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'amount-asc' | 'amount-desc' | 'date'>('date');
   const [acceptingQuoteId, setAcceptingQuoteId] = useState<string | null>(null);
+  const quotationsApiUnavailableRef = useRef(false);
 
   const handleAcceptDirect = async (quote: any) => {
     const qId = quote.id || quote.quotationCode;
@@ -216,11 +217,7 @@ export const MyQuotations: React.FC = () => {
       const match = requests.find((r) => (r.customerPhone || '').replace(/\D/g, '').slice(-10) === rawPhone);
       if (match) return match;
     }
-    if (quotations.length > 0 && (quotations[0].requestId || quotations[0].requestCode)) {
-      const match = requests.find((r) => r.id === quotations[0].requestId || r.requestCode === quotations[0].requestCode);
-      if (match) return match;
-    }
-    return requests[0] || null;
+    return null;
   }, [requests, user, quotations]);
 
   const matchedCustomer = useMemo(() => {
@@ -341,7 +338,16 @@ export const MyQuotations: React.FC = () => {
         if (key) mergedMap.set(key, dq);
       }
 
-      apiRequest('/quotations')
+      const apiPromise = quotationsApiUnavailableRef.current
+        ? Promise.resolve({ data: [] })
+        : apiRequest('/quotations').catch((err: any) => {
+            if (err?.status === 404 || String(err?.message || '').includes('404')) {
+              quotationsApiUnavailableRef.current = true;
+            }
+            return { data: [] };
+          });
+
+      apiPromise
         .then((res) => {
           if (res.data && Array.isArray(res.data)) {
             for (const bq of res.data) {
