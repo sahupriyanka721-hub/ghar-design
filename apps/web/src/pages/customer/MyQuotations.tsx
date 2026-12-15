@@ -50,6 +50,8 @@ import {
 } from 'lucide-react';
 import { Quotation } from '@ghar-design/shared';
 
+let quotationsEndpointMissing = false;
+
 export const MyQuotations: React.FC = () => {
   const { user } = useAuth();
   const { success } = useToast();
@@ -62,7 +64,6 @@ export const MyQuotations: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'amount-asc' | 'amount-desc' | 'date'>('date');
   const [acceptingQuoteId, setAcceptingQuoteId] = useState<string | null>(null);
-  const quotationsApiUnavailableRef = useRef(false);
 
   const handleAcceptDirect = async (quote: any) => {
     const qId = quote.id || quote.quotationCode;
@@ -255,7 +256,6 @@ export const MyQuotations: React.FC = () => {
       }
 
       const allPlatformReqs = getPlatformRequests();
-      setRequests(allPlatformReqs);
 
       const custStored = (() => {
         try {
@@ -280,6 +280,8 @@ export const MyQuotations: React.FC = () => {
         if (custStored?.name && r.customerName && r.customerName.trim().toLowerCase() === custStored.name.trim().toLowerCase()) return true;
         return false;
       });
+
+      setRequests(userRequests);
 
       const userReqKeys = new Set<string>();
       userRequests.forEach((r) => {
@@ -338,11 +340,11 @@ export const MyQuotations: React.FC = () => {
         if (key) mergedMap.set(key, dq);
       }
 
-      const apiPromise = quotationsApiUnavailableRef.current
+      const apiPromise = quotationsEndpointMissing
         ? Promise.resolve({ data: [] })
         : apiRequest('/quotations').catch((err: any) => {
             if (err?.status === 404 || String(err?.message || '').includes('404')) {
-              quotationsApiUnavailableRef.current = true;
+              quotationsEndpointMissing = true;
             }
             return { data: [] };
           });
