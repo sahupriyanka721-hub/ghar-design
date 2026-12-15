@@ -340,14 +340,7 @@ export const MyQuotations: React.FC = () => {
         if (key) mergedMap.set(key, dq);
       }
 
-      const apiPromise = quotationsEndpointMissing
-        ? Promise.resolve({ data: [] })
-        : apiRequest('/quotations').catch((err: any) => {
-            if (err?.status === 404 || String(err?.message || '').includes('404')) {
-              quotationsEndpointMissing = true;
-            }
-            return { data: [] };
-          });
+      const apiPromise = Promise.resolve({ data: [] });
 
       apiPromise
         .then((res) => {
