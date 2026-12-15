@@ -325,9 +325,6 @@ export const MyQuotations: React.FC = () => {
           if (firstReqCode && (q.requestId?.trim().toLowerCase() === firstReqCode || q.requestCode?.trim().toLowerCase() === firstReqCode)) return true;
         }
 
-        // If single user testing without explicit customer ID or phone, show all real quotes
-        if (!rawPhone && !user?.id) return true;
-
         return false;
       });
 
