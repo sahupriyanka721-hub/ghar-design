@@ -4325,25 +4325,17 @@ export const ArchitectProfileWizard: React.FC = () => {
                   </div>
 
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {ALL_ARCHITECTURAL_SERVICES.map((srv, idx) => {
-                      const srvName = typeof srv === 'string' ? srv : srv.name;
-                      const isSelected = selectedServices.includes(srvName);
-                      return (
-                        <button
-                          key={srvName || idx}
-                          type="button"
-                          onClick={() => toggleService(srvName)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                            isSelected
-                              ? 'bg-sky-600 text-white shadow-2xs border border-sky-700 hover:bg-sky-700'
-                              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                        >
-                          {isSelected ? <Check className="w-3.5 h-3.5 text-white" /> : <Plus className="w-3.5 h-3.5 text-slate-400" />}
-                          <span>{srvName}</span>
-                        </button>
-                      );
-                    })}
+                    {selectedServices.map((srvName) => (
+                      <button
+                        key={srvName}
+                        type="button"
+                        onClick={() => toggleService(srvName)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer bg-sky-600 text-white shadow-2xs border border-sky-700 hover:bg-sky-700"
+                      >
+                        <Check className="w-3.5 h-3.5 text-white" />
+                        <span>{srvName}</span>
+                      </button>
+                    ))}
                   </div>
                   {selectedServices.length === 0 && (
                     <p className="text-xs text-rose-600 font-semibold flex items-center gap-1 mt-1">
