@@ -770,26 +770,26 @@ export const ProfessionalOverview: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Quotation Response Rate</div>
-                <div className="text-xl font-black text-navy-950 mt-1">{assignedCount > 0 ? '100%' : '0.0%'}</div>
-                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{assignedCount > 0 ? 'Active Partner' : 'No inquiries yet'}</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{totalAssignedRequests > 0 ? '100%' : '0.0%'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{totalAssignedRequests > 0 ? 'Active Partner' : 'No inquiries yet'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Client Win Ratio</div>
-                <div className="text-xl font-black text-navy-950 mt-1">{activeCount > 0 && assignedCount > 0 ? `${Math.round((activeCount / assignedCount) * 100)}%` : '0.0%'}</div>
-                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Active bookings' : 'No bookings yet'}</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{activeProjects > 0 && totalAssignedRequests > 0 ? `${Math.round((activeProjects / totalAssignedRequests) * 100)}%` : '0.0%'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeProjects > 0 ? 'Active bookings' : 'No bookings yet'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Avg Drawing Approval Time</div>
-                <div className="text-xl font-black text-navy-950 mt-1">{activeCount > 0 ? '1.8 Days' : '—'}</div>
-                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Fast turnaround time' : 'Awaiting first project'}</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{activeProjects > 0 ? '1.8 Days' : '—'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeProjects > 0 ? 'Fast turnaround time' : 'Awaiting first project'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Average Review Rating</div>
                 <div className="text-xl font-black text-navy-950 mt-1 flex items-center gap-1">
-                  <span>{activeCount > 0 ? '5.0' : '0.0'}</span>
+                  <span>{activeProjects > 0 ? '5.0' : '0.0'}</span>
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400 inline" />
                 </div>
-                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Verified Homeowner Feedback' : 'No reviews yet'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeProjects > 0 ? 'Verified Homeowner Feedback' : 'No reviews yet'}</div>
               </div>
             </div>
           </div>
