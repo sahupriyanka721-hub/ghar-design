@@ -770,26 +770,26 @@ export const ProfessionalOverview: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Quotation Response Rate</div>
-                <div className="text-xl font-black text-navy-950 mt-1">96.4%</div>
-                <div className="text-[10px] text-emerald-600 font-bold mt-0.5">Top 5% among Architects</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{assignedCount > 0 ? '100%' : '0.0%'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{assignedCount > 0 ? 'Active Partner' : 'No inquiries yet'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Client Win Ratio</div>
-                <div className="text-xl font-black text-navy-950 mt-1">68.2%</div>
-                <div className="text-[10px] text-sky-600 font-bold mt-0.5">High homeowner booking rate</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{activeCount > 0 && assignedCount > 0 ? `${Math.round((activeCount / assignedCount) * 100)}%` : '0.0%'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Active bookings' : 'No bookings yet'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Avg Drawing Approval Time</div>
-                <div className="text-xl font-black text-navy-950 mt-1">1.8 Days</div>
-                <div className="text-[10px] text-emerald-600 font-bold mt-0.5">Fast turnaround time</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{activeCount > 0 ? '1.8 Days' : '—'}</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Fast turnaround time' : 'Awaiting first project'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Average Review Rating</div>
                 <div className="text-xl font-black text-navy-950 mt-1 flex items-center gap-1">
-                  <span>4.9</span>
+                  <span>{activeCount > 0 ? '5.0' : '0.0'}</span>
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400 inline" />
                 </div>
-                <div className="text-[10px] text-amber-700 font-bold mt-0.5">Verified Homeowner Feedback</div>
+                <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeCount > 0 ? 'Verified Homeowner Feedback' : 'No reviews yet'}</div>
               </div>
             </div>
           </div>
