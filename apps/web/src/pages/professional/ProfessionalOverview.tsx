@@ -66,28 +66,36 @@ export const ProfessionalOverview: React.FC = () => {
   const archAccount =
     (user?.phone ? getProfessionalByPhone(user.phone) : null) || getProfessionalAccounts()[0] || null;
 
+  const isForCurrentPartner = (item: any) => {
+    if (!item || !user) return false;
+    const uIds = [user.id, (user as any).officialId, (user as any).architectId, user.phone?.replace(/\D/g, '').slice(-10)].filter(Boolean);
+    const itemIds = [item.assignedPartnerId, item.assignedOfficialId, item.assignedArchitectId, item.architectId, item.professionalId, item.partnerId, item.assignedToPhone?.replace(/\D/g, '').slice(-10)].filter(Boolean);
+    if (itemIds.length === 0) return false;
+    return itemIds.some((id) => uIds.includes(id));
+  };
+
   const [requests, setRequests] = useState(() =>
-    getPlatformRequests().filter((r) => !r.categorySlug || !r.categorySlug.toLowerCase().includes('interior'))
+    getPlatformRequests().filter((r) => (!r.categorySlug || !r.categorySlug.toLowerCase().includes('interior')) && isForCurrentPartner(r))
   );
-  const [bookings, setBookings] = useState(() => getPlatformBookings());
-  const [projects, setProjects] = useState(() => getExecutionProjects());
-  const [designs, setDesigns] = useState(() => getArchitectDesigns());
-  const [deliverables, setDeliverables] = useState(() => getArchitectDeliverables());
-  const [siteVisits, setSiteVisits] = useState(() => getArchitectSiteVisits());
-  const [notifications, setNotifications] = useState(() => getArchitectNotifications());
-  const [reviews, setReviews] = useState(() => getArchitectReviews());
+  const [bookings, setBookings] = useState(() => getPlatformBookings().filter(isForCurrentPartner));
+  const [projects, setProjects] = useState(() => getExecutionProjects().filter(isForCurrentPartner));
+  const [designs, setDesigns] = useState(() => getArchitectDesigns().filter(isForCurrentPartner));
+  const [deliverables, setDeliverables] = useState(() => getArchitectDeliverables().filter(isForCurrentPartner));
+  const [siteVisits, setSiteVisits] = useState(() => getArchitectSiteVisits().filter(isForCurrentPartner));
+  const [notifications, setNotifications] = useState(() => getArchitectNotifications().filter(isForCurrentPartner));
+  const [reviews, setReviews] = useState(() => getArchitectReviews().filter(isForCurrentPartner));
 
   const refreshAllData = () => {
     setRequests(
-      getPlatformRequests().filter((r) => !r.categorySlug || !r.categorySlug.toLowerCase().includes('interior'))
+      getPlatformRequests().filter((r) => (!r.categorySlug || !r.categorySlug.toLowerCase().includes('interior')) && isForCurrentPartner(r))
     );
-    setBookings(getPlatformBookings());
-    setProjects(getExecutionProjects());
-    setDesigns(getArchitectDesigns());
-    setDeliverables(getArchitectDeliverables());
-    setSiteVisits(getArchitectSiteVisits());
-    setNotifications(getArchitectNotifications());
-    setReviews(getArchitectReviews());
+    setBookings(getPlatformBookings().filter(isForCurrentPartner));
+    setProjects(getExecutionProjects().filter(isForCurrentPartner));
+    setDesigns(getArchitectDesigns().filter(isForCurrentPartner));
+    setDeliverables(getArchitectDeliverables().filter(isForCurrentPartner));
+    setSiteVisits(getArchitectSiteVisits().filter(isForCurrentPartner));
+    setNotifications(getArchitectNotifications().filter(isForCurrentPartner));
+    setReviews(getArchitectReviews().filter(isForCurrentPartner));
   };
 
   useEffect(() => {
@@ -775,7 +783,7 @@ export const ProfessionalOverview: React.FC = () => {
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <div className="text-xs text-slate-500 font-bold">Client Win Ratio</div>
-                <div className="text-xl font-black text-navy-950 mt-1">{activeProjects > 0 && totalAssignedRequests > 0 ? `${Math.round((activeProjects / totalAssignedRequests) * 100)}%` : '0.0%'}</div>
+                <div className="text-xl font-black text-navy-950 mt-1">{activeProjects > 0 && totalAssignedRequests > 0 ? `${Math.min(100, Math.round((activeProjects / totalAssignedRequests) * 100))}%` : '0.0%'}</div>
                 <div className="text-[10px] text-slate-500 font-bold mt-0.5">{activeProjects > 0 ? 'Active bookings' : 'No bookings yet'}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">

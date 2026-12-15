@@ -183,34 +183,44 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
   // 3. High-availability public Cloud KV relay for GharDesign Live Network
   // Allows any computer visiting https://ghar-design-app.pages.dev to share live data seamlessly
   const RELAY_URL = 'https://kvdb.io/5bWkP9mZ1xQ4vN7rT2yJ8d/ghardesign_cloud_sync_v2';
-  try {
-    if (method === 'GET') {
-      const res = await fetch(`${RELAY_URL}?t=${Date.now()}`);
-      if (res.status === 404) {
-        await fetch(RELAY_URL, {
+  const kvDisabled = (() => {
+    try { return sessionStorage.getItem('ghardesign_kv_disabled') === '1'; } catch { return false; }
+  })();
+  if (!kvDisabled) {
+    try {
+      if (method === 'GET') {
+        const res = await fetch(`${RELAY_URL}?t=${Date.now()}`);
+        if (res.status === 404) {
+          const initPayload = { initialized: true, updatedAt: new Date().toISOString() };
+          await fetch(RELAY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(initPayload),
+          }).catch(() => {});
+          try {
+            localStorage.setItem('ghardesign_kv_initialized', '1');
+            sessionStorage.setItem('ghardesign_kv_disabled', '1');
+          } catch {}
+          return {};
+        }
+        if (res.ok) {
+          const raw = await res.text();
+          if (raw && !raw.trim().startsWith('<') && !raw.trim().startsWith('<!DOCTYPE')) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        }
+      } else {
+        const res = await fetch(RELAY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
-        }).catch(() => {});
-        return {};
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) return { ok: true };
       }
-      if (res.ok) {
-        const raw = await res.text();
-        if (raw && !raw.trim().startsWith('<') && !raw.trim().startsWith('<!DOCTYPE')) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') return parsed;
-        }
-      }
-    } else {
-      const res = await fetch(RELAY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) return { ok: true };
+    } catch (e) {
+      console.debug('Cloud KV relay sync attempt:', e);
     }
-  } catch (e) {
-    console.debug('Cloud KV relay sync attempt:', e);
   }
 
   return null;
