@@ -485,6 +485,8 @@ export const CreateRequestWizard: React.FC = () => {
   };
 
   const platformCategories = useMemo(() => getPlatformCategories().filter(c => c.isActive !== false), []);
+  const [pickerCatSlug, setPickerCatSlug] = useState<string>(() => platformCategories[0]?.slug || '');
+  const [subCatSearch, setSubCatSearch] = useState<string>('');
 
   const availableDeliverableServices = useMemo(() => {
     const selectedSlugs = formData.categorySlugs && formData.categorySlugs.length > 0
@@ -1249,42 +1251,114 @@ export const CreateRequestWizard: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {platformCategories.map((cat) => {
-                const isSelected = (formData.categorySlugs || []).includes(cat.slug);
-                return (
-                  <div
-                    key={cat.slug}
-                    onClick={() => toggleCategory(cat.slug)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all flex items-start gap-3.5 select-none ${
-                      isSelected
-                        ? 'border-gold-500 bg-gold-50/70 shadow-xs ring-1 ring-gold-500'
-                        : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50/60'
-                    }`}
+            {/* Choose Category, Searchable Sub-Category & Description */}
+            <div className="p-4 rounded-2xl bg-gold-50/60 border border-gold-200 space-y-3">
+              <div className="text-xs font-black text-navy-950">Choose Service by Category &amp; Sub-Category</div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Category</label>
+                  <select
+                    value={pickerCatSlug}
+                    onChange={(e) => {
+                      const slug = e.target.value;
+                      setPickerCatSlug(slug);
+                      const found = platformCategories.find((c) => c.slug === slug);
+                      setSubCatSearch(found ? found.name : '');
+                    }}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-gold-500"
                   >
-                    <div
-                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected
-                          ? 'bg-gold-600 border-gold-600 text-white'
-                          : 'border-slate-300 bg-white'
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
-                    <div className="space-y-1 min-w-0 flex-1">
-                      <div className="text-sm font-bold text-navy-950 flex items-center justify-between">
-                        <span>{cat.name}</span>
-                        {isSelected && (
-                          <span className="text-[10px] font-bold text-gold-800 bg-gold-100/90 px-2 py-0.5 rounded-full border border-gold-300/80">
-                            Selected
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-slate-500 leading-relaxed">{cat.shortDescription}</div>
-                    </div>
+                    {platformCategories.map((cat) => (
+                      <option key={cat.slug} value={cat.slug}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Sub-Category (Search)</label>
+                  <input
+                    type="text"
+                    list="create-req-subcats"
+                    value={subCatSearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSubCatSearch(val);
+                      const match = platformCategories.find((c) => c.name.toLowerCase() === val.toLowerCase());
+                      if (match) setPickerCatSlug(match.slug);
+                    }}
+                    placeholder="Search sub-category / service..."
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-gold-500"
+                  />
+                  <datalist id="create-req-subcats">
+                    {platformCategories.map((cat) => (
+                      <option key={cat.slug} value={cat.name} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetSlug = pickerCatSlug || platformCategories[0]?.slug;
+                      if (targetSlug && !(formData.categorySlugs || []).includes(targetSlug)) {
+                        toggleCategory(targetSlug);
+                      }
+                    }}
+                    className="w-full py-2 px-4 rounded-xl bg-gold-600 hover:bg-gold-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <span>{(formData.categorySlugs || []).includes(pickerCatSlug) ? 'Already Added' : '+ Add Service'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {(() => {
+                const chosen = platformCategories.find((c) => c.slug === pickerCatSlug);
+                return chosen ? (
+                  <div className="p-3 rounded-xl bg-white border border-gold-100 text-xs">
+                    <span className="font-bold text-slate-700">Description: </span>
+                    <span className="text-slate-600">{chosen.shortDescription}</span>
                   </div>
-                );
-              })}
+                ) : null;
+              })()}
+            </div>
+
+            {/* Selected Services List */}
+            <div className="space-y-3">
+              <div className="text-xs font-black text-navy-950">
+                Selected Services ({(formData.categorySlugs || []).length})
+              </div>
+              {(formData.categorySlugs || []).length === 0 ? (
+                <div className="p-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                  No services added yet. Choose a Category / Sub-Category above and click <strong>+ Add Service</strong>.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {(formData.categorySlugs || []).map((slug) => {
+                    const cat = platformCategories.find((c) => c.slug === slug);
+                    if (!cat) return null;
+                    return (
+                      <div
+                        key={cat.slug}
+                        className="p-4 rounded-xl border border-gold-500 bg-gold-50/70 shadow-xs ring-1 ring-gold-500 flex items-start justify-between gap-3"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="text-sm font-bold text-navy-950">{cat.name}</div>
+                          <div className="text-xs text-slate-600 leading-relaxed">{cat.shortDescription}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleCategory(cat.slug)}
+                          className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer shrink-0"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         )}
