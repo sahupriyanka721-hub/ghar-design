@@ -1014,10 +1014,18 @@ export const AdminArchitects: React.FC = () => {
       if (selectedStatusTab === 'ALL') {
         matchesTab = true;
       } else if (selectedStatusTab === 'NEW_APPLICATIONS') {
+        const s = String(a.accountStatus || (a as any).status || '').toUpperCase();
         matchesTab =
-          a.accountStatus === 'SUBMITTED' ||
-          a.accountStatus === 'DRAFT' ||
-          a.accountStatus === 'PROFILE_INCOMPLETE';
+          s === 'NEW' ||
+          s === 'NEW_APPLICATION' ||
+          s === 'PENDING' ||
+          s === 'PENDING_APPROVAL' ||
+          s === 'PENDING_VERIFICATION' ||
+          s === 'PENDING_REVIEW' ||
+          s === 'UNDER_VERIFICATION' ||
+          s === 'SUBMITTED' ||
+          s === 'DRAFT' ||
+          s === 'PROFILE_INCOMPLETE';
       } else if (
         selectedStatusTab === 'PENDING_VERIFICATION' ||
         selectedStatusTab === 'PENDING_APPROVAL'
@@ -1074,12 +1082,21 @@ export const AdminArchitects: React.FC = () => {
       a.accountStatus === 'PENDING_REVIEW' ||
       (!a.adminReviewedBy && a.accountStatus === 'APPROVED')
   ).length;
-  const newAppsCount = architects.filter(
-    (a) =>
-      a.accountStatus === 'SUBMITTED' ||
-      a.accountStatus === 'DRAFT' ||
-      a.accountStatus === 'PROFILE_INCOMPLETE'
-  ).length;
+  const newAppsCount = architects.filter((a) => {
+    const s = String(a.accountStatus || (a as any).status || '').toUpperCase();
+    return (
+      s === 'NEW' ||
+      s === 'NEW_APPLICATION' ||
+      s === 'PENDING' ||
+      s === 'PENDING_APPROVAL' ||
+      s === 'PENDING_VERIFICATION' ||
+      s === 'PENDING_REVIEW' ||
+      s === 'UNDER_VERIFICATION' ||
+      s === 'SUBMITTED' ||
+      s === 'DRAFT' ||
+      s === 'PROFILE_INCOMPLETE'
+    );
+  }).length;
   const approvedCount = architects.filter((a) => a.accountStatus === 'APPROVED').length;
   const rejectedCount = architects.filter((a) => a.accountStatus === 'REJECTED').length;
   const suspendedCount = architects.filter((a) => a.accountStatus === 'SUSPENDED').length;
