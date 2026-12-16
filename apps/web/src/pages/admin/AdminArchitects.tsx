@@ -3191,7 +3191,7 @@ export const AdminArchitects: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Designation</span>
-                            <span className="font-bold text-slate-800">{selectedArchitect.designation || 'Principal Architect'}</span>
+                            <span className="font-bold text-slate-800">{selectedArchitect.designation || 'Not Provided'}</span>
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Mobile Phone</span>
@@ -3211,7 +3211,7 @@ export const AdminArchitects: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Academic Degree</span>
-                            <span className="font-bold text-slate-800">{selectedArchitect.qualification || 'B.Arch'} {selectedArchitect.degree ? `(${selectedArchitect.degree})` : ''}</span>
+                            <span className="font-bold text-slate-800">{selectedArchitect.qualification || 'Not Provided'} {selectedArchitect.degree ? `(${selectedArchitect.degree})` : ''}</span>
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">University / Year</span>
@@ -3219,11 +3219,11 @@ export const AdminArchitects: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Primary Specialization</span>
-                            <span className="font-bold text-sky-800">{selectedArchitect.specialization || 'Residential Architecture'}</span>
+                            <span className="font-bold text-sky-800">{selectedArchitect.specialization || 'Not Provided'}</span>
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">Experience</span>
-                            <span className="font-bold text-navy-950">{selectedArchitect.experienceYears} Years</span>
+                            <span className="font-bold text-navy-950">{selectedArchitect.experienceYears ? `${selectedArchitect.experienceYears} Years` : 'Not Provided'}</span>
                           </div>
                           <div>
                             <span className="text-[10px] text-slate-400 font-bold uppercase block">
