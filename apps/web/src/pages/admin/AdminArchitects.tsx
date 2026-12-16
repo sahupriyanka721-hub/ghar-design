@@ -804,7 +804,11 @@ export const AdminArchitects: React.FC = () => {
   };
 
   const loadData = () => {
-    const list = getArchitectAccounts();
+    const list = getArchitectAccounts().filter((a: any) => {
+      const r = String(a.role || '').toLowerCase();
+      const pt = String(a.partnerType || a.category || '').toLowerCase();
+      return r !== 'interior_designer' && pt !== 'interior_designer' && pt !== 'interior';
+    });
     setArchitects([...list]);
     const custs = getRegisteredCustomers();
     setCustomers([...custs]);
