@@ -123,6 +123,24 @@ export const InteriorDesignerLogin: React.FC = () => {
 
       await loginProfessionalWithOtp(cleanPhone, cleanOtp, resolvedName);
 
+      try {
+        localStorage.setItem(
+          'buildghar_session_interior_designer',
+          JSON.stringify({
+            id: designer?.id || `id-${cleanPhone}`,
+            name: resolvedName,
+            phone: cleanPhone,
+            role: 'interior_designer',
+            category: 'INTERIOR_DESIGNER',
+            status: designer?.accountStatus === 'APPROVED' ? 'approved' : 'pending',
+            isApproved: designer?.accountStatus === 'APPROVED',
+          })
+        );
+        localStorage.removeItem('gd_pro_user');
+        localStorage.removeItem('pro_user');
+        localStorage.removeItem('buildghar_session_architect');
+      } catch {}
+
       success(`Welcome back, ${resolvedName}!`);
 
       if (!designer || designer.accountStatus === 'PROFILE_INCOMPLETE') {
