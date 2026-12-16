@@ -807,7 +807,11 @@ export const AdminArchitects: React.FC = () => {
     const list = getArchitectAccounts().filter((a: any) => {
       const r = String(a.role || '').toLowerCase();
       const pt = String(a.partnerType || a.category || '').toLowerCase();
-      return r !== 'interior_designer' && pt !== 'interior_designer' && pt !== 'interior';
+      const text = `${a.name || ''} ${(a as any).fullName || ''} ${a.firmName || ''}`.toLowerCase();
+      if (r === 'interior_designer' || r === 'interior' || r === 'contractor') return false;
+      if (pt === 'interior_designer' || pt === 'interior' || pt === 'contractor') return false;
+      if (text.includes('interior') || text.includes('inter')) return false;
+      return true;
     });
     setArchitects([...list]);
     const custs = getRegisteredCustomers();
