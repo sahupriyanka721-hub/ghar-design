@@ -986,7 +986,7 @@ export const getInteriorAssignments = (designerId?: string): InteriorDesignerAss
       }
     }
   } catch (e) {}
-  return designerId ? TEST_ASSIGNMENTS.filter((a) => a.designerId === designerId) : TEST_ASSIGNMENTS;
+  return [];
 };
 
 export const getInteriorAssignmentById = (id: string): InteriorDesignerAssignment | null => {
@@ -1591,7 +1591,7 @@ export const getInteriorQuotations = (designerId?: string): InteriorQuotation[] 
       }
     }
   } catch (e) {}
-  return designerId ? TEST_QUOTATIONS.filter((q) => q.designerId === designerId) : TEST_QUOTATIONS;
+  return [];
 };
 
 export const getInteriorQuotationById = (id: string): InteriorQuotation | null => {
