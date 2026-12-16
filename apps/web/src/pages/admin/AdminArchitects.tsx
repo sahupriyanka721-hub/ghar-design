@@ -805,11 +805,14 @@ export const AdminArchitects: React.FC = () => {
 
   const loadData = () => {
     const list = getArchitectAccounts().filter((a: any) => {
+      if (a.isMock || a.isDemo || a.isSeed) return false;
+      const idStr = String(a.id || '').toLowerCase();
+      if (idStr.startsWith('seed-') || idStr.startsWith('mock-') || idStr.startsWith('demo-')) return false;
       const r = String(a.role || '').toLowerCase();
       const pt = String(a.partnerType || a.category || '').toLowerCase();
       const text = `${a.name || ''} ${(a as any).fullName || ''} ${a.firmName || ''}`.toLowerCase();
-      if (r === 'interior_designer' || r === 'interior' || r === 'contractor') return false;
-      if (pt === 'interior_designer' || pt === 'interior' || pt === 'contractor') return false;
+      if (r === 'interior_designer' || r === 'interior' || r === 'contractor' || r === 'customer') return false;
+      if (pt === 'interior_designer' || pt === 'interior' || pt === 'contractor' || pt === 'customer') return false;
       if (text.includes('interior') || text.includes('inter')) return false;
       return true;
     });
