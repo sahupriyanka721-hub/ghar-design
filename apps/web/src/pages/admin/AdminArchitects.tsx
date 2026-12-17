@@ -804,10 +804,26 @@ export const AdminArchitects: React.FC = () => {
   };
 
   const loadData = () => {
+    const interiorPhones = new Set<string>();
+    const interiorIds = new Set<string>();
+    try {
+      const rawInt = JSON.parse(localStorage.getItem('gd_interior_designers_v1') || '[]');
+      if (Array.isArray(rawInt)) {
+        for (const item of rawInt) {
+          if (item?.id) interiorIds.add(String(item.id));
+          const ph = String(item?.phone || '').replace(/\D/g, '').slice(-10);
+          if (ph) interiorPhones.add(ph);
+        }
+      }
+    } catch {}
+
     const list = getArchitectAccounts().filter((a: any) => {
       if (a.isMock || a.isDemo || a.isSeed) return false;
       const idStr = String(a.id || '').toLowerCase();
       if (idStr.startsWith('seed-') || idStr.startsWith('mock-') || idStr.startsWith('demo-')) return false;
+      if (a.id && interiorIds.has(String(a.id))) return false;
+      const aPhone = String(a.phone || '').replace(/\D/g, '').slice(-10);
+      if (aPhone && interiorPhones.has(aPhone)) return false;
       const r = String(a.role || '').toLowerCase();
       const pt = String(a.partnerType || a.category || '').toLowerCase();
       const text = `${a.name || ''} ${(a as any).fullName || ''} ${a.firmName || ''}`.toLowerCase();
