@@ -121,7 +121,7 @@ export const InteriorDesignerLogin: React.FC = () => {
       const savedName = localStorage.getItem(`registered_interior_designer_name_${cleanPhone}`);
       const resolvedName = designer?.name || savedName || 'Interior Designer';
 
-      await loginProfessionalWithOtp(cleanPhone, cleanOtp, resolvedName);
+      await loginProfessionalWithOtp(cleanPhone, cleanOtp, resolvedName, 'INTERIOR_DESIGNER');
 
       try {
         localStorage.setItem(

@@ -1072,13 +1072,17 @@ export const getArchitectAccounts = (): ArchitectAccount[] => {
       ...(Array.isArray(listLegacy) ? listLegacy : []),
     ];
 
-    // Bridge any architect registered in platform_professionals
+    // Bridge any architect registered in platform_professionals (excluding interior designers)
     try {
+      const intRaw = JSON.parse(localStorage.getItem('gd_interior_designers_v1') || '[]');
+      const intPhones = new Set(
+        (Array.isArray(intRaw) ? intRaw : []).map((x: any) => String(x?.phone || '').replace(/\D/g, '').slice(-10)).filter(Boolean)
+      );
       const pros = JSON.parse(localStorage.getItem('platform_professionals') || '[]');
       for (const p of pros) {
-        if (p?.category === 'ARCHITECT' && p.phone) {
-          const cleanPh = (p.phone || '').replace(/\D/g, '').slice(-10);
-          if (cleanPh && !combined.some((a) => (a?.phone || '').replace(/\D/g, '').slice(-10) === cleanPh)) {
+        const cleanPh = (p?.phone || '').replace(/\D/g, '').slice(-10);
+        if (p?.category === 'ARCHITECT' && cleanPh && !intPhones.has(cleanPh)) {
+          if (!combined.some((a) => (a?.phone || '').replace(/\D/g, '').slice(-10) === cleanPh)) {
             const photoStored = localStorage.getItem(`arch_photo_${cleanPh}`);
             combined.push({
               id: p.id || `arch-${cleanPh}`,

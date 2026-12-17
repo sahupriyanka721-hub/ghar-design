@@ -125,7 +125,7 @@ interface AuthContextType {
   loginWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
   loginAdminWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
   loginVendorWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
-  loginProfessionalWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
+  loginProfessionalWithOtp: (phone: string, otp: string, name?: string, category?: 'ARCHITECT' | 'INTERIOR_DESIGNER') => Promise<void>;
   signupWithOtp: (signupData: any, otp: string) => Promise<void>;
   requestOtp: (phone: string, name?: string, customOtp?: string) => Promise<any>;
   logout: () => void;
@@ -707,7 +707,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loginProfessionalWithOtp = async (phone: string, otp: string, name?: string) => {
+  const loginProfessionalWithOtp = async (phone: string, otp: string, name?: string, category: 'ARCHITECT' | 'INTERIOR_DESIGNER' = 'ARCHITECT') => {
     setIsLoading(true);
     try {
       const cleanOtp = (otp || '').trim();
@@ -767,7 +767,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           phone: `+91 ${rawDigits}`,
           name: realName,
           firmName: arch?.firmName || '',
-          category: 'ARCHITECT',
+          category,
           email: arch?.email || '',
           experienceYears: arch?.experienceYears || 0,
           isVerified: false,

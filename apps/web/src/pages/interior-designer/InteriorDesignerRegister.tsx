@@ -99,7 +99,7 @@ export const InteriorDesignerRegister: React.FC = () => {
     setLoading(true);
 
     try {
-      await loginProfessionalWithOtp(cleanPhone, otp.trim(), name.trim());
+      await loginProfessionalWithOtp(cleanPhone, otp.trim(), name.trim(), 'INTERIOR_DESIGNER');
 
       localStorage.setItem(`registered_interior_designer_phone_${cleanPhone}`, 'true');
       localStorage.setItem(`registered_interior_designer_name_${cleanPhone}`, name.trim());
