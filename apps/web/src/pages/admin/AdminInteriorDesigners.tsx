@@ -280,10 +280,12 @@ export const AdminInteriorDesigners: React.FC = () => {
     }
   };
 
+  const [previewDoc, setPreviewDoc] = useState<{ title: string; url: string; fileName: string } | null>(null);
+
   const handleViewDesignerDoc = async (d: any) => {
     const cleanPhone = (selectedDesigner?.phone || '').replace(/\D/g, '').slice(-10);
     const key = d.storageKey || `designer_doc_${cleanPhone}_${d.id}` || d.id;
-    let dataUrl = d.fileUrl;
+    let dataUrl = d.dataUrl || d.fileUrl || d.url;
     let fileName = d.fileName || `${d.title}.pdf`;
 
     if (!dataUrl || dataUrl === '#' || dataUrl.startsWith('indexeddb:')) {
@@ -294,12 +296,11 @@ export const AdminInteriorDesigners: React.FC = () => {
       }
     }
 
-    if (dataUrl && dataUrl.startsWith('data:')) {
-      downloadOriginalDocument({ name: fileName, dataUrl });
-      success(`Downloading original file: ${fileName}`);
-    } else {
-      success(`Document: ${d.title} (No external file payload attached)`);
-    }
+    setPreviewDoc({
+      title: d.title || 'Document Preview',
+      url: dataUrl && dataUrl !== '#' ? dataUrl : '',
+      fileName,
+    });
   };
 
   const handleSuspendToggle = (id: string, currentStatus: InteriorDesignerAccountStatus) => {
@@ -1183,6 +1184,55 @@ export const AdminInteriorDesigners: React.FC = () => {
                   Confirm & Send Notice
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Document Preview Modal */}
+      {previewDoc && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h4 className="text-sm font-black text-navy-950">{previewDoc.title}</h4>
+                <p className="text-[11px] text-slate-500">{previewDoc.fileName}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {previewDoc.url && previewDoc.url.startsWith('data:') && (
+                  <button
+                    type="button"
+                    onClick={() => downloadOriginalDocument({ name: previewDoc.fileName, dataUrl: previewDoc.url })}
+                    className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Download
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc(null)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="max-h-[70vh] overflow-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-3">
+              {!previewDoc.url ? (
+                <div className="py-10 text-center text-xs text-slate-500 font-medium">
+                  Image data not saved for this older record — please re-upload from registration.
+                </div>
+              ) : previewDoc.url.startsWith('data:image') || /\.(png|jpe?g|webp|gif)$/i.test(previewDoc.url) ? (
+                <img src={previewDoc.url} alt={previewDoc.title} className="max-h-[65vh] w-auto rounded-xl object-contain" />
+              ) : (
+                <iframe src={previewDoc.url} title={previewDoc.title} className="w-full h-[65vh] rounded-xl border-0" />
+              )}
             </div>
           </div>
         </div>
