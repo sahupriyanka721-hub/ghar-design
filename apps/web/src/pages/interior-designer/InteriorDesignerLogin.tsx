@@ -31,7 +31,7 @@ export const InteriorDesignerLogin: React.FC = () => {
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [detectedDesigner, setDetectedDesigner] = useState<InteriorDesignerAccount | null>(null);
 
-  const { loginProfessionalWithOtp, requestOtp } = useAuth();
+  const { loginInteriorDesignerWithOtp, requestOtp } = useAuth();
   const { success, error } = useToast();
   const navigate = useNavigate();
 
@@ -121,7 +121,7 @@ export const InteriorDesignerLogin: React.FC = () => {
       const savedName = localStorage.getItem(`registered_interior_designer_name_${cleanPhone}`);
       const resolvedName = designer?.name || savedName || 'Interior Designer';
 
-      await loginProfessionalWithOtp(cleanPhone, cleanOtp, resolvedName, 'INTERIOR_DESIGNER');
+      await loginInteriorDesignerWithOtp(cleanPhone, cleanOtp, resolvedName);
 
       try {
         localStorage.setItem(

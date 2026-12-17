@@ -126,6 +126,8 @@ interface AuthContextType {
   loginAdminWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
   loginVendorWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
   loginProfessionalWithOtp: (phone: string, otp: string, name?: string, category?: 'ARCHITECT' | 'INTERIOR_DESIGNER') => Promise<void>;
+  loginArchitectWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
+  loginInteriorDesignerWithOtp: (phone: string, otp: string, name?: string) => Promise<void>;
   signupWithOtp: (signupData: any, otp: string) => Promise<void>;
   requestOtp: (phone: string, name?: string, customOtp?: string) => Promise<any>;
   logout: () => void;
@@ -707,6 +709,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const loginArchitectWithOtp = (phone: string, otp: string, name?: string) =>
+    loginProfessionalWithOtp(phone, otp, name, 'ARCHITECT');
+
+  const loginInteriorDesignerWithOtp = (phone: string, otp: string, name?: string) =>
+    loginProfessionalWithOtp(phone, otp, name, 'INTERIOR_DESIGNER');
+
   const loginProfessionalWithOtp = async (phone: string, otp: string, name?: string, category: 'ARCHITECT' | 'INTERIOR_DESIGNER' = 'ARCHITECT') => {
     setIsLoading(true);
     try {
@@ -1028,6 +1036,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginAdminWithOtp,
         loginVendorWithOtp,
         loginProfessionalWithOtp,
+        loginArchitectWithOtp,
+        loginInteriorDesignerWithOtp,
         signupWithOtp,
         requestOtp,
         logout,
