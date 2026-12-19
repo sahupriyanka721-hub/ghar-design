@@ -213,6 +213,38 @@ export const AdminAssignments: React.FC = () => {
   const [architects, setArchitects] = useState<ArchitectAccount[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ARCHITECT' | 'INTERIOR_DESIGNER' | 'CONTRACTOR' | 'VENDOR'>('ALL');
+  const ROLE_UI_CONFIG = {
+    ALL: {
+      label: 'Partner',
+      plural: 'Partners',
+      heroSubtitle: 'Match verified homeowner quotation requests with verified partners, manage reassignments, configure multi-partner bidding, and track SLA availability.',
+      kpiSubtitle: 'Verified & Ready',
+    },
+    ARCHITECT: {
+      label: 'Architect',
+      plural: 'Architects',
+      heroSubtitle: 'Match verified homeowner quotation requests with certified COA architectural practices, manage reassignments, configure multi-firm competitive bidding, and track SLA availability.',
+      kpiSubtitle: 'COA Certified & Ready',
+    },
+    INTERIOR_DESIGNER: {
+      label: 'Interior Designer',
+      plural: 'Interior Designers',
+      heroSubtitle: 'Match verified homeowner interior requests with verified interior design studios, manage reassignments, configure multi-studio bidding, and track SLA availability.',
+      kpiSubtitle: 'Verified Studios Ready',
+    },
+    CONTRACTOR: {
+      label: 'Contractor',
+      plural: 'Contractors',
+      heroSubtitle: 'Match verified construction requests with KYC-verified civil contractors, manage reassignments, configure multi-contractor bidding, and track SLA availability.',
+      kpiSubtitle: 'KYC Verified & Ready',
+    },
+    VENDOR: {
+      label: 'Material Vendor',
+      plural: 'Material Vendors',
+      heroSubtitle: 'Match material BOQ requests with verified material depots and suppliers, manage reassignments, configure multi-vendor quotes, and track availability.',
+      kpiSubtitle: 'Active Depots Ready',
+    },
+  }[roleFilter];
   const [refreshing, setRefreshing] = useState(false);
 
   // Multi-Assignment Settings State
@@ -915,8 +947,7 @@ export const AdminAssignments: React.FC = () => {
               )}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Match verified homeowner quotation requests with certified COA architectural practices, manage reassignments,
-              configure multi-firm competitive quote bidding, and track partner SLA availability.
+              {ROLE_UI_CONFIG.heroSubtitle}
             </p>
           </div>
 
@@ -965,13 +996,13 @@ export const AdminAssignments: React.FC = () => {
               onChange={(e) => handleSelectView(e.target.value)}
               className="w-full appearance-none px-3.5 py-2.5 bg-slate-50 border border-slate-300 hover:border-indigo-500 text-slate-900 font-bold text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer pr-10"
             >
-              <option value="ASSIGN_ARCHITECT">1. Assign Architect ({unassignedRequests.length} Pending)</option>
-              <option value="REASSIGN_ARCHITECT">2. Reassign Architect ({assignedRequests.length} Active)</option>
+              <option value="ASSIGN_ARCHITECT">1. Assign {ROLE_UI_CONFIG.label} ({unassignedRequests.length} Pending)</option>
+              <option value="REASSIGN_ARCHITECT">2. Reassign {ROLE_UI_CONFIG.label} ({assignedRequests.length} Active)</option>
               <option value="MULTI_ASSIGNMENT">
-                3. Multiple Architect Assignment ({multiConfig.enabled ? 'Enabled' : 'Disabled'})
+                3. Multiple {ROLE_UI_CONFIG.label} Assignment ({multiConfig.enabled ? 'Enabled' : 'Disabled'})
               </option>
               <option value="HISTORY">4. Assignment History ({historyList.length} Logs)</option>
-              <option value="AVAILABILITY">5. Architect Availability ({availableArchitectsCount} Available)</option>
+              <option value="AVAILABILITY">5. {ROLE_UI_CONFIG.label} Availability ({availableArchitectsCount} Available)</option>
               <option value="PERFORMANCE">6. Assignment Performance ({perfMetrics.slaCompliancePercent}% SLA)</option>
             </select>
             <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-3 pointer-events-none" />
@@ -1055,7 +1086,7 @@ export const AdminAssignments: React.FC = () => {
           <div className="text-3xl font-black font-display text-purple-950">
             {availableArchitectsCount} <span className="text-xs text-slate-400 font-normal">/ {architects.length}</span>
           </div>
-          <span className="text-[11px] text-purple-700 font-semibold">COA Certified &amp; Ready</span>
+          <span className="text-[11px] text-purple-700 font-semibold">{ROLE_UI_CONFIG.kpiSubtitle}</span>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-emerald-200/90 shadow-2xs space-y-1">
