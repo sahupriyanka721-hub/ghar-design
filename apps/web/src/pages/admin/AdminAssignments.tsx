@@ -897,7 +897,17 @@ export const AdminAssignments: React.FC = () => {
               <span>Architect Assignment Management (Module 5)</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-white flex items-center gap-3">
-              <span>Architect Assignment &amp; Allocation Desk</span>
+              <span>
+                {roleFilter === 'ALL'
+                  ? 'Partner Assignment & Allocation Desk'
+                  : roleFilter === 'ARCHITECT'
+                  ? 'Architect Assignment & Allocation Desk'
+                  : roleFilter === 'INTERIOR_DESIGNER'
+                  ? 'Interior Designer Assignment & Allocation Desk'
+                  : roleFilter === 'CONTRACTOR'
+                  ? 'Contractor Assignment & Allocation Desk'
+                  : 'Material Vendor Assignment & Allocation Desk'}
+              </span>
               {multiConfig.enabled && (
                 <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold uppercase">
                   Multi-Bidding Active
@@ -911,6 +921,19 @@ export const AdminAssignments: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <select
+              id="assignment-role-filter"
+              name="assignmentRoleFilter"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as any)}
+              className="px-3.5 py-2 rounded-xl bg-white text-slate-900 border border-white/20 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer shadow-xs"
+            >
+              <option value="ALL">All Partners</option>
+              <option value="ARCHITECT">Architect</option>
+              <option value="INTERIOR_DESIGNER">Interior Designer</option>
+              <option value="CONTRACTOR">Contractor</option>
+              <option value="VENDOR">Material Vendor</option>
+            </select>
             <button
               type="button"
               onClick={handleRefresh}
@@ -1027,7 +1050,7 @@ export const AdminAssignments: React.FC = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-purple-200/90 shadow-2xs space-y-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">
-            Available Architects
+            Available Partners
           </span>
           <div className="text-3xl font-black font-display text-purple-950">
             {availableArchitectsCount} <span className="text-xs text-slate-400 font-normal">/ {architects.length}</span>
