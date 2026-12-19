@@ -1066,11 +1066,11 @@ export const AdminLayout: React.FC = () => {
 
         {/* Dedicated Admin Sidebar matching InteriorDesignerLayout */}
         <aside
-          className={`print:hidden fixed lg:static inset-y-0 left-0 z-30 w-64 sm:w-68 bg-white border-r border-blue-100 shadow-sm flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
+          className={`print:hidden fixed lg:static inset-y-0 left-0 z-30 w-[232px] bg-white border-r border-blue-100 shadow-sm flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 shrink-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="p-4 space-y-1 overflow-y-auto flex-1 scrollbar-thin">
+          <div className="p-2.5 space-y-0.5 overflow-y-auto flex-1 scrollbar-thin">
             <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono">
               Workspace • Admin Console
             </div>
@@ -1085,7 +1085,7 @@ export const AdminLayout: React.FC = () => {
                 return (
                   <div key={item.path} className="space-y-0.5">
                     <div
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer select-none ${
+                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[12px] leading-tight font-bold transition-all cursor-pointer select-none ${
                         isActive
                           ? 'bg-blue-600 text-white shadow-sm'
                           : 'text-slate-700 hover:bg-blue-50 hover:text-navy-950 font-semibold'
@@ -1097,9 +1097,9 @@ export const AdminLayout: React.FC = () => {
                         }
                       }}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <item.icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-blue-600'}`} />
-                        <span className="truncate">{item.label}</span>
+                        <span className="text-left break-words">{item.label}</span>
                       </div>
                       <button
                         type="button"
