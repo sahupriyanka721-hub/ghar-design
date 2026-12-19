@@ -39,6 +39,8 @@ import {
 
 import {
   PlatformCategoryItem,
+  ServiceTargetRole,
+  getCategoryTargetRoles,
   PlatformSubCategoryItem,
   getPlatformCategories,
   savePlatformCategory,
@@ -155,7 +157,7 @@ export const AdminServiceConfig: React.FC = () => {
   // Modals
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [editingCategorySlug, setEditingCategorySlug] = useState<string | null>(null);
-  const [catForm, setCatForm] = useState({ name: '', slug: '', shortDescription: '', icon: 'Building2', isActive: true });
+  const [catForm, setCatForm] = useState({ name: '', slug: '', shortDescription: '', icon: 'Building2', isActive: true, targetRoles: ['ARCHITECT'] as ServiceTargetRole[] });
 
   const [subcatModalOpen, setSubcatModalOpen] = useState(false);
   const [subcatParentSlug, setSubcatParentSlug] = useState('');
@@ -235,7 +237,7 @@ export const AdminServiceConfig: React.FC = () => {
   // --------------------------------------------------------------------------
   const handleOpenAddCategory = () => {
     setEditingCategorySlug(null);
-    setCatForm({ name: '', slug: '', shortDescription: '', icon: 'Building2', isActive: true });
+    setCatForm({ name: '', slug: '', shortDescription: '', icon: 'Building2', isActive: true, targetRoles: ['ARCHITECT'] });
     setCategoryModalOpen(true);
   };
 
@@ -247,6 +249,7 @@ export const AdminServiceConfig: React.FC = () => {
       shortDescription: cat.shortDescription,
       icon: cat.icon || 'Building2',
       isActive: cat.isActive,
+      targetRoles: getCategoryTargetRoles(cat),
     });
     setCategoryModalOpen(true);
   };
@@ -257,6 +260,10 @@ export const AdminServiceConfig: React.FC = () => {
       error('Category name and slug are required');
       return;
     }
+    if (!catForm.targetRoles || catForm.targetRoles.length === 0) {
+      error('Please select at least one target role for this service category');
+      return;
+    }
     const cleanSlug = catForm.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
     if (editingCategorySlug) {
       const updated = updatePlatformCategory(editingCategorySlug, {
@@ -265,6 +272,7 @@ export const AdminServiceConfig: React.FC = () => {
         shortDescription: catForm.shortDescription.trim(),
         icon: catForm.icon,
         isActive: catForm.isActive,
+        targetRoles: catForm.targetRoles,
       });
       setCategories(updated);
       success('Service category updated successfully');
@@ -280,6 +288,7 @@ export const AdminServiceConfig: React.FC = () => {
         shortDescription: catForm.shortDescription.trim(),
         icon: catForm.icon,
         isActive: catForm.isActive,
+        targetRoles: catForm.targetRoles,
         subcategories: [],
       });
       setCategories(updated);
@@ -2029,6 +2038,46 @@ export const AdminServiceConfig: React.FC = () => {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1.5">
+                  Service For (Portal / Role) <span className="text-rose-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'ARCHITECT', label: 'Architect' },
+                      { id: 'INTERIOR_DESIGNER', label: 'Interior Designer' },
+                      { id: 'CONTRACTOR', label: 'Contractor' },
+                      { id: 'VENDOR', label: 'Material Vendor' },
+                    ] as const
+                  ).map((role) => {
+                    const selected = catForm.targetRoles.includes(role.id);
+                    return (
+                      <button
+                        key={role.id}
+                        type="button"
+                        onClick={() => {
+                          setCatForm((prev) => ({
+                            ...prev,
+                            targetRoles: selected
+                              ? prev.targetRoles.filter((r) => r !== role.id)
+                              : [...prev.targetRoles, role.id],
+                          }));
+                        }}
+                        className={`px-3 py-2 rounded-xl border text-left font-bold text-xs transition cursor-pointer flex items-center justify-between ${
+                          selected
+                            ? 'bg-blue-50 border-blue-500 text-blue-800'
+                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>{role.label}</span>
+                        <span>{selected ? '✓' : '+'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="flex items-center gap-2 pt-1">

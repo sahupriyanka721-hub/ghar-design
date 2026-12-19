@@ -1480,14 +1480,27 @@ export interface PlatformSubCategoryItem {
   isActive: boolean;
 }
 
+export type ServiceTargetRole = 'ARCHITECT' | 'INTERIOR_DESIGNER' | 'CONTRACTOR' | 'VENDOR';
+
 export interface PlatformCategoryItem {
   slug: string;
   name: string;
   shortDescription: string;
   icon?: string;
   isActive: boolean;
+  targetRoles?: ServiceTargetRole[];
   subcategories?: PlatformSubCategoryItem[];
 }
+
+export const getCategoryTargetRoles = (cat: Pick<PlatformCategoryItem, 'slug' | 'name' | 'targetRoles'>): ServiceTargetRole[] => {
+  if (cat.targetRoles && cat.targetRoles.length > 0) return cat.targetRoles;
+  const s = `${cat.slug} ${cat.name}`.toLowerCase();
+  if (s.includes('interior')) return ['INTERIOR_DESIGNER'];
+  if (s.includes('material') || s.includes('vendor') || s.includes('supply')) return ['VENDOR'];
+  if (s.includes('complete')) return ['ARCHITECT', 'INTERIOR_DESIGNER', 'CONTRACTOR'];
+  if (s.includes('construction') || s.includes('renovation')) return ['ARCHITECT', 'CONTRACTOR'];
+  return ['ARCHITECT'];
+};
 
 const CATEGORIES_STORAGE_KEY = 'platform_service_categories';
 
