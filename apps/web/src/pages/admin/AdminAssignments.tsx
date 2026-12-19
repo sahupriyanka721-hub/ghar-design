@@ -212,6 +212,7 @@ export const AdminAssignments: React.FC = () => {
   const [requests, setRequests] = useState<PlatformProjectRequest[]>([]);
   const [architects, setArchitects] = useState<ArchitectAccount[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'ALL' | 'ARCHITECT' | 'INTERIOR_DESIGNER' | 'CONTRACTOR' | 'VENDOR'>('ALL');
   const [refreshing, setRefreshing] = useState(false);
 
   // Multi-Assignment Settings State
@@ -823,16 +824,25 @@ export const AdminAssignments: React.FC = () => {
       list = requests;
     }
 
-    if (!searchTerm.trim()) return list;
+    const getRole = (r: any) => {
+      if (r.targetRole) return String(r.targetRole).toUpperCase();
+      const s = `${r.categorySlug || ''} ${r.serviceType || ''} ${r.projectType || ''}`.toLowerCase();
+      if (s.includes('interior')) return 'INTERIOR_DESIGNER';
+      if (s.includes('material') || s.includes('vendor')) return 'VENDOR';
+      if (s.includes('construction') || s.includes('renovation') || s.includes('contractor')) return 'CONTRACTOR';
+      return 'ARCHITECT';
+    };
+    const roleFiltered = roleFilter === 'ALL' ? list : list.filter((r) => getRole(r) === roleFilter);
+    if (!searchTerm.trim()) return roleFiltered;
     const term = searchTerm.toLowerCase();
-    return list.filter((r) => {
+    return roleFiltered.filter((r) => {
       const code = (r.requestCode || r.id).toLowerCase();
       const name = (r.customerName || '').toLowerCase();
       const phone = (r.customerPhone || '').toLowerCase();
       const city = (r.city || '').toLowerCase();
       return code.includes(term) || name.includes(term) || phone.includes(term) || city.includes(term);
     });
-  }, [selectedView, unassignedRequests, assignedRequests, multiAssignedRequests, requests, searchTerm]);
+  }, [selectedView, unassignedRequests, assignedRequests, multiAssignedRequests, requests, searchTerm, roleFilter]);
 
   // Filtered History
   const filteredHistory = useMemo(() => {
@@ -840,9 +850,18 @@ export const AdminAssignments: React.FC = () => {
     if (historyFilterAction !== 'ALL') {
       list = list.filter((h) => h.action === historyFilterAction);
     }
-    if (!searchTerm.trim()) return list;
+    const getRole = (r: any) => {
+      if (r.targetRole) return String(r.targetRole).toUpperCase();
+      const s = `${r.categorySlug || ''} ${r.serviceType || ''} ${r.projectType || ''}`.toLowerCase();
+      if (s.includes('interior')) return 'INTERIOR_DESIGNER';
+      if (s.includes('material') || s.includes('vendor')) return 'VENDOR';
+      if (s.includes('construction') || s.includes('renovation') || s.includes('contractor')) return 'CONTRACTOR';
+      return 'ARCHITECT';
+    };
+    const roleFiltered = roleFilter === 'ALL' ? list : list.filter((r) => getRole(r) === roleFilter);
+    if (!searchTerm.trim()) return roleFiltered;
     const term = searchTerm.toLowerCase();
-    return list.filter((h) => {
+    return roleFiltered.filter((h) => {
       return (
         h.requestCode.toLowerCase().includes(term) ||
         h.customerName.toLowerCase().includes(term) ||
@@ -1054,7 +1073,20 @@ export const AdminAssignments: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                id="assignment-role-filter"
+                name="assignmentRoleFilter"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value as any)}
+                className="px-3 py-2 text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:outline-none cursor-pointer"
+              >
+                <option value="ALL">All Partners</option>
+                <option value="ARCHITECT">Architect</option>
+                <option value="INTERIOR_DESIGNER">Interior Designer</option>
+                <option value="CONTRACTOR">Contractor</option>
+                <option value="VENDOR">Material Vendor</option>
+              </select>
               <div className="relative w-full sm:w-64">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                 <input
