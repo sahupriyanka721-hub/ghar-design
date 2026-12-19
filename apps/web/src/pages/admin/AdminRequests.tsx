@@ -940,7 +940,7 @@ export const AdminRequests: React.FC = () => {
                           >
                             {req.customerName}
                           </Link>
-                          <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1 mt-0.5">
+                          <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1 mt-1 whitespace-nowrap">
                             <Phone className="w-3 h-3 text-slate-400" />
                             <span>{req.customerPhone}</span>
                           </div>
