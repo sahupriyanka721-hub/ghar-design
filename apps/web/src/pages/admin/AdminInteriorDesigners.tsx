@@ -281,6 +281,7 @@ export const AdminInteriorDesigners: React.FC = () => {
   };
 
   const [previewDoc, setPreviewDoc] = useState<{ title: string; url: string; fileName: string } | null>(null);
+  const [detailTab, setDetailTab] = useState<'PROFILE' | 'GOVERNANCE' | 'NOTES' | 'DISCOUNT' | 'DISPATCH'>('PROFILE');
 
   const handleViewDesignerDoc = async (d: any) => {
     const cleanPhone = (selectedDesigner?.phone || '').replace(/\D/g, '').slice(-10);
@@ -614,7 +615,7 @@ export const AdminInteriorDesigners: React.FC = () => {
                   className="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs flex items-center gap-2 border border-slate-700/80 hover:border-slate-500 transition group cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                  <span className="hidden sm:inline">Back to Applications</span>
+                  <span className="hidden sm:inline">Back to Interior Designers Table</span>
                   <span className="sm:hidden">Back</span>
                 </button>
                 <div className="h-6 w-px bg-slate-700 hidden sm:block shrink-0" />
@@ -662,6 +663,50 @@ export const AdminInteriorDesigners: React.FC = () => {
 
             {/* Modal Body Container */}
             <div className="flex-1 max-w-[1500px] w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+              {/* 4 Summary KPI Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Governance Review</div>
+                  <div className="text-lg font-black text-navy-950 mt-0.5">{selectedDesigner.isKycVerified ? '5.0 / 5.0' : 'Pending'}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Special Discount</div>
+                  <div className="text-lg font-black text-slate-800 mt-0.5">Inactive</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Internal Admin Notes</div>
+                  <div className="text-lg font-black text-sky-700 mt-0.5">0 Notes</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Homeowner Dispatches</div>
+                  <div className="text-lg font-black text-emerald-700 mt-0.5">0 Dispatched</div>
+                </div>
+              </div>
+
+              {/* 5-Tab Navigation Bar */}
+              <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
+                {[
+                  { id: 'PROFILE', label: '1. Studio Profile & KYC (6 Steps)' },
+                  { id: 'GOVERNANCE', label: '2. Quality Review & Governance' },
+                  { id: 'NOTES', label: '3. Internal Admin Notes' },
+                  { id: 'DISCOUNT', label: '4. Special Platform Discount' },
+                  { id: 'DISPATCH', label: '5. Send to Customer Desk' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setDetailTab(t.id as any)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      detailTab === t.id
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-sky-50'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Quick Verification Toolbar */}
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
