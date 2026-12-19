@@ -973,10 +973,11 @@ export const AdminInteriorDesigners: React.FC = () => {
 
                           <button
                             type="button"
+                            disabled={!d.fileName && !(d as any).dataUrl && !d.fileUrl && !(d as any).url}
                             onClick={() => handleViewDesignerDoc(d)}
-                            className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-[11px] font-bold transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
-                            View File
+                            {!d.fileName && !(d as any).dataUrl && !d.fileUrl && !(d as any).url ? 'Not Uploaded' : 'View File'}
                           </button>
                         </div>
 
@@ -1141,14 +1142,21 @@ export const AdminInteriorDesigners: React.FC = () => {
                   Request Documents
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleApprove(selectedDesigner.id)}
-                  className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black shadow-md transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Approve & Authorize Partner</span>
-                </button>
+                {selectedDesigner.accountStatus === 'APPROVED' ? (
+                  <span className="px-5 py-2 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>✓ Approved Partner</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleApprove(selectedDesigner.id)}
+                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black shadow-md transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Approve & Authorize Partner</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
