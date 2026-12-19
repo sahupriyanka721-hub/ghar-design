@@ -59,6 +59,7 @@ export const AdminRequests: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'projects' | 'materials'>('projects');
   const [selectedView, setSelectedView] = useState<string>(urlView);
   const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'ALL' | 'ARCHITECT' | 'INTERIOR_DESIGNER' | 'CONTRACTOR' | 'VENDOR'>('ALL');
   const [showAddModal, setShowAddModal] = useState(false);
   const [requestStep, setRequestStep] = useState<number>(1);
 
@@ -634,7 +635,18 @@ export const AdminRequests: React.FC = () => {
       r.categorySlug?.toLowerCase().includes(q) ||
       r.address?.toLowerCase().includes(q);
 
-    return matchesView && matchesSearch;
+    const getRequestTargetRole = (req: any): 'ARCHITECT' | 'INTERIOR_DESIGNER' | 'CONTRACTOR' | 'VENDOR' => {
+      if (req.targetRole) return String(req.targetRole).toUpperCase() as any;
+      const s = `${req.categorySlug || ''} ${req.serviceType || ''} ${req.projectType || ''}`.toLowerCase();
+      if (s.includes('interior')) return 'INTERIOR_DESIGNER';
+      if (s.includes('material') || s.includes('vendor')) return 'VENDOR';
+      if (s.includes('construction') || s.includes('renovation') || s.includes('contractor')) return 'CONTRACTOR';
+      return 'ARCHITECT';
+    };
+
+    const matchesRole = roleFilter === 'ALL' || getRequestTargetRole(r) === roleFilter;
+
+    return matchesView && matchesSearch && matchesRole;
   });
 
   const filteredMaterials = materialRequests.filter(
@@ -753,16 +765,31 @@ export const AdminRequests: React.FC = () => {
           </button>
         </div>
 
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by Request Code (GHR-REQ-...), Customer Name, Contact, City, Locality, or Plot Specs..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-medium focus:outline-none focus:border-sky-500 focus:bg-white shadow-2xs"
-          />
+        {/* Search Bar + Target Role Filter */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by Request Code (GHR-REQ-...), Customer Name, Contact, City, Locality, or Plot Specs..."
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-medium focus:outline-none focus:border-sky-500 focus:bg-white shadow-2xs"
+            />
+          </div>
+          <select
+            id="quotation-role-filter"
+            name="quotationRoleFilter"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as any)}
+            className="px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-500 shadow-2xs cursor-pointer"
+          >
+            <option value="ALL">All Requests ({requests.length})</option>
+            <option value="ARCHITECT">Architect Requests</option>
+            <option value="INTERIOR_DESIGNER">Interior Designer Requests</option>
+            <option value="CONTRACTOR">Contractor Requests</option>
+            <option value="VENDOR">Material Vendor Requests ({materialRequests.length})</option>
+          </select>
         </div>
       </div>
 
