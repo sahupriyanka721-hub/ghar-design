@@ -448,13 +448,13 @@ export const AdminInteriorDesigners: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-bold">
-                <th className="py-3 px-4">Designer & Studio</th>
-                <th className="py-3 px-4">Application ID</th>
-                <th className="py-3 px-4">Entity & Exp</th>
-                <th className="py-3 px-4">City / Reach</th>
-                <th className="py-3 px-4">Services / KYC</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">Photo</th>
+                <th className="py-3 px-4">Designer ID</th>
+                <th className="py-3 px-4">Firm Details</th>
+                <th className="py-3 px-4">Email &amp; Mobile</th>
+                <th className="py-3 px-4">Address</th>
+                <th className="py-3 px-4">KYC Status</th>
+                <th className="py-3 px-4 text-right">Status &amp; Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -479,72 +479,77 @@ export const AdminInteriorDesigners: React.FC = () => {
 
                   return (
                     <tr key={d.id} className="hover:bg-blue-50/40 transition">
+                      {/* 1. Photo */}
                       <td className="py-3.5 px-4">
                         <div
                           onClick={() => setSelectedDesigner(d)}
-                          className="flex items-center gap-3 cursor-pointer group"
+                          className="w-10 h-10 rounded-full bg-sky-100 text-sky-800 font-black flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 transition-transform shadow-2xs overflow-hidden"
                           title="Click to review designer application"
                         >
-                          <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
-                            {d.profilePhoto ? (
-                              <img
-                                src={d.profilePhoto}
-                                alt={d.name}
-                                className="w-full h-full object-cover rounded-xl"
-                              />
-                            ) : (
-                              d.name?.charAt(0) || 'D'
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-extrabold text-navy-950 group-hover:text-blue-600 transition-colors truncate">
-                              {d.name}
-                            </div>
-                            <div className="text-[11px] text-slate-500 group-hover:text-slate-700 truncate">
-                              {d.businessName || 'Independent Practice'}
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-400 mt-0.5">
-                              Ph: +91 {d.phone}
-                            </div>
-                          </div>
+                          {d.profilePhoto ? (
+                            <img src={d.profilePhoto} alt={d.name} className="w-full h-full object-cover" />
+                          ) : (
+                            (d.name || 'ID').slice(0, 2).toUpperCase()
+                          )}
                         </div>
                       </td>
 
+                      {/* 2. Designer ID */}
                       <td
                         onClick={() => setSelectedDesigner(d)}
-                        className="py-3.5 px-4 font-mono font-bold text-blue-800 hover:text-blue-600 hover:underline cursor-pointer"
+                        className="py-3.5 px-4 cursor-pointer"
                         title="Click to review designer"
                       >
-                        {d.applicationId}
+                        {isApproved ? (
+                          <div>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[11px] font-bold">
+                              {d.applicationId || d.id}
+                            </span>
+                            <div className="text-[10px] text-slate-400 mt-0.5">Verified Partner</div>
+                          </div>
+                        ) : (
+                          <div>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                              Pending Approval
+                            </span>
+                            <div className="text-[10px] text-slate-400 mt-0.5">ID Issued on Approval</div>
+                          </div>
+                        )}
                       </td>
 
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-800">{d.businessType}</div>
-                        <div className="text-[11px] text-slate-500">
-                          {d.yearsOfExperience} Yrs Exp • Team of {d.teamSize}
+                      {/* 3. Firm Details */}
+                      <td className="py-3.5 px-4 cursor-pointer" onClick={() => setSelectedDesigner(d)}>
+                        <div className="font-extrabold text-navy-950 hover:text-sky-600 transition-colors">
+                          {d.businessName || 'Independent Practice'}
+                        </div>
+                        <div className="text-[11px] text-slate-600 font-medium">{d.name}</div>
+                        <div className="text-[10px] text-slate-400 mt-0.5">
+                          {d.yearsOfExperience || 0} Yrs Exp • Team of {d.teamSize || 1}
                         </div>
                       </td>
 
+                      {/* 4. Email & Mobile */}
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-800">{d.city || 'Delhi NCR'}</div>
-                        <div className="text-[10px] text-slate-400">{d.state}</div>
+                        <div className="font-semibold text-slate-800 truncate max-w-[160px]">{d.email || 'No email provided'}</div>
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">+91 {d.phone}</div>
                       </td>
 
+                      {/* 5. Address */}
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-mono font-bold">
-                            {(d.servicesOffered || d.specializations)?.length || 0} Services
-                          </span>
-                          {d.isKycVerified ? (
-                            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                              <Check className="w-3 h-3" />
-                              <span>KYC</span>
-                            </span>
-                          ) : (
-                            <span className="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                              KYC Pending
-                            </span>
-                          )}
+                        <div className="font-semibold text-slate-800">{d.city || 'Not provided'}</div>
+                        <div className="text-[10px] text-slate-400">{d.state || 'India'}</div>
+                      </td>
+
+                      {/* 6. KYC Status */}
+                      <td className="py-3.5 px-4">
+                        <div className="space-y-1">
+                          <div className={`px-2 py-0.5 rounded text-[10px] font-bold inline-block ${d.isKycVerified ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700'}`}>
+                            1. Business: {d.isKycVerified ? 'Verified' : 'Submitted'}
+                          </div>
+                          <br />
+                          <div className={`px-2 py-0.5 rounded text-[10px] font-bold inline-block ${d.bankDetails?.isVerified ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700'}`}>
+                            2. Bank: {d.bankDetails?.isVerified ? 'Verified' : 'Pending'}
+                          </div>
                         </div>
                       </td>
 
