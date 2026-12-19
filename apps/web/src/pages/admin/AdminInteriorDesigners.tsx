@@ -395,13 +395,18 @@ export const AdminInteriorDesigners: React.FC = () => {
       {/* ---------------- STATUS FILTER TABS ---------------- */}
       <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
         {[
-          { tab: 'ALL', label: 'All Applications', count: designers.length },
-          { tab: 'PENDING', label: 'Pending Review', count: pendingCount, highlight: true },
-          { tab: 'APPROVED', label: 'Approved Partners', count: approvedCount },
-          { tab: 'DOCUMENTS_REQUIRED', label: 'Docs Required', count: docsCount },
-          { tab: 'RESUBMISSION_REQUIRED', label: 'Resubmission Required', count: resubmitCount },
-          { tab: 'REJECTED', label: 'Rejected', count: rejectedCount },
-          { tab: 'SUSPENDED', label: 'Suspended / Inactive', count: suspendedCount },
+          { tab: 'ALL', label: 'All Designers', count: designers.length },
+          { tab: 'NEW_APPLICATIONS', label: 'New Applications', count: pendingCount },
+          { tab: 'PENDING', label: 'Pending Verification', count: pendingCount, highlight: true },
+          { tab: 'DOCUMENTS_REQUIRED', label: 'KYC Verification', count: docsCount },
+          { tab: 'BUSINESS_VERIFICATION', label: 'Business Verification', count: designers.length },
+          { tab: 'QUALIFICATION_VERIFICATION', label: 'Qualification Verification', count: designers.length },
+          { tab: 'PORTFOLIO_REVIEW', label: 'Portfolio Review', count: designers.length },
+          { tab: 'APPROVED', label: 'Approved Designers', count: approvedCount },
+          { tab: 'REJECTED', label: 'Rejected Applications', count: rejectedCount },
+          { tab: 'SUSPENDED', label: 'Suspended Designers', count: suspendedCount },
+          { tab: 'PERFORMANCE', label: 'Designer Performance', count: approvedCount },
+          { tab: 'PAYMENTS', label: 'Designer Payment Details', count: approvedCount },
         ].map((t) => (
           <button
             key={t.tab}
