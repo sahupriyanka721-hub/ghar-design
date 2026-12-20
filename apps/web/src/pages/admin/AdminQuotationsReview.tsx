@@ -268,7 +268,11 @@ export const AdminQuotationsReview: React.FC = () => {
 
   const loadData = () => {
     const allReqs = getPlatformRequests();
-    setRequests(allReqs);
+    const isIntReq = (r: any) =>
+      String(r?.targetRole || '').toUpperCase() === 'INTERIOR_DESIGNER' ||
+      String(r?.categorySlug || '').toLowerCase().includes('interior') ||
+      String(r?.serviceType || '').toLowerCase().includes('interior');
+    setRequests(allReqs.filter((r: any) => (isInteriorMode ? isIntReq(r) : !isIntReq(r))));
 
     let localQuotes: any[] = [];
     try {
@@ -297,7 +301,10 @@ export const AdminQuotationsReview: React.FC = () => {
     } catch (e) {
       console.error(e);
     }
-    setQuotations(localQuotes);
+    const isIntQuote = (q: any) =>
+      String(q?.role || q?.partnerType || q?.category || '').toUpperCase().includes('INTERIOR') ||
+      Boolean(q?.designerId);
+    setQuotations(localQuotes.filter((q: any) => (isInteriorMode ? isIntQuote(q) : !isIntQuote(q))));
     setHistoryList(getQuotationHistory(localQuotes));
   };
 
