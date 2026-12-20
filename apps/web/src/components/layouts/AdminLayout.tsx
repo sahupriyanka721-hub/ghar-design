@@ -1109,9 +1109,12 @@ export const AdminLayout: React.FC = () => {
               Workspace • Admin Console
             </div>
             {navItems.map((item: any) => {
+              const itemHasRole = item.path.includes('role=INTERIOR_DESIGNER');
+              const urlHasRole = location.search.includes('role=INTERIOR_DESIGNER');
+              const baseItemPath = item.path.split('?')[0];
               const isActive = item.exact
-                ? location.pathname === item.path
-                : location.pathname.startsWith(item.path);
+                ? location.pathname === baseItemPath
+                : location.pathname.startsWith(baseItemPath) && (itemHasRole ? urlHasRole : !urlHasRole);
               const hasSubItems = item.subItems && item.subItems.length > 0;
               const isExpanded = Boolean(expandedMenus[item.path]);
 
