@@ -702,6 +702,23 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
+      label: 'Interior Designer Payouts',
+      path: '/admin/interior-designer-payouts',
+      icon: Palette,
+      subItems: [
+        { label: 'Pending Designer Payouts', path: '/admin/interior-designer-payouts?view=PENDING', view: 'PENDING' },
+        { label: 'Eligible for Payout', path: '/admin/interior-designer-payouts?view=ELIGIBLE', view: 'ELIGIBLE' },
+        { label: 'Payout Approval', path: '/admin/interior-designer-payouts?view=APPROVAL', view: 'APPROVAL' },
+        { label: 'Process Designer Payment', path: '/admin/interior-designer-payouts?view=PROCESS', view: 'PROCESS' },
+        { label: 'Successful Payouts', path: '/admin/interior-designer-payouts?view=SUCCESSFUL', view: 'SUCCESSFUL' },
+        { label: 'Failed Payouts', path: '/admin/interior-designer-payouts?view=FAILED', view: 'FAILED' },
+        { label: 'Payout History', path: '/admin/interior-designer-payouts?view=HISTORY', view: 'HISTORY' },
+        { label: 'Designer Earnings', path: '/admin/interior-designer-payouts?view=EARNINGS', view: 'EARNINGS' },
+        { label: 'Commission & Platform Fees', path: '/admin/interior-designer-payouts?view=COMMISSION', view: 'COMMISSION' },
+        { label: 'Payout Reconciliation', path: '/admin/interior-designer-payouts?view=RECONCILIATION', view: 'RECONCILIATION' },
+      ],
+    },
+    {
       label: 'Invoice & Billing Management',
       path: '/admin/invoices',
       icon: FileText,
