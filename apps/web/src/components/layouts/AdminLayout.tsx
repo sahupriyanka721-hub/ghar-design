@@ -719,6 +719,23 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
+      label: 'Vendor Payout Management',
+      path: '/admin/vendor-payouts',
+      icon: Briefcase,
+      subItems: [
+        { label: 'Pending Vendor Payouts', path: '/admin/vendor-payouts?view=PENDING', view: 'PENDING' },
+        { label: 'Eligible for Payout', path: '/admin/vendor-payouts?view=ELIGIBLE', view: 'ELIGIBLE' },
+        { label: 'Payout Approval', path: '/admin/vendor-payouts?view=APPROVAL', view: 'APPROVAL' },
+        { label: 'Process Vendor Payment', path: '/admin/vendor-payouts?view=PROCESS', view: 'PROCESS' },
+        { label: 'Successful Payouts', path: '/admin/vendor-payouts?view=SUCCESSFUL', view: 'SUCCESSFUL' },
+        { label: 'Failed Payouts', path: '/admin/vendor-payouts?view=FAILED', view: 'FAILED' },
+        { label: 'Payout History', path: '/admin/vendor-payouts?view=HISTORY', view: 'HISTORY' },
+        { label: 'Vendor Earnings', path: '/admin/vendor-payouts?view=EARNINGS', view: 'EARNINGS' },
+        { label: 'Commission & Platform Fees', path: '/admin/vendor-payouts?view=COMMISSION', view: 'COMMISSION' },
+        { label: 'Payout Reconciliation', path: '/admin/vendor-payouts?view=RECONCILIATION', view: 'RECONCILIATION' },
+      ],
+    },
+    {
       label: 'Invoice & Billing Management',
       path: '/admin/invoices',
       icon: FileText,
