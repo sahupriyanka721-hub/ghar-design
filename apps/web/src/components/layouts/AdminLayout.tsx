@@ -543,7 +543,7 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
-      label: 'Quotation Management',
+      label: 'Architect Quotation Management',
       path: '/admin/quotations',
       icon: FileCheck2,
       subItems: [
@@ -557,6 +557,23 @@ export const AdminLayout: React.FC = () => {
         { label: 'Customer Rejected Quotations', path: '/admin/quotations?view=CUSTOMER_REJECTED', view: 'CUSTOMER_REJECTED' },
         { label: 'Expired Quotations', path: '/admin/quotations?view=EXPIRED', view: 'EXPIRED' },
         { label: 'Quotation History', path: '/admin/quotations?view=HISTORY', view: 'HISTORY' },
+      ],
+    },
+    {
+      label: 'Interior Quotation Management',
+      path: '/admin/quotations?role=INTERIOR_DESIGNER',
+      icon: Palette,
+      subItems: [
+        { label: 'Pending Designer Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=PENDING_ARCHITECT', view: 'PENDING_ARCHITECT' },
+        { label: 'Quotation Under Review', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=UNDER_REVIEW', view: 'UNDER_REVIEW' },
+        { label: 'Approved Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=APPROVED', view: 'APPROVED' },
+        { label: 'Rejected Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=REJECTED', view: 'REJECTED' },
+        { label: 'Revision Required', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=REVISION_REQUIRED', view: 'REVISION_REQUIRED' },
+        { label: 'Sent to Customer', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=SENT_TO_CUSTOMER', view: 'SENT_TO_CUSTOMER' },
+        { label: 'Customer Accepted Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=CUSTOMER_ACCEPTED', view: 'CUSTOMER_ACCEPTED' },
+        { label: 'Customer Rejected Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=CUSTOMER_REJECTED', view: 'CUSTOMER_REJECTED' },
+        { label: 'Expired Quotations', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=EXPIRED', view: 'EXPIRED' },
+        { label: 'Quotation History', path: '/admin/quotations?role=INTERIOR_DESIGNER&view=HISTORY', view: 'HISTORY' },
       ],
     },
     {
