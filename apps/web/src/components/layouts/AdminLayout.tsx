@@ -702,6 +702,23 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
+      label: 'Interior Designer Payouts',
+      path: '/admin/payouts?role=INTERIOR_DESIGNER',
+      icon: Palette,
+      subItems: [
+        { label: 'Pending Designer Payouts', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=PENDING_PAYOUTS', view: 'PENDING_PAYOUTS' },
+        { label: 'Eligible for Payout', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=ELIGIBLE', view: 'ELIGIBLE' },
+        { label: 'Payout Approval', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=APPROVAL_QUEUE', view: 'APPROVAL_QUEUE' },
+        { label: 'Process Designer Payment', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=PROCESS_PAYMENT', view: 'PROCESS_PAYMENT' },
+        { label: 'Successful Payouts', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=SUCCESSFUL_PAYOUTS', view: 'SUCCESSFUL_PAYOUTS' },
+        { label: 'Failed Payouts', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=FAILED_PAYOUTS', view: 'FAILED_PAYOUTS' },
+        { label: 'Payout History', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=PAYOUT_HISTORY', view: 'PAYOUT_HISTORY' },
+        { label: 'Designer Earnings', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=ARCHITECT_EARNINGS', view: 'ARCHITECT_EARNINGS' },
+        { label: 'Commission & Platform Fees', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=COMMISSION_FEES', view: 'COMMISSION_FEES' },
+        { label: 'Payout Reconciliation', path: '/admin/payouts?role=INTERIOR_DESIGNER&view=PAYOUT_RECONCILIATION', view: 'PAYOUT_RECONCILIATION' },
+      ],
+    },
+    {
       label: 'Invoice & Billing Management',
       path: '/admin/invoices',
       icon: FileText,
