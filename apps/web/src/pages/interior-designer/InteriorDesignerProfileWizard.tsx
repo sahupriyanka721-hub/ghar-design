@@ -3122,6 +3122,19 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <div><span className="text-slate-500">Mobile:</span> <strong className="font-mono text-slate-900">+91 {personal.phone}</strong></div>
                   <div><span className="text-slate-500">Email:</span> <strong className="text-slate-900">{personal.email || 'Not provided'}</strong></div>
                   <div><span className="text-slate-500">Location:</span> <strong className="text-slate-900">{personal.city}, {personal.state} - {personal.pincode}</strong></div>
+                  {documents.find((d) => d.id === 'doc-photo')?.fileUrl && (
+                    <div className="pt-1 flex items-center gap-2">
+                      <span className="text-slate-500">Profile Photo:</span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc({ title: 'Profile Photo', url: documents.find((d) => d.id === 'doc-photo')!.fileUrl })}
+                        className="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>View Photo</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Step 2: Firm Details */}
@@ -3188,6 +3201,21 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <div><span className="text-slate-500">Directors / Owners:</span> <strong className="text-slate-900">{directors.length} Added ({directors.filter((d) => d.name).length} Named)</strong></div>
                   <div><span className="text-slate-500">Firm PAN:</span> <strong className="font-mono text-slate-900">{businessKyc.firmPanNumber || 'Not provided'}</strong></div>
                   <div><span className="text-slate-500">Documents Uploaded:</span> <strong className="text-slate-900">{documents.filter((d) => d.fileUrl && d.fileUrl !== '#').length} of {documents.length}</strong></div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {documents
+                      .filter((d) => d.fileUrl && d.fileUrl !== '#')
+                      .map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => setPreviewDoc({ title: d.title, url: d.fileUrl })}
+                          className="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>View {d.title.split(' ')[0]}</span>
+                        </button>
+                      ))}
+                  </div>
                 </div>
 
                 {/* Step 6: Bank & Cheque */}
@@ -3204,6 +3232,19 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <div><span className="text-slate-500">Account Holder:</span> <strong className="text-slate-900">{bank.accountHolderName || 'Not specified'}</strong></div>
                   <div><span className="text-slate-500">Bank &amp; Type:</span> <strong className="text-slate-900">{bank.bankName || 'Not specified'} ({bank.accountType})</strong></div>
                   <div><span className="text-slate-500">IFSC Code:</span> <strong className="font-mono text-slate-900">{bank.ifscCode || 'Not specified'}</strong></div>
+                  {documents.find((d) => d.id === 'doc-cheque')?.fileUrl && (
+                    <div className="pt-1 flex items-center gap-2">
+                      <span className="text-slate-500">Cancelled Cheque:</span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc({ title: 'Cancelled Cheque', url: documents.find((d) => d.id === 'doc-cheque')!.fileUrl })}
+                        className="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>View Cheque</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Step 7: Service Areas */}
