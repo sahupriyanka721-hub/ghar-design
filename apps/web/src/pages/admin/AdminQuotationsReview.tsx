@@ -369,8 +369,11 @@ export const AdminQuotationsReview: React.FC = () => {
     return quotations.filter(
       (q) =>
         q.status === 'SUBMITTED' ||
+        q.status === 'SUBMITTED_BY_PRO' ||
         q.status === 'UNDER_REVIEW' ||
+        q.status === 'UNDER_ADMIN_REVIEW' ||
         q.status === 'PENDING_REVIEW' ||
+        q.status === 'SENT_TO_ADMIN' ||
         q.status === 'DRAFT' ||
         !q.status
     );
