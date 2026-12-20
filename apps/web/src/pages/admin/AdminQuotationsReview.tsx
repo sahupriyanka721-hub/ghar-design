@@ -170,6 +170,7 @@ export const logQuotationHistoryEvent = (entry: Omit<QuotationHistoryEntry, 'id'
 // ============================================================================
 export const AdminQuotationsReview: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const isInteriorMode = searchParams.get('role') === 'INTERIOR_DESIGNER';
   const urlView = searchParams.get('view') || 'UNDER_REVIEW';
 
   const [selectedView, setSelectedView] = useState<string>(urlView);
@@ -224,7 +225,7 @@ export const AdminQuotationsReview: React.FC = () => {
 
   const handleSelectView = (viewKey: string) => {
     setSelectedView(viewKey);
-    setSearchParams({ view: viewKey });
+    setSearchParams(isInteriorMode ? { role: 'INTERIOR_DESIGNER', view: viewKey } : { view: viewKey });
   };
 
   const resolveArchitectInfo = (q: any) => {
@@ -910,7 +911,9 @@ export const AdminQuotationsReview: React.FC = () => {
               onChange={(e) => handleSelectView(e.target.value)}
               className="w-full appearance-none px-3.5 py-2.5 bg-slate-50 border border-slate-300 hover:border-blue-500 text-slate-900 font-bold text-xs rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer pr-10"
             >
-              <option value="PENDING_ARCHITECT">1. Pending Architect Quotations ({pendingArchitectRequests.length} Waiting)</option>
+              <option value="PENDING_ARCHITECT">
+                1. {isInteriorMode ? 'Pending Designer Quotations' : 'Pending Architect Quotations'} ({pendingArchitectRequests.length} Waiting)
+              </option>
               <option value="UNDER_REVIEW">2. Quotation Under Review ({underReviewQuotations.length} Pending)</option>
               <option value="APPROVED">3. Approved Quotations ({approvedQuotations.length} Vetted)</option>
               <option value="REJECTED">4. Rejected Quotations ({rejectedQuotations.length} Declined)</option>
@@ -1033,7 +1036,9 @@ export const AdminQuotationsReview: React.FC = () => {
                 <Hourglass className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-navy-950">1. Pending Architect Quotations Desk</h3>
+                <h3 className="font-bold text-sm text-navy-950">
+                  1. {isInteriorMode ? 'Pending Designer Quotations Desk' : 'Pending Architect Quotations Desk'}
+                </h3>
                 <p className="text-xs text-slate-500">
                   Customer RFQs assigned to architectural practices where the formal BOQ quote has not yet been submitted
                 </p>
