@@ -873,27 +873,94 @@ export const AdminInteriorDesigners: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 6. Step H: Bank & Escrow Settlement */}
-                <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
-                  <div className="font-black text-navy-950 flex items-center gap-2 uppercase tracking-wider text-xs border-b border-slate-100 pb-2">
-                    <CreditCard className="w-4 h-4 text-blue-600" />
-                    <span>Step H: Bank & Escrow Payouts (Finance Restricted)</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-600">
-                    <div>Account Holder: <strong className="text-navy-950">{selectedDesigner.bankDetails?.accountHolderName || selectedDesigner.name}</strong></div>
-                    <div>Bank Name: <strong className="text-navy-950">{selectedDesigner.bankDetails?.bankName || 'HDFC Bank'}</strong></div>
-                    <div>
-                      Account Number:{' '}
-                      <strong className="font-mono text-navy-950">
-                        {selectedDesigner.bankDetails?.accountNumber
-                          ? `•••• •••• •••• ${selectedDesigner.bankDetails.accountNumber.slice(-4)}`
-                          : 'Not Provided'}
-                      </strong>
+                {/* 6. Bank Details & Cheque Verification */}
+                <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="font-black text-navy-950 flex items-center gap-2 text-xs">
+                      <CreditCard className="w-4 h-4 text-sky-600" />
+                      <span>Bank Details &amp; Cheque Verification</span>
                     </div>
-                    <div>IFSC Code: <strong className="font-mono uppercase text-navy-950">{selectedDesigner.bankDetails?.ifscCode || 'None'}</strong></div>
-                    <div>Branch: <strong className="text-navy-950">{selectedDesigner.bankDetails?.branch || selectedDesigner.city}</strong></div>
-                    <div>Account Type: <strong className="text-navy-950">{selectedDesigner.bankDetails?.accountType || 'Current'} Account</strong></div>
-                    <div>UPI ID: <strong className="font-mono text-navy-950">{selectedDesigner.bankDetails?.upiId || 'None'}</strong></div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        selectedDesigner.bankDetails?.isVerified
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                      }`}
+                    >
+                      {selectedDesigner.bankDetails?.isVerified ? 'Verified ✓' : 'Pending Verification'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bank Name</div>
+                      <div className="font-bold text-navy-950 mt-0.5">{selectedDesigner.bankDetails?.bankName || 'Not Provided'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account Holder</div>
+                      <div className="font-bold text-navy-950 mt-0.5">{selectedDesigner.bankDetails?.accountHolderName || selectedDesigner.name}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account Number</div>
+                      <div className="font-mono font-bold text-navy-950 mt-0.5">
+                        {selectedDesigner.bankDetails?.accountNumber
+                          ? `•••• ${selectedDesigner.bankDetails.accountNumber.slice(-4)} (${selectedDesigner.bankDetails.accountNumber})`
+                          : 'Not Provided'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">IFSC Code</div>
+                      <div className="font-mono font-bold uppercase text-navy-950 mt-0.5">{selectedDesigner.bankDetails?.ifscCode || 'Not Provided'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Account Type</div>
+                      <div className="font-bold uppercase text-navy-950 mt-0.5">{selectedDesigner.bankDetails?.accountType || 'CURRENT'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Branch Location</div>
+                      <div className="font-bold text-navy-950 mt-0.5">{selectedDesigner.bankDetails?.branch || selectedDesigner.city || 'Not Provided'}</div>
+                    </div>
+                  </div>
+
+                  {/* Cheque Document Row */}
+                  {(() => {
+                    const chequeDoc = selectedDesigner.documents?.find((d) => d.id === 'doc-cheque' || d.documentType === 'CANCELLED_CHEQUE');
+                    return (
+                      <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cheque Document</div>
+                          <div className="text-xs font-semibold text-slate-700 mt-0.5">
+                            {chequeDoc?.fileName || (chequeDoc?.fileSize ? `Cheque (${chequeDoc.fileSize})` : 'No cheque document attached')}
+                          </div>
+                        </div>
+                        {chequeDoc && (chequeDoc.fileName || (chequeDoc as any).dataUrl || chequeDoc.fileUrl) && (
+                          <button
+                            type="button"
+                            onClick={() => handleViewDesignerDoc(chequeDoc)}
+                            className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View &amp; Inspect Cheque</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                      {selectedDesigner.bankDetails?.isVerified ? '✓ Bank Details Verified' : 'Bank Details Pending Verification'}
+                    </span>
+                    {!selectedDesigner.bankDetails?.isVerified && (
+                      <button
+                        type="button"
+                        onClick={() => handleVerifyBusiness(selectedDesigner.id)}
+                        className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Verify Bank Details ✓</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
