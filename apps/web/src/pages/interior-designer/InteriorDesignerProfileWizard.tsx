@@ -1931,64 +1931,6 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 )}
               </div>
 
-              {/* Pricing & Commercial Scope Configuration */}
-              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Primary Pricing Method
-                  </label>
-                  <select
-                    value={pricingMethod}
-                    onChange={(e) => setPricingMethod(e.target.value as InteriorPricingMethod)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="Per Square Foot">Per Square Foot</option>
-                    <option value="Fixed Price">Fixed Price</option>
-                    <option value="Percentage of Project Cost">Percentage of Project Cost</option>
-                    <option value="Custom Estimate">Custom Estimate</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Min Project Budget (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={minBudget || ''}
-                    onChange={(e) => setMinBudget(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="e.g. 500000"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Max Project Budget (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={maxBudget || ''}
-                    onChange={(e) => setMaxBudget(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="e.g. 5000000"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Consultation Fee (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={consultationFee || ''}
-                    onChange={(e) => setConsultationFee(e.target.value === '' ? '' : Number(e.target.value))}
-                    placeholder="e.g. 2500"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
               {/* Execution Toggles */}
               <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-slate-700">
                 <label className="flex items-center gap-2 cursor-pointer">
