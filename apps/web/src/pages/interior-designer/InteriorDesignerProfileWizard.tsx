@@ -3090,18 +3090,23 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
           {/* ================= STEP 8: FINAL REVIEW & SUBMIT ================= */}
           {currentStep === 8 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-sky-600" />
-                  <span>Step 8: Final Review and Submission</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Carefully verify all profile information across Steps 1 through 7 before final submission to Admin.
-                </p>
+              <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-sky-600" />
+                    <span>Step 8: Final Review &amp; Submit</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Review your complete profile summary below before dispatching your application for verification.
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold self-start sm:self-auto">
+                  ✓ Ready for Submission
+                </span>
               </div>
 
               {/* Step-by-Step Review Cards (Steps 1 to 7) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-4 text-xs">
                 {/* Step 1: Personal */}
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200">
