@@ -220,8 +220,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
   // ---------------- STEP G: SERVICE AREAS ----------------
   const [serviceAreasState, setServiceAreasState] = useState({
     state: 'Delhi NCR',
-    primaryCities: ['Gurugram', 'New Delhi', 'Noida'],
-    pincodes: '110001, 110016, 122001, 122002, 201301',
+    primaryCities: [] as string[],
+    pincodes: '',
     serviceRadiusKm: 50,
     onSiteServiceAvailable: true,
     onlineConsultationAvailable: true,
