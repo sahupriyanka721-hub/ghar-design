@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { formatCustomerPhone } from '../../utils/phoneMask';
+import { CustomerPhoneBadge } from '../../components/common/CustomerPhoneBadge';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -125,25 +126,43 @@ export const InteriorDesignerQuotations: React.FC = () => {
             (myEmail && rPartnerEmail === myEmail);
           const reqKey = r.requestCode || r.id;
           if (isMine && !existingIds.has(reqKey) && !existingIds.has(r.id)) {
+            const rawArea = Number(r.carpetAreaSqFt || r.carpetArea || r.plotArea || r.builtUpArea || r.areaSqFt || 0);
+            const rawBudget = Number(r.targetBudget || r.estimatedBudget || r.budgetAmount || 0);
+            const rawBudgetLabel =
+              r.budgetRange ||
+              r.targetBudget ||
+              r.estimatedBudget ||
+              r.budget ||
+              (r.budgetMin && r.budgetMax ? `${r.budgetMin} - ${r.budgetMax}` : 'As per BOQ');
+            const rawDeadline = r.deadline || r.deadlineDate || new Date(Date.now() + 7 * 86400000).toISOString();
+            const formattedDeadline = new Date(rawDeadline).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            });
             mapped.push({
               id: r.id || `asgn-${reqKey}`,
               requestId: reqKey,
               customerName: r.customerName || 'Homeowner',
               customerPhone: r.customerPhone || r.phone || '',
               city: r.city || r.location || 'India',
+              projectLocation: r.projectLocation || r.address || r.location || r.city || 'India',
               propertyType: r.propertyType || r.serviceCategory || 'Interior Design',
-              areaSqFt: Number(r.areaSqFt || r.plotArea || 1200),
-              budgetRange: r.budgetRange || r.budget || 'As per BOQ',
+              carpetAreaSqFt: rawArea,
+              areaSqFt: rawArea,
+              targetBudget: rawBudget,
+              budgetRange: String(rawBudgetLabel),
               stylePreference: r.stylePreference || r.serviceSubcategory || 'Modern Contemporary',
               roomCount: r.roomCount || 'Full Home',
               assignedDate: r.assignedAt || r.createdAt || new Date().toISOString(),
-              deadlineDate: r.deadline || new Date(Date.now() + 7 * 86400000).toISOString(),
+              deadlineDate: formattedDeadline,
               status: 'PENDING_ACCEPTANCE',
               requiredServices: Array.isArray(r.requiredServices)
                 ? r.requiredServices
                 : r.serviceCategory
                 ? [r.serviceCategory]
                 : [],
+              additionalInstructions: r.description || r.requirements || '',
               notes: r.description || r.requirements || '',
             } as InteriorDesignerAssignment);
           }
@@ -1995,7 +2014,9 @@ export const InteriorDesignerQuotations: React.FC = () => {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                   <span className="text-slate-400 block text-[10px] font-bold uppercase">Target Budget</span>
                   <span className="font-bold text-navy-950 text-sm font-mono">
-                    {formatINR(viewAssignmentModal.targetBudget)}
+                    {viewAssignmentModal.targetBudget
+                      ? formatINR(viewAssignmentModal.targetBudget)
+                      : (viewAssignmentModal as any).budgetRange || 'As per BOQ'}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -2005,9 +2026,16 @@ export const InteriorDesignerQuotations: React.FC = () => {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                   <span className="text-slate-400 block text-[10px] font-bold uppercase">Carpet Area / Rooms</span>
                   <span className="font-bold text-navy-950">
-                    {viewAssignmentModal.carpetAreaSqFt} sq.ft ({viewAssignmentModal.roomCount})
+                    {viewAssignmentModal.carpetAreaSqFt
+                      ? `${viewAssignmentModal.carpetAreaSqFt} sq.ft (${viewAssignmentModal.roomCount})`
+                      : `Not specified (${viewAssignmentModal.roomCount})`}
                   </span>
                 </div>
+              </div>
+
+              <div className="space-y-1.5 text-xs">
+                <span className="text-slate-500 font-bold block">Customer Contact (Privacy Protected):</span>
+                <CustomerPhoneBadge phone={viewAssignmentModal.customerPhone} status={viewAssignmentModal.status} />
               </div>
 
               <div className="space-y-1.5 text-xs">
