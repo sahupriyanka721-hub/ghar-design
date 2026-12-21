@@ -104,19 +104,25 @@ export const InteriorDesignerQuotations: React.FC = () => {
       const sessionRaw = localStorage.getItem('buildghar_session_interior_designer');
       const session = sessionRaw ? JSON.parse(sessionRaw) : null;
       const myId = session?.id || '';
+      const myEmail = String(session?.email || '').trim().toLowerCase();
       const myPhone = String(session?.phone || '').replace(/\D/g, '').slice(-10);
 
       const reqRaw = localStorage.getItem('platform_project_requests');
       const reqs = reqRaw ? JSON.parse(reqRaw) : [];
-      if (Array.isArray(reqs) && (myId || myPhone)) {
+      if (Array.isArray(reqs) && (myId || myPhone || myEmail)) {
         const existingIds = new Set(baseAssignments.map((a) => a.requestId || a.id));
         const mapped: InteriorDesignerAssignment[] = [];
         for (const r of reqs) {
-          const rPartnerId = r.assignedPartnerId || r.assignedArchitectId || r.designerId || '';
-          const rPartnerPhone = String(r.assignedPartnerPhone || r.assignedArchitectPhone || r.designerPhone || '')
+          const proIds: string[] = Array.isArray(r.assignedProfessionalIds) ? r.assignedProfessionalIds : [];
+          const rPartnerId = r.assignedPartnerId || r.assignedArchitectId || r.designerId || r.partnerId || '';
+          const rPartnerEmail = String(r.assignedPartnerEmail || r.partnerEmail || '').trim().toLowerCase();
+          const rPartnerPhone = String(r.assignedPartnerPhone || r.assignedArchitectPhone || r.designerPhone || r.partnerPhone || '')
             .replace(/\D/g, '')
             .slice(-10);
-          const isMine = (myId && rPartnerId === myId) || (myPhone && rPartnerPhone === myPhone);
+          const isMine =
+            (myId && (proIds.includes(myId) || rPartnerId === myId)) ||
+            (myPhone && rPartnerPhone === myPhone) ||
+            (myEmail && rPartnerEmail === myEmail);
           const reqKey = r.requestCode || r.id;
           if (isMine && !existingIds.has(reqKey) && !existingIds.has(r.id)) {
             mapped.push({
