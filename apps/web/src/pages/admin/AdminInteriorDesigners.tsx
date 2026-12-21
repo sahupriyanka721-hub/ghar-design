@@ -286,14 +286,18 @@ export const AdminInteriorDesigners: React.FC = () => {
   const handleViewDesignerDoc = async (d: any) => {
     const cleanPhone = (selectedDesigner?.phone || '').replace(/\D/g, '').slice(-10);
     const key = d.storageKey || `designer_doc_${cleanPhone}_${d.id}` || d.id;
-    let dataUrl = d.dataUrl || d.fileUrl || d.url;
+    let dataUrl = d.dataUrl || d.fileData || d.fileUrl || d.url;
     let fileName = d.fileName || `${d.title}.pdf`;
 
-    if (!dataUrl || dataUrl === '#' || dataUrl.startsWith('indexeddb:')) {
-      const vaultDoc = await getOriginalFile(key);
-      if (vaultDoc && vaultDoc.dataUrl) {
-        dataUrl = vaultDoc.dataUrl;
-        fileName = vaultDoc.name || fileName;
+    if (!dataUrl || dataUrl === '#' || String(dataUrl).startsWith('indexeddb:')) {
+      try {
+        const vaultDoc = await getOriginalFile(key);
+        if (vaultDoc && vaultDoc.dataUrl) {
+          dataUrl = vaultDoc.dataUrl;
+          fileName = vaultDoc.name || fileName;
+        }
+      } catch {
+        // ignore vault lookup errors
       }
     }
 
@@ -1008,9 +1012,11 @@ export const AdminInteriorDesigners: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {selectedDesigner.documents?.map((d) => {
-                    const isVerified = d.status === 'VERIFIED';
-                    const isRejected = d.status === 'REJECTED';
-                    const hasFile = Boolean(d.fileName || (d as any).dataUrl || d.fileUrl || (d as any).url);
+                    const hasFile = Boolean(
+                      d.fileName || (d as any).dataUrl || (d as any).fileData || d.fileUrl || (d as any).url || (d as any).size
+                    );
+                    const isVerified = hasFile && d.status === 'VERIFIED';
+                    const isRejected = hasFile && d.status === 'REJECTED';
 
                     return (
                       <div
@@ -1044,15 +1050,17 @@ export const AdminInteriorDesigners: React.FC = () => {
                           </div>
 
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                              isVerified
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${
+                              !hasFile
+                                ? 'bg-slate-100 text-slate-600 border-slate-200'
+                                : isVerified
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : isRejected
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
                             }`}
                           >
-                            {isVerified ? 'Verified ✓' : isRejected ? 'Rejected' : hasFile ? 'Pending Review' : 'Not Uploaded'}
+                            {!hasFile ? 'Not Uploaded' : isVerified ? 'Verified ✓' : isRejected ? 'Rejected' : 'Pending Review'}
                           </span>
                         </div>
 
@@ -1061,6 +1069,7 @@ export const AdminInteriorDesigners: React.FC = () => {
                           <button
                             type="button"
                             disabled={!hasFile}
+                            title={!hasFile ? 'No file uploaded' : 'Preview document'}
                             onClick={() => handleViewDesignerDoc(d)}
                             className="px-3.5 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                           >
@@ -1334,7 +1343,7 @@ export const AdminInteriorDesigners: React.FC = () => {
       {/* Document Preview Modal */}
       {previewDoc && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setPreviewDoc(null)}
         >
           <div
