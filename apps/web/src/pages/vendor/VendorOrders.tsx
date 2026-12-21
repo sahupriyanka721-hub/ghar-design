@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { CustomerPhoneBadge } from '../../components/common/CustomerPhoneBadge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext.js';
 import { useToast } from '../../context/ToastContext.js';
@@ -500,7 +501,7 @@ export const VendorOrders: React.FC = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Phone:</span>
-                    <span className="font-mono font-bold text-slate-900">{selectedOrder.customerPhone}</span>
+                    <CustomerPhoneBadge phone={selectedOrder.customerPhone} status={selectedOrder.status} compact />
                   </div>
                   <div className="flex justify-between border-t border-blue-200/80 pt-2">
                     <span className="text-slate-500">Delivery Address:</span>

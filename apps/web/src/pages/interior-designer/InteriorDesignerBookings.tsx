@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CustomerPhoneBadge } from '../../components/common/CustomerPhoneBadge';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CalendarCheck,
@@ -219,7 +220,7 @@ export const InteriorDesignerBookings: React.FC = () => {
                     </div>
                     <div className="text-xs font-mono font-bold text-slate-700 flex items-center gap-1">
                       <Phone className="w-3 h-3 text-slate-400" />
-                      <span>+91 {b.customerPhone}</span>
+                      <CustomerPhoneBadge phone={b.customerPhone} status={b.status || 'CONFIRMED'} compact />
                     </div>
                   </div>
 

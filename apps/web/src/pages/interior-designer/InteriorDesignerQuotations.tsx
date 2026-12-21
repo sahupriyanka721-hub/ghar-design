@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { formatCustomerPhone } from '../../utils/phoneMask';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -666,7 +667,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
         </div>
 
         <div className="text-xs text-slate-600">
-          Client: <span className="font-bold text-navy-950">{q.customerName}</span> ({q.customerPhone}) • {q.roomCount} • Timeline: {q.estimatedTimelineWeeks} Weeks
+          Client: <span className="font-bold text-navy-950">{q.customerName}</span> ({formatCustomerPhone(q.customerPhone, q.status)}) • {q.roomCount} • Timeline: {q.estimatedTimelineWeeks} Weeks
         </div>
 
         {q.adminFeedback && (
