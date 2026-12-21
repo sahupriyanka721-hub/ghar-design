@@ -38,7 +38,12 @@ import {
   Ban,
   ArrowUpRight,
 } from 'lucide-react';
-import { formatINR } from '../../lib/utils.js';
+const formatINR = (amountInRupees: number | undefined | null): string =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(Math.round(Number(amountInRupees) || 0));
 import {
   getInteriorQuotations,
   saveInteriorQuotation,
