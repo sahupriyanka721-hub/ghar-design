@@ -99,7 +99,51 @@ export const InteriorDesignerQuotations: React.FC = () => {
 
   const loadData = () => {
     setQuotations(getInteriorQuotations());
-    setAssignments(getInteriorAssignments());
+    const baseAssignments = getInteriorAssignments();
+    try {
+      const sessionRaw = localStorage.getItem('buildghar_session_interior_designer');
+      const session = sessionRaw ? JSON.parse(sessionRaw) : null;
+      const myId = session?.id || '';
+      const myPhone = String(session?.phone || '').replace(/\D/g, '').slice(-10);
+
+      const reqRaw = localStorage.getItem('platform_project_requests');
+      const reqs = reqRaw ? JSON.parse(reqRaw) : [];
+      if (Array.isArray(reqs) && (myId || myPhone)) {
+        const existingIds = new Set(baseAssignments.map((a) => a.requestId || a.id));
+        const mapped: InteriorDesignerAssignment[] = [];
+        for (const r of reqs) {
+          const rPartnerId = r.assignedPartnerId || r.assignedArchitectId || r.designerId || '';
+          const rPartnerPhone = String(r.assignedPartnerPhone || r.assignedArchitectPhone || r.designerPhone || '')
+            .replace(/\D/g, '')
+            .slice(-10);
+          const isMine = (myId && rPartnerId === myId) || (myPhone && rPartnerPhone === myPhone);
+          const reqKey = r.requestCode || r.id;
+          if (isMine && !existingIds.has(reqKey) && !existingIds.has(r.id)) {
+            mapped.push({
+              id: r.id || `asgn-${reqKey}`,
+              requestId: reqKey,
+              customerName: r.customerName || 'Homeowner',
+              customerPhone: r.customerPhone || r.phone || '',
+              city: r.city || r.location || 'India',
+              propertyType: r.propertyType || r.serviceCategory || 'Interior Design',
+              areaSqFt: Number(r.areaSqFt || r.plotArea || 1200),
+              budgetRange: r.budgetRange || r.budget || 'As per BOQ',
+              stylePreference: r.stylePreference || r.serviceSubcategory || 'Modern Contemporary',
+              roomCount: r.roomCount || 'Full Home',
+              assignedDate: r.assignedAt || r.createdAt || new Date().toISOString(),
+              deadlineDate: r.deadline || new Date(Date.now() + 7 * 86400000).toISOString(),
+              status: 'PENDING_ACCEPTANCE',
+              notes: r.description || r.requirements || '',
+            } as InteriorDesignerAssignment);
+          }
+        }
+        setAssignments([...mapped, ...baseAssignments]);
+        return;
+      }
+    } catch {
+      // ignore parse errors
+    }
+    setAssignments(baseAssignments);
   };
 
   useEffect(() => {
