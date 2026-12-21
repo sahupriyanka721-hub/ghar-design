@@ -139,6 +139,11 @@ export const InteriorDesignerQuotations: React.FC = () => {
               assignedDate: r.assignedAt || r.createdAt || new Date().toISOString(),
               deadlineDate: r.deadline || new Date(Date.now() + 7 * 86400000).toISOString(),
               status: 'PENDING_ACCEPTANCE',
+              requiredServices: Array.isArray(r.requiredServices)
+                ? r.requiredServices
+                : r.serviceCategory
+                ? [r.serviceCategory]
+                : [],
               notes: r.description || r.requirements || '',
             } as InteriorDesignerAssignment);
           }
@@ -599,7 +604,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
 
         {/* Required Services Tags */}
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {asgn.requiredServices.map((srv, idx) => (
+          {(asgn.requiredServices ?? []).map((srv, idx) => (
             <span
               key={idx}
               className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-medium"
@@ -1843,7 +1848,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {selectedQuote.lineItems.map((li) => (
+                      {(selectedQuote.lineItems ?? []).map((li) => (
                         <tr key={li.id}>
                           <td className="py-2 px-3 font-bold text-navy-950">{li.roomName}</td>
                           <td className="py-2 px-3 text-blue-800">{li.serviceCategory}</td>
@@ -1928,7 +1933,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
                     Milestone Payout Schedule
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    {selectedQuote.paymentSchedule.map((ms) => (
+                    {(selectedQuote.paymentSchedule ?? []).map((ms) => (
                       <div
                         key={ms.id}
                         className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between"
@@ -2015,7 +2020,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
               <div className="space-y-1.5 text-xs">
                 <span className="text-slate-500 font-bold block">Required Interior Services:</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {viewAssignmentModal.requiredServices.map((srv, idx) => (
+                  {(viewAssignmentModal.requiredServices ?? []).map((srv, idx) => (
                     <span
                       key={idx}
                       className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200 text-[11px] font-bold"
