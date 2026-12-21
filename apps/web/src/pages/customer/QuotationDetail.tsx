@@ -422,16 +422,20 @@ export const QuotationDetail: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(quotation.lineItems || []).map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50">
-                    <td className="p-3 font-medium text-slate-800">{item.description}</td>
-                    <td className="p-3 text-right text-slate-600">
-                      {item.quantity} {item.unit}
-                    </td>
-                    <td className="p-3 text-right text-slate-600">{formatINR(item.unitPricePaise)}</td>
-                    <td className="p-3 text-right font-bold text-navy-950">{formatINR(item.totalPaise)}</td>
-                  </tr>
-                ))}
+                {(quotation.lineItems || []).map((item, idx) => {
+                  const rowAmountPaise =
+                    Number(item.quantity || 0) * Number(item.unitPricePaise || 0) || Number(item.totalPaise || 0);
+                  return (
+                    <tr key={idx} className="hover:bg-slate-50">
+                      <td className="p-3 font-medium text-slate-800">{item.description}</td>
+                      <td className="p-3 text-right text-slate-600">
+                        {item.quantity} {item.unit}
+                      </td>
+                      <td className="p-3 text-right text-slate-600">{formatINR(item.unitPricePaise)}</td>
+                      <td className="p-3 text-right font-bold text-navy-950">{formatINR(rowAmountPaise)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
