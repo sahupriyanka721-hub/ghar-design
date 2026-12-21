@@ -1013,7 +1013,13 @@ export const AdminInteriorDesigners: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {selectedDesigner.documents?.map((d) => {
                     const hasFile = Boolean(
-                      d.fileName || (d as any).dataUrl || (d as any).fileData || d.fileUrl || (d as any).url || (d as any).size
+                      d.fileName ||
+                        d.fileSize ||
+                        (d as any).dataUrl ||
+                        (d as any).fileData ||
+                        d.fileUrl ||
+                        (d as any).url ||
+                        (d as any).size
                     );
                     const isVerified = hasFile && d.status === 'VERIFIED';
                     const isRejected = hasFile && d.status === 'REJECTED';
