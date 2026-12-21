@@ -644,7 +644,7 @@ export const InteriorDesignerQuotations: React.FC = () => {
         <div className="text-left sm:text-right">
           <span className="text-[10px] uppercase font-bold text-slate-400 block">Homeowner Budget</span>
           <span className="text-base font-black text-navy-950 font-mono">
-            {formatINR(asgn.targetBudget)}
+            {asgn.targetBudget ? formatINR(asgn.targetBudget) : (asgn as any).budgetRange || 'As per BOQ'}
           </span>
           <span className="text-[10px] text-amber-700 font-semibold block mt-0.5">
             Deadline: {asgn.deadlineDate}
@@ -1984,19 +1984,28 @@ export const InteriorDesignerQuotations: React.FC = () => {
       {/* ---------------- MODAL 1: VIEW ASSIGNMENT DETAILS ---------------- */}
       <AnimatePresence>
         {viewAssignmentModal && (
-          <div className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-50 overflow-y-auto flex flex-col">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              className="w-full max-w-5xl mx-auto my-6 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <span className="font-mono text-xs font-black text-blue-700">
-                    {viewAssignmentModal.assignmentCode} • {viewAssignmentModal.requestId}
-                  </span>
-                  <h3 className="text-lg font-black text-navy-950">Assignment Brief & Scope</h3>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setViewAssignmentModal(null)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                  >
+                    ← Back to Assigned Requests
+                  </button>
+                  <div>
+                    <span className="font-mono text-xs font-black text-blue-700">
+                      {viewAssignmentModal.assignmentCode} • {viewAssignmentModal.requestId}
+                    </span>
+                    <h3 className="text-lg font-black text-navy-950">Assignment Brief & Scope</h3>
+                  </div>
                 </div>
                 <button
                   onClick={() => setViewAssignmentModal(null)}
@@ -2041,7 +2050,13 @@ export const InteriorDesignerQuotations: React.FC = () => {
               <div className="space-y-1.5 text-xs">
                 <span className="text-slate-500 font-bold block">Project Location:</span>
                 <p className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
-                  {viewAssignmentModal.projectLocation}, {viewAssignmentModal.city}
+                  {Array.from(
+                    new Map(
+                      [viewAssignmentModal.projectLocation, viewAssignmentModal.city]
+                        .filter(Boolean)
+                        .map((part) => [String(part).trim().toLowerCase(), String(part).trim()])
+                    ).values()
+                  ).join(', ')}
                 </p>
               </div>
 
