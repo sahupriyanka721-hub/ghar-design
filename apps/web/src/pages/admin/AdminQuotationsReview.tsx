@@ -1839,9 +1839,35 @@ export const AdminQuotationsReview: React.FC = () => {
                   Inspect Quotation: {inspectingQuote.quotationCode || inspectingQuote.id}
                 </h2>
                 <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
-                  <span>Customer: {inspectingQuote.customerName}</span>
-                  <span>•</span>
-                  <span>{inspectingQuote.city}</span>
+                  {(() => {
+                    const linkedReq = requests.find(
+                      (r) =>
+                        (inspectingQuote.requestId && r.id === inspectingQuote.requestId) ||
+                        (inspectingQuote.requestCode && r.requestCode === inspectingQuote.requestCode)
+                    );
+                    const inspCustomer =
+                      inspectingQuote.customerName ||
+                      inspectingQuote.request?.customerName ||
+                      linkedReq?.customerName ||
+                      '—';
+                    const inspCity =
+                      inspectingQuote.city ||
+                      inspectingQuote.siteLocation ||
+                      inspectingQuote.request?.city ||
+                      linkedReq?.city ||
+                      '';
+                    return (
+                      <>
+                        <span>Customer: {inspCustomer}</span>
+                        {inspCity && (
+                          <>
+                            <span>•</span>
+                            <span>{inspCity}</span>
+                          </>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -1961,27 +1987,59 @@ export const AdminQuotationsReview: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {(inspectingQuote.items || inspectingQuote.lineItems || []).length > 0 ? (
-                      (inspectingQuote.items || inspectingQuote.lineItems).map((it: any, idx: number) => (
-                        <tr key={idx} className="hover:bg-slate-50">
-                          <td className="p-3 font-mono text-slate-400">{idx + 1}</td>
-                          <td className="p-3">
-                            <strong className="text-slate-900 block">{it.title || it.description}</strong>
-                            {it.category && <span className="text-[10px] text-slate-400">{it.category}</span>}
-                          </td>
-                          <td className="p-3 text-center font-mono">{it.unit || 'sq.ft'}</td>
-                          <td className="p-3 text-center font-mono font-bold">{it.quantity || 1}</td>
-                          <td className="p-3 text-right font-mono">{formatINR(it.ratePaise || it.unitPricePaise || 0)}</td>
-                          <td className="p-3 text-right font-mono font-bold text-navy-950">{formatINR(it.totalPaise || 0)}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={6} className="p-6 text-center text-slate-400">
-                          Turnkey package quotation: {formatINR(inspectingQuote.finalAmountPaise || inspectingQuote.totalAmountPaise || 0)}
-                        </td>
-                      </tr>
-                    )}
+                    {(() => {
+                      const rawBoq =
+                        inspectingQuote.lineItems ||
+                        inspectingQuote.items ||
+                        inspectingQuote.boqItems ||
+                        inspectingQuote.costItems ||
+                        [];
+                      let parsedBoq: any[] = [];
+                      if (Array.isArray(rawBoq)) {
+                        parsedBoq = rawBoq;
+                      } else if (typeof rawBoq === 'string') {
+                        try {
+                          const p = JSON.parse(rawBoq);
+                          if (Array.isArray(p)) parsedBoq = p;
+                        } catch {
+                          parsedBoq = [];
+                        }
+                      }
+                      if (parsedBoq.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan={6} className="p-6 text-center text-slate-400">
+                              Turnkey package quotation: {formatINR(inspectingQuote.finalAmountPaise || inspectingQuote.totalAmountPaise || 0)}
+                            </td>
+                          </tr>
+                        );
+                      }
+                      return parsedBoq.map((it: any, idx: number) => {
+                        const qty = Number(it.quantity || it.qty || 1);
+                        const ratePaise = Number(
+                          it.ratePaise ||
+                            it.unitPricePaise ||
+                            (it.unitRate ? Number(it.unitRate) * 100 : 0) ||
+                            (it.rate ? Number(it.rate) * 100 : 0) ||
+                            0
+                        );
+                        const totalPaise =
+                          qty * ratePaise || Number(it.totalPaise || (it.amount ? Number(it.amount) * 100 : 0) || 0);
+                        return (
+                          <tr key={idx} className="hover:bg-slate-50">
+                            <td className="p-3 font-mono text-slate-400">{idx + 1}</td>
+                            <td className="p-3">
+                              <strong className="text-slate-900 block">{it.title || it.description || it.itemName}</strong>
+                              {it.category && <span className="text-[10px] text-slate-400">{it.category}</span>}
+                            </td>
+                            <td className="p-3 text-center font-mono">{it.unit || 'sq.ft'}</td>
+                            <td className="p-3 text-center font-mono font-bold">{qty}</td>
+                            <td className="p-3 text-right font-mono">{formatINR(ratePaise)}</td>
+                            <td className="p-3 text-right font-mono font-bold text-navy-950">{formatINR(totalPaise)}</td>
+                          </tr>
+                        );
+                      });
+                    })()}
                   </tbody>
                 </table>
               </div>
