@@ -1208,21 +1208,29 @@ export const AdminQuotationsReview: React.FC = () => {
                 ) : (
                   activeViewQuotes.map((q) => {
                     const { archId, firmName, architectName, coaNumber } = resolveArchitectInfo(q);
+                    const linkedReq = requests.find(
+                      (r) => (q.requestId && r.id === q.requestId) || (q.requestCode && r.requestCode === q.requestCode)
+                    );
+                    const displayReqCode = q.requestCode || linkedReq?.requestCode || q.requestId || '—';
+                    const displayDate = q.createdAt ? formatDate(q.createdAt) : '';
+                    const displayCustomer = q.customerName || linkedReq?.customerName || '—';
+                    const displayCity = q.city || q.siteLocation || linkedReq?.city || '—';
+                    const displayPhone = q.customerPhone || linkedReq?.customerPhone || '';
                     return (
                       <tr key={q.id} className="hover:bg-slate-50/80 transition">
                         <td className="py-3.5 px-4">
                           <strong className="text-blue-700 font-mono block text-xs">
                             {q.quotationCode || q.id}
                           </strong>
-                          <span className="text-[10px] text-slate-400 font-mono">
-                            Req: {q.requestCode || q.requestId || '—'}
+                          <span className="text-[10px] text-slate-400 font-mono block">
+                            Req: {displayReqCode}{displayDate ? ` • ${displayDate}` : ''}
                           </span>
                         </td>
 
                         <td className="py-3.5 px-3">
-                          <strong className="text-slate-900 block">{q.customerName || 'Homeowner'}</strong>
+                          <strong className="text-slate-900 block">{displayCustomer}</strong>
                           <span className="text-[11px] text-slate-500">
-                            {q.city || 'Site City'} • {q.customerPhone || ''}
+                            {displayCity}{displayPhone ? ` • ${displayPhone}` : ''}
                           </span>
                         </td>
 
@@ -1265,7 +1273,8 @@ export const AdminQuotationsReview: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 text-right space-x-1.5">
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                           {/* Inspect Full Dossier */}
                           <button
                             type="button"
@@ -1376,6 +1385,7 @@ export const AdminQuotationsReview: React.FC = () => {
                               <span>Extend +15d</span>
                             </button>
                           )}
+                          </div>
                         </td>
                       </tr>
                     );
