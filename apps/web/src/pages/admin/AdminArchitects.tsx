@@ -3006,16 +3006,6 @@ export const AdminArchitects: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-
-                <button
-                  onClick={() => setSelectedArchitect(null)}
-                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                  <span className="hidden sm:inline">Close</span>
-                </button>
-              </div>
             </div>
 
             {/* Dossier Content Area */}
@@ -3758,7 +3748,7 @@ export const AdminArchitects: React.FC = () => {
                                 <div>
                                   <span className="text-[10px] text-slate-400 font-bold uppercase block">Account Number</span>
                                   <span className="font-bold text-slate-800 font-mono">
-                                    {bankInfo?.accountNumber ? `•••• ${bankInfo.accountNumber.slice(-4)} (${bankInfo.accountNumber})` : 'Pending entry'}
+                                    {bankInfo?.accountNumber || 'Pending entry'}
                                   </span>
                                 </div>
                                 <div>
@@ -3771,7 +3761,17 @@ export const AdminArchitects: React.FC = () => {
                                 </div>
                                 <div>
                                   <span className="text-[10px] text-slate-400 font-bold uppercase block">Branch Location</span>
-                                  <span className="font-bold text-slate-800">{bankInfo?.branch || selectedArchitect.city || 'Main Branch'}</span>
+                                  <span className="font-bold text-slate-800">
+                                    {Array.from(
+                                      new Map(
+                                        String(bankInfo?.branch || selectedArchitect.city || 'Main Branch')
+                                          .split(',')
+                                          .map((s) => s.trim())
+                                          .filter(Boolean)
+                                          .map((s) => [s.toLowerCase(), s])
+                                      ).values()
+                                    ).join(', ')}
+                                  </span>
                                 </div>
                               </div>
 
