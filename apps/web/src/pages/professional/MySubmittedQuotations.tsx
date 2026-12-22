@@ -160,13 +160,40 @@ export const MySubmittedQuotations: React.FC = () => {
   };
 
   useEffect(() => {
+    const normPhone = (p?: string) => String(p || '').replace(/\D/g, '').slice(-10);
+    let sessionArch: any = null;
+    try {
+      const raw = localStorage.getItem('buildghar_session_architect');
+      if (raw) sessionArch = JSON.parse(raw);
+    } catch {}
+    const myId = sessionArch?.id || '';
+    const myEmail = String(sessionArch?.email || '').trim().toLowerCase();
+    const myPhone = normPhone(sessionArch?.phone);
+
+    const filterMine = (list: any[]) =>
+      list.filter((q) => {
+        if (!q) return false;
+        if (q.customerName === 'Rohit Malhotra' || q.quotationCode === 'QT-2026-001' || q.requestCode === 'GHR-REQ-2026-1001') {
+          return false;
+        }
+        if (!myId && !myEmail && !myPhone) return false;
+        const qId = q.architectId || q.professionalId || q.partnerId || '';
+        const qEmail = String(q.professionalEmail || q.partnerEmail || q.architectEmail || '').trim().toLowerCase();
+        const qPhone = normPhone(q.professionalPhone || q.partnerPhone || q.architectPhone || q.phone);
+        return (
+          (myId && qId === myId) ||
+          (myEmail && qEmail === myEmail) ||
+          (myPhone && qPhone === myPhone)
+        );
+      });
+
     let localQuotes: any[] = [];
     try {
       const stored = localStorage.getItem('platform_quotations');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          localQuotes = parsed;
+          localQuotes = filterMine(parsed);
         }
       }
     } catch (e) {}
@@ -174,7 +201,7 @@ export const MySubmittedQuotations: React.FC = () => {
     apiRequest('/professional/quotations')
       .then((res) => {
         if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-          setQuotations(res.data);
+          setQuotations(filterMine(res.data));
         } else {
           setQuotations(localQuotes);
         }
