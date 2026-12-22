@@ -341,7 +341,7 @@ export const DashboardLayout: React.FC = () => {
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="p-3.5 space-y-1 overflow-y-auto max-h-[calc(100vh-8.5rem)] text-xs">
+          <div className="p-2.5 space-y-0.5 text-xs">
             <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200/60 rounded-lg flex items-center justify-between mb-2">
               <span>Homeowner Menu</span>
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
