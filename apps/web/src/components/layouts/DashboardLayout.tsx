@@ -229,15 +229,19 @@ export const DashboardLayout: React.FC = () => {
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
           </Link>
 
-          <Link
-            to="/professional"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition shadow-2xs"
-            title="Launch Architect Workspace"
-          >
-            <Briefcase className="w-3.5 h-3.5 text-sky-600" />
-            <span>Architect Panel</span>
-          </Link>
-          <div className="h-6 w-px bg-slate-200" />
+          {(user?.role === 'ARCHITECT' || user?.role === 'ADMIN') && (
+            <>
+              <Link
+                to="/professional"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition shadow-2xs"
+                title="Launch Architect Workspace"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-sky-600" />
+                <span>Architect Panel</span>
+              </Link>
+              <div className="h-6 w-px bg-slate-200" />
+            </>
+          )}
 
           {/* Customer Profile Menu */}
           <div className="relative">

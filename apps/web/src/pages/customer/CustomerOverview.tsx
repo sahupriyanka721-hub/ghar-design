@@ -210,7 +210,7 @@ export const CustomerOverview: React.FC = () => {
           </div>
 
           {/* Quick Action Buttons (Section 6 requirement) */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-2 md:pt-0 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
             <Link
               to="/dashboard/create-request"
               className="px-4 py-2 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 text-white font-black text-xs rounded-xl shadow-sm flex items-center gap-1.5 transition font-display cursor-pointer"
@@ -255,7 +255,7 @@ export const CustomerOverview: React.FC = () => {
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 font-display">
           Real Database Portfolio KPIs
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           {/* 1. Total Quotations */}
           <Link
             to="/dashboard/quotations"
