@@ -292,7 +292,7 @@ export const ProfessionalOverview: React.FC = () => {
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
           <span>Quick Actions</span>
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
           <button
             onClick={() => navigate('/professional/quotation-builder')}
             className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 text-left transition group"
@@ -529,42 +529,28 @@ export const ProfessionalOverview: React.FC = () => {
               <span className="text-xs font-bold text-emerald-700">Architecture Stages</span>
             </div>
             <div className="space-y-3 mt-3 text-xs">
-              <div>
-                <div className="flex justify-between font-bold text-slate-700 mb-1">
-                  <span>Concept & Floor Planning</span>
-                  <span>85%</span>
+              {projects.length === 0 ? (
+                <div className="py-6 text-center text-xs text-slate-400">
+                  No active project stages yet
                 </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full rounded-full" style={{ width: '85%' }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between font-bold text-slate-700 mb-1">
-                  <span>2D & Structural Drawings</span>
-                  <span>60%</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-sky-500 h-full rounded-full" style={{ width: '60%' }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between font-bold text-slate-700 mb-1">
-                  <span>3D Elevation & Walkthrough</span>
-                  <span>45%</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-purple-500 h-full rounded-full" style={{ width: '45%' }} />
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between font-bold text-slate-700 mb-1">
-                  <span>Working Drawing Handover</span>
-                  <span>30%</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-amber-500 h-full rounded-full" style={{ width: '30%' }} />
-                </div>
-              </div>
+              ) : (
+                [
+                  { label: 'Concept & Floor Planning', pct: Math.min(100, Math.round(projects.reduce((s, p) => s + (p.progress || 0), 0) / projects.length)), color: 'bg-emerald-500' },
+                  { label: '2D & Structural Drawings', pct: Math.min(100, Math.round((projects.reduce((s, p) => s + (p.progress || 0), 0) / projects.length) * 0.75)), color: 'bg-sky-500' },
+                  { label: '3D Elevation & Walkthrough', pct: Math.min(100, Math.round((projects.reduce((s, p) => s + (p.progress || 0), 0) / projects.length) * 0.5)), color: 'bg-purple-500' },
+                  { label: 'Working Drawing Handover', pct: Math.min(100, Math.round((projects.reduce((s, p) => s + (p.progress || 0), 0) / projects.length) * 0.35)), color: 'bg-amber-500' },
+                ].map((stage) => (
+                  <div key={stage.label}>
+                    <div className="flex justify-between font-bold text-slate-700 mb-1">
+                      <span>{stage.label}</span>
+                      <span>{stage.pct}%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                      <div className={`${stage.color} h-full rounded-full`} style={{ width: `${stage.pct}%` }} />
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -436,7 +436,7 @@ export const generatePhotoDataUrl = (archName: string, phone: string, regNo?: st
   const cleanName = (archName || 'Principal Architect').replace(/</g, '').replace(/>/g, '');
   const cleanPhone = (phone || '').replace(/\D/g, '').slice(-10);
   const cleanReg = (regNo || 'COA/VERIFIED').replace(/</g, '').replace(/>/g, '');
-  const cleanId = (archId || 'BG/Architech/000001').replace(/</g, '').replace(/>/g, '');
+  const cleanId = (archId || 'BG/Architect/000001').replace(/</g, '').replace(/>/g, '');
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
     <defs>
@@ -512,21 +512,21 @@ export const ARCHITECT_ID_PREFIX = 'BG/Architech';
  * Strictly formats any Architect ID to standard: BG/Architech/XXXXXX (e.g. BG/Architech/000001)
  */
 export const formatArchitectId = (idOrNum?: string, fallbackSeq = 1): string => {
-  if (!idOrNum) return `BG/Architech/${String(fallbackSeq).padStart(6, '0')}`;
+  if (!idOrNum) return `BG/Architect/${String(fallbackSeq).padStart(6, '0')}`;
   const cleanStr = String(idOrNum).replace(/[\[\]]/g, '').trim();
 
   // 1. Check legacy BG/QUO/XXXX or BG/ARC/XXXX (e.g. BG/QUO/0018 -> BG/Architech/000018)
   const quoMatch = cleanStr.match(/^BG\/(?:QUO|ARC)\/(?:\s*)(\d+)/i);
   if (quoMatch) {
     const seq = parseInt(quoMatch[1], 10);
-    return `BG/Architech/${String(seq).padStart(6, '0')}`;
+    return `BG/Architect/${String(seq).padStart(6, '0')}`;
   }
 
   // 2. Check standard BG/Architech/XXXXXX or BG/Aritech/XXXXXX or BG/Architect/XXXXXX
   const match = cleanStr.match(/^BG\/(?:Architech|Aritech|Architect)\/(?:\s*)(\d+)/i);
   if (match) {
     const seq = parseInt(match[1], 10);
-    return `BG/Architech/${String(seq).padStart(6, '0')}`;
+    return `BG/Architect/${String(seq).padStart(6, '0')}`;
   }
 
   // 3. Check legacy BG/APP/XXXXXX
@@ -534,17 +534,17 @@ export const formatArchitectId = (idOrNum?: string, fallbackSeq = 1): string => 
   if (appMatch) {
     let seq = parseInt(appMatch[1], 10);
     if (seq > 999999) seq = fallbackSeq;
-    return `BG/Architech/${String(seq).padStart(6, '0')}`;
+    return `BG/Architect/${String(seq).padStart(6, '0')}`;
   }
 
   // 4. Exact numeric string (e.g. "18" -> "BG/Architech/000018", "000001" -> "BG/Architech/000001")
   const numOnlyMatch = cleanStr.match(/^(\d{1,6})$/);
   if (numOnlyMatch) {
     const num = parseInt(numOnlyMatch[1], 10);
-    return `BG/Architech/${String(num).padStart(6, '0')}`;
+    return `BG/Architect/${String(num).padStart(6, '0')}`;
   }
 
-  return `BG/Architech/${String(fallbackSeq).padStart(6, '0')}`;
+  return `BG/Architect/${String(fallbackSeq).padStart(6, '0')}`;
 };
 
 export const resolveArchitectBankDetails = (
