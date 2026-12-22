@@ -213,16 +213,12 @@ export const AssignedRequests: React.FC = () => {
         return false;
       });
 
-      // Local single architect active session fallback: if this is the active architect firm and requests were assigned, include it
-      const isFallbackMatch =
-        !matchesExplicit &&
-        (allArchs.length <= 1 || matchedArch?.accountStatus === 'APPROVED' || matchedArch?.isVerified) &&
-        r.assignedProfessionalIds &&
-        r.assignedProfessionalIds.length > 0 &&
-        r.assignedProfessionalIds.some((idStr) => {
-          const s = idStr.toLowerCase();
-          return s.includes('arch') || s.includes('firm') || (cleanUserPhone && s.includes(cleanUserPhone));
-        });
+      const isInteriorReq = String((r as any).targetRole || (r as any).role || r.categorySlug || '')
+        .toUpperCase()
+        .includes('INTERIOR');
+      if (isInteriorReq) return false;
+
+      const isFallbackMatch = false;
 
       return isAssignedStatus && (matchesExplicit || isFallbackMatch);
     });
@@ -518,16 +514,7 @@ export const AssignedRequests: React.FC = () => {
                       <PlusCircle className="w-4 h-4 text-gold-400" />
                       <span>Build / Edit BOQ Quotation</span>
                     </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedInquiry(asg)}
-                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Check className="w-4 h-4" />
-                      <span>Accept Inquiry to Quote</span>
-                    </button>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
