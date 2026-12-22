@@ -66,8 +66,25 @@ export const CustomerSelectedQuotations: React.FC = () => {
 
   useEffect(() => {
     // Zero Dummy Data: load actual platform bookings, accepted quotations, and requests
-    const rawUserPhone = user?.phone?.replace(/\D/g, '').slice(-10);
-    const bookings = getPlatformBookings();
+    const normPhone = (p?: string) => String(p || '').replace(/\D/g, '').slice(-10);
+    let sessionArch: any = null;
+    try {
+      const raw = localStorage.getItem('buildghar_session_architect');
+      if (raw) sessionArch = JSON.parse(raw);
+    } catch {}
+    const myId = sessionArch?.id || user?.id || '';
+    const myEmail = String(sessionArch?.email || user?.email || '').trim().toLowerCase();
+    const myPhone = normPhone(sessionArch?.phone || user?.phone);
+
+    const isMine = (rec: any) => {
+      if (!rec || (!myId && !myEmail && !myPhone)) return false;
+      const rId = rec.architectId || rec.professionalId || rec.partnerId || '';
+      const rEmail = String(rec.professionalEmail || rec.partnerEmail || rec.architectEmail || '').trim().toLowerCase();
+      const rPhone = normPhone(rec.professionalPhone || rec.partnerPhone || rec.architectPhone || rec.phone);
+      return (myId && rId === myId) || (myEmail && rEmail === myEmail) || (myPhone && rPhone === myPhone);
+    };
+
+    const bookings = getPlatformBookings().filter((b: any) => isMine(b));
     const requests = getPlatformRequests();
 
     let acceptedQuotes: any[] = [];
@@ -77,7 +94,7 @@ export const CustomerSelectedQuotations: React.FC = () => {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
           acceptedQuotes = parsed.filter(
-            (q: any) => q.status === 'ACCEPTED' || q.status === 'SELECTED' || q.isBooked
+            (q: any) => (q.status === 'ACCEPTED' || q.status === 'SELECTED' || q.isBooked) && isMine(q)
           );
         }
       }
