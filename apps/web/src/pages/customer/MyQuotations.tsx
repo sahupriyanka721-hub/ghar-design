@@ -442,7 +442,7 @@ export const MyQuotations: React.FC = () => {
         if (filterStatus === 'PENDING') {
           if (q.status !== 'SUBMITTED' && q.status !== 'DRAFT' && q.status !== 'PENDING') return false;
         } else if (filterStatus === 'RECEIVED') {
-          if (q.status !== 'PUBLISHED' && q.status !== 'PUBLISHED_TO_CUSTOMER' && q.status !== 'APPROVED') return false;
+          if (q.status !== 'PUBLISHED' && q.status !== 'PUBLISHED_TO_CUSTOMER' && q.status !== 'SENT_TO_CUSTOMER' && q.status !== 'APPROVED') return false;
         } else if (filterStatus === 'UNDER_REVIEW') {
           if (q.status !== 'UNDER_ADMIN_REVIEW' && q.status !== 'UNDER_REVIEW' && q.status !== 'SUBMITTED_BY_PRO') return false;
         } else if (filterStatus === 'APPROVED') {
@@ -625,7 +625,7 @@ export const MyQuotations: React.FC = () => {
           </div>
           <h3 className="font-bold text-slate-900 text-base font-display">No Quotations Received Yet</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Once you submit a project request, our verified contractorure and engineering partners will prepare comparative itemized BOQs for you to review and select.
+            Once you submit a project request, our verified architecture and engineering partners will prepare comparative itemized BOQs for you to review and select.
           </p>
           <Link
             to="/dashboard/create-request"
