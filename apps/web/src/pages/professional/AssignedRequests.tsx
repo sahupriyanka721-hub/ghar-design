@@ -604,16 +604,6 @@ export const AssignedRequests: React.FC = () => {
                 {/* Direct Contact Buttons */}
                 <div className="flex flex-wrap items-center gap-2.5">
                   {selectedInquiry.request?.customerPhone && (
-                    <a
-                      href={`tel:${selectedInquiry.request.customerPhone.replace(/\D/g, '')}`}
-                      className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl font-bold border border-blue-200 transition flex items-center gap-2 text-xs"
-                      title="Call Homeowner"
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>{selectedInquiry.request.customerPhone}</span>
-                    </a>
-                  )}
-                  {selectedInquiry.request?.customerPhone && (
                     <CustomerPhoneBadge phone={selectedInquiry.request.customerPhone} status={selectedInquiry.status} />
                   )}
                   {selectedInquiry.request?.customerPhone && isCustomerPhoneUnlocked(selectedInquiry.status) && (
