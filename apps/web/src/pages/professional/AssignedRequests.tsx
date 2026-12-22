@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { CustomerPhoneBadge } from '../../components/common/CustomerPhoneBadge';
+import { isCustomerPhoneUnlocked } from '../../utils/phoneMask';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../../lib/api.js';
 import { Badge } from '../../components/common/Badge.js';
@@ -233,7 +235,7 @@ export const AssignedRequests: React.FC = () => {
         requestId: r.id,
         status,
         responseDeadline: r.responseDeadline || '2026-11-20',
-        internalNotes: r.adminNotes || 'Scope verified by GharDesign Technical Desk. Ready for competitive BOQ bidding.',
+        internalNotes: r.adminNotes || 'Scope verified by BuildGhar Technical Desk. Ready for competitive BOQ bidding.',
         rawRequest: r,
         request: {
           id: r.id,
@@ -365,7 +367,7 @@ export const AssignedRequests: React.FC = () => {
             Assigned Customer Project Requests
           </h1>
           <p className="text-xs text-slate-500">
-            Homeowner briefs dispatched to your architectural firm by GharDesign Admin. Accept inquiry and prepare BOQ.
+            Homeowner briefs dispatched to your architectural firm by BuildGhar Admin. Accept inquiry and prepare BOQ.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -572,18 +574,6 @@ export const AssignedRequests: React.FC = () => {
                 </h2>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setSelectedInquiry(null)}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
-                title="Close Full Page Dossier"
-              >
-                <X className="w-4 h-4" />
-                <span className="hidden sm:inline">Close</span>
-              </button>
-            </div>
           </div>
 
           {/* Full Page Body */}
@@ -624,6 +614,9 @@ export const AssignedRequests: React.FC = () => {
                     </a>
                   )}
                   {selectedInquiry.request?.customerPhone && (
+                    <CustomerPhoneBadge phone={selectedInquiry.request.customerPhone} status={selectedInquiry.status} />
+                  )}
+                  {selectedInquiry.request?.customerPhone && isCustomerPhoneUnlocked(selectedInquiry.status) && (
                     <a
                       href={`https://wa.me/91${selectedInquiry.request.customerPhone.replace(/\D/g, '').slice(-10)}`}
                       target="_blank"
@@ -665,7 +658,14 @@ export const AssignedRequests: React.FC = () => {
                 <div className="p-3.5 bg-slate-50 rounded-xl">
                   <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">City & State:</span>
                   <span className="font-semibold text-slate-800 text-sm">
-                    {selectedInquiry.request?.city}, {matchedCustomer?.state || selectedInquiry.request?.state || 'India'} {matchedCustomer?.pinCode ? `(${matchedCustomer.pinCode})` : ''}
+                    {Array.from(
+                      new Map(
+                        [selectedInquiry.request?.city, matchedCustomer?.state || selectedInquiry.request?.state || 'India']
+                          .filter(Boolean)
+                          .map((p) => [String(p).trim().toLowerCase(), String(p).trim()])
+                      ).values()
+                    ).join(', ')}{' '}
+                    {matchedCustomer?.pinCode ? `(${matchedCustomer.pinCode})` : ''}
                   </span>
                 </div>
               </div>
@@ -763,7 +763,7 @@ export const AssignedRequests: React.FC = () => {
                 <div className="text-blue-900 bg-blue-50/90 p-4 rounded-2xl border border-blue-200 text-xs flex items-start gap-3">
                   <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold block text-sm">GharDesign Chief Engineer Technical Note:</span>
+                    <span className="font-bold block text-sm">BuildGhar Chief Engineer Technical Note:</span>
                     <span className="text-blue-800 mt-1 block leading-relaxed">{selectedInquiry.internalNotes}</span>
                   </div>
                 </div>
