@@ -1236,13 +1236,6 @@ export const AdminVendors: React.FC = () => {
                   <span>Approve Vendor</span>
                 </button>
               )}
-              <button
-                onClick={() => setSelectedVendorForModal(null)}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-                <span className="hidden sm:inline">Close</span>
-              </button>
             </div>
           </div>
 
