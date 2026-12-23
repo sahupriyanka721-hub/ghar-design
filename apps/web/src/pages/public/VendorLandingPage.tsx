@@ -266,7 +266,7 @@ export const VendorLandingPage: React.FC = () => {
               </Link>
 
               <Link
-                to="/vendor"
+                to="/vendor/login"
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-navy-950 border-2 border-blue-200 hover:border-blue-400 font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
               >
                 <Store className="w-4 h-4 text-sky-600" />

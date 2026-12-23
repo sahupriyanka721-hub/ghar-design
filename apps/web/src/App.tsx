@@ -155,6 +155,7 @@ import { AdminInteriorDesigners } from './pages/admin/AdminInteriorDesigners.js'
 // Vendor Depot Workspace Pages
 import { VendorLayout } from './components/layouts/VendorLayout.js';
 import { VendorRegister } from './pages/vendor/VendorRegister.js';
+import { VendorLogin } from './pages/vendor/VendorLogin.js';
 import { VendorOverview } from './pages/vendor/VendorOverview.js';
 import { VendorProfile } from './pages/vendor/VendorProfile.js';
 import { VendorProducts } from './pages/vendor/VendorProducts.js';
@@ -224,6 +225,7 @@ export const App: React.FC = () => {
           <Route path="/admin/register" element={<Navigate to="/admin" replace />} />
           <Route path="/admin-register" element={<Navigate to="/admin" replace />} />
           <Route path="/vendor/register" element={<VendorRegister />} />
+          <Route path="/vendor/login" element={<VendorLogin />} />
           <Route path="/vendor-register" element={<VendorRegister />} />
 
           {/* Public Architect Landing Pages */}
