@@ -341,8 +341,30 @@ Signature: _____________________________________________
       professionalEmail: '[pro.contact@buildghar.com]',
       contractorLicense: '[Certified IEI / Civil Engineering License]',
       ratePerSqFt: b.plotArea && totalRupees ? Math.round(totalRupees / b.plotArea) : 1650,
-      totalContractValue: totalRupees || 3500000,
-      totalValueInWords: `${formatINR(b.totalAmountPaise || 0)} Only`,
+      totalContractValue: totalRupees || 0,
+      totalValueInWords: (() => {
+        const n = Math.round(totalRupees || 0);
+        if (n <= 0) return 'Zero Rupees Only';
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        const twoDigits = (num: number): string =>
+          num < 20 ? ones[num] : `${tens[Math.floor(num / 10)]}${num % 10 ? ' ' + ones[num % 10] : ''}`;
+        const threeDigits = (num: number): string => {
+          const h = Math.floor(num / 100);
+          const rem = num % 100;
+          return `${h ? ones[h] + ' Hundred' + (rem ? ' ' : '') : ''}${rem ? twoDigits(rem) : ''}`;
+        };
+        const crore = Math.floor(n / 10000000);
+        const lakh = Math.floor((n % 10000000) / 100000);
+        const thousand = Math.floor((n % 100000) / 1000);
+        const rest = n % 1000;
+        const parts: string[] = [];
+        if (crore) parts.push(`${twoDigits(crore)} Crore`);
+        if (lakh) parts.push(`${twoDigits(lakh)} Lakh${lakh > 1 ? 's' : ''}`);
+        if (thousand) parts.push(`${twoDigits(thousand)} Thousand`);
+        if (rest) parts.push(threeDigits(rest));
+        return `${parts.join(' ')} Rupees Only`;
+      })(),
       projectDurationDays: 270,
       defectLiabilityPeriodMonths: 12,
       rccStructuralWarrantyYears: 10,
@@ -887,17 +909,41 @@ Signature: _____________________________________________
             </div>
           </div>
 
-          <div>
+          <div className="break-inside-avoid">
             <h3 className="font-black text-xs uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-              4. MATERIAL SPECIFICATIONS
+              4. MATERIAL QUALITY SPECIFICATIONS &amp; TESTING
             </h3>
-            <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Steel:</strong> Primary TMT Fe-550D (Tata Tiscon / Jindal Panther) with manufacturer test slips.</li>
-              <li><strong>Cement:</strong> Grade 43/53 Portland Pozzolana Cement (UltraTech Super / Ambuja / ACC).</li>
-              <li><strong>Aggregates:</strong> 10mm &amp; 20mm blue granite metal, washed coarse river sand (Zone-II).</li>
-              <li><strong>Plumbing &amp; Electrical:</strong> Astral CPVC pipes, Polycab/Finolex FRLS fire-retardant copper wiring.</li>
-              <li>{contractData.specialConditions}</li>
-            </ul>
+            <table className="w-full text-left text-[11px] border border-slate-300 border-collapse">
+              <thead className="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th className="p-2 border border-slate-300">Material</th>
+                  <th className="p-2 border border-slate-300">Approved Brands</th>
+                  <th className="p-2 border border-slate-300">Grade / IS Standard</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="p-2 border border-slate-300 font-semibold">Reinforcement Steel</td>
+                  <td className="p-2 border border-slate-300">Tata Tiscon / Jindal Panther</td>
+                  <td className="p-2 border border-slate-300">TMT Fe-550D (IS 1786)</td>
+                </tr>
+                <tr>
+                  <td className="p-2 border border-slate-300 font-semibold">Cement</td>
+                  <td className="p-2 border border-slate-300">UltraTech Super / Ambuja / ACC</td>
+                  <td className="p-2 border border-slate-300">OPC 43/53 &amp; PPC (IS 1489 / M25)</td>
+                </tr>
+                <tr>
+                  <td className="p-2 border border-slate-300 font-semibold">Aggregates &amp; Sand</td>
+                  <td className="p-2 border border-slate-300">Crushed Blue Granite &amp; Washed River Sand</td>
+                  <td className="p-2 border border-slate-300">10mm / 20mm, Zone-II (IS 383)</td>
+                </tr>
+                <tr>
+                  <td className="p-2 border border-slate-300 font-semibold">Plumbing &amp; Electrical</td>
+                  <td className="p-2 border border-slate-300">Astral CPVC / Polycab / Finolex</td>
+                  <td className="p-2 border border-slate-300">FRLS Copper &amp; IS 15778</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div>
