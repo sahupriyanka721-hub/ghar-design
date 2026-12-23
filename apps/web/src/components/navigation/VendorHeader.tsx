@@ -113,6 +113,19 @@ export const VendorHeader: React.FC = () => {
 
         {/* Right: CTAs */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <Link
+            to="/vendor/login"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-navy-950 border border-slate-300 font-bold text-xs transition"
+          >
+            <Store className="w-3.5 h-3.5 text-sky-600" />
+            <span>Vendor Depot Sign In</span>
+          </Link>
+          <Link
+            to="/vendor/register"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-sm transition"
+          >
+            <span>Register as Materials Supplier</span>
+          </Link>
           {/* Mobile Hamburger Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
