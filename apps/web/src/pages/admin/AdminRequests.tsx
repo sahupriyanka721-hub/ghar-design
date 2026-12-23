@@ -1720,7 +1720,7 @@ export const AdminRequests: React.FC = () => {
                 <label className="text-[11px] font-bold text-slate-600 block mb-1">
                   Select Certified Architectural Practice(s):
                 </label>
-                <div className="max-h-60 overflow-y-auto space-y-1.5 p-1 rounded-2xl bg-slate-50 border border-slate-200 scrollbar-thin">
+                <div className="max-h-72 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 p-2 rounded-2xl bg-slate-50 border border-slate-200 scrollbar-thin">
                   {architects
                     .filter((a) => a.accountStatus === 'APPROVED' || a.isVerified)
                     .map((arch) => {
@@ -1735,15 +1735,18 @@ export const AdminRequests: React.FC = () => {
                                 : [...prev, arch.id]
                             );
                           }}
-                          className={`p-2.5 rounded-xl border flex items-center justify-between cursor-pointer transition ${
+                          className={`rounded-xl border p-3.5 cursor-pointer transition-all flex flex-col justify-between gap-2.5 ${
                             isSelected
-                              ? 'bg-indigo-50 border-indigo-300 text-indigo-950'
-                              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                              ? 'bg-indigo-50/80 border-indigo-400 text-indigo-950 shadow-xs ring-1 ring-indigo-300'
+                              : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:bg-slate-50/60'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-bold text-xs text-slate-900 leading-snug">
+                              {arch.firmName || arch.name}
+                            </span>
                             <div
-                              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
+                              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
                                 isSelected
                                   ? 'bg-indigo-600 border-indigo-600 text-white'
                                   : 'border-slate-300 bg-white'
@@ -1751,18 +1754,22 @@ export const AdminRequests: React.FC = () => {
                             >
                               {isSelected && <Check className="w-3 h-3" />}
                             </div>
-                            <div className="min-w-0">
-                              <span className="font-bold text-xs truncate block">
-                                {arch.firmName || arch.name}
-                              </span>
-                              <span className="text-[10px] text-slate-500 font-mono block">
-                                COA: {arch.coaNumber || 'COA Verified'} • {arch.city || 'Central'} • {arch.experienceYears || 5} Yrs Exp
-                              </span>
+                          </div>
+
+                          <div className="space-y-1 text-[10px] text-slate-500">
+                            <div className="font-mono text-slate-600">
+                              COA: {arch.coaNumber || 'COA Verified'}
+                            </div>
+                            <div>
+                              {arch.city || 'Central'} • {arch.experienceYears || 5} Yrs Exp
                             </div>
                           </div>
-                          <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">
-                            +91 {arch.phone ? arch.phone.replace(/\D/g, '').slice(-10) : ''}
-                          </span>
+
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                              +91 {arch.phone ? arch.phone.replace(/\D/g, '').slice(-10) : '—'}
+                            </span>
+                          </div>
                         </div>
                       );
                     })}
