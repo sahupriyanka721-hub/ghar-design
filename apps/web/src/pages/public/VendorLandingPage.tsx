@@ -251,29 +251,6 @@ export const VendorLandingPage: React.FC = () => {
             </motion.p>
 
             {/* Primary Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4"
-            >
-              <Link
-                to="/vendor/register"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] transition-all flex items-center justify-center gap-2 group"
-              >
-                <span>Register as Materials Supplier</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                to="/vendor/login"
-                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-blue-50 text-navy-950 border-2 border-blue-200 hover:border-blue-400 font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
-              >
-                <Store className="w-4 h-4 text-sky-600" />
-                <span>Vendor Depot Sign In</span>
-              </Link>
-            </motion.div>
-
             {/* Metric Counters Banner */}
             <div className="pt-10 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
               {[
