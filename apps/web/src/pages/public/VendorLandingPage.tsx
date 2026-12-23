@@ -212,6 +212,31 @@ export const VendorLandingPage: React.FC = () => {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-r from-sky-200/40 via-blue-200/30 to-indigo-100/30 blur-3xl pointer-events-none rounded-full" />
         <div className="absolute -top-24 right-10 w-96 h-96 bg-sky-200/20 rounded-full blur-3xl pointer-events-none" />
 
+        <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 mb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <Link to="/" className="flex items-center gap-2 font-black text-navy-950 text-base">
+              <Store className="w-5 h-5 text-sky-600" />
+              <span>BuildGhar</span>
+              <span className="hidden sm:inline text-xs font-bold text-slate-400">• Material Vendor Portal</span>
+            </Link>
+            <div className="flex items-center gap-2.5">
+              <Link
+                to="/vendor/login"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-navy-950 border border-slate-300 font-bold text-xs transition flex items-center gap-1.5"
+              >
+                <Store className="w-3.5 h-3.5 text-sky-600" />
+                <span>Vendor Depot Sign In</span>
+              </Link>
+              <Link
+                to="/vendor/register"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5"
+              >
+                <span>Register as Materials Supplier</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-4xl mx-auto space-y-5">
             {/* Top Pill Badge */}
