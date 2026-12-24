@@ -1335,9 +1335,10 @@ export const AdminVendors: React.FC = () => {
                   </div>
                 </div>
               </div>
+              </div>
 
               {/* Business & Material Supply Profile */}
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="w-full block mt-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
                 <h3 className="text-sm font-black uppercase tracking-wider text-navy-950 flex items-center gap-2">
                   <Store className="w-4 h-4 text-blue-600" />
                   <span>Business &amp; Material Supply Profile</span>
@@ -1392,12 +1393,12 @@ export const AdminVendors: React.FC = () => {
               </div>
 
               {/* Uploaded KYC & Compliance Documents */}
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div className="w-full block mt-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
                 <h3 className="text-sm font-black uppercase tracking-wider text-navy-950 flex items-center gap-2">
                   <FileCheck2 className="w-4 h-4 text-emerald-600" />
                   <span>Uploaded KYC &amp; Compliance Documents</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {[
                     { type: 'GST_CERTIFICATE', label: 'GST Certificate' },
                     { type: 'PAN_CARD', label: 'PAN Card' },
@@ -1451,7 +1452,6 @@ export const AdminVendors: React.FC = () => {
                   })}
                 </div>
               </div>
-            </div>
           </div>
         </div>
       )}
