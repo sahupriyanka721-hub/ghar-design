@@ -896,33 +896,157 @@ export const VendorRegister: React.FC = () => {
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">City / Region *</label>
-                        <SearchableCitySelect
-                          value={formData.city}
-                          onChange={(c) => handleInputChange('city', c)}
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">State *</label>
-                        <input
-                          type="text"
-                          value={formData.state}
-                          onChange={(e) => handleInputChange('state', e.target.value)}
-                          className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl focus:border-navy-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">PIN Code *</label>
-                        <input
-                          type="text"
-                          maxLength={6}
-                          placeholder=""
-                          value={formData.pinCode}
-                          onChange={(e) => handleInputChange('pinCode', e.target.value.replace(/\D/g, ''))}
-                          className="w-full px-3 py-2 text-xs font-mono border border-blue-200/80 rounded-xl focus:border-navy-900"
-                        />
-                      </div>
+                      {(() => {
+                        const STATE_CITIES: Record<string, { city: string; pin: string }[]> = {
+                          'Delhi NCR': [
+                            { city: 'New Delhi', pin: '110001' },
+                            { city: 'Gurugram', pin: '122001' },
+                            { city: 'Noida', pin: '201301' },
+                            { city: 'Faridabad', pin: '121001' },
+                            { city: 'Ghaziabad', pin: '201001' },
+                          ],
+                          Maharashtra: [
+                            { city: 'Mumbai', pin: '400001' },
+                            { city: 'Pune', pin: '411001' },
+                            { city: 'Nagpur', pin: '440001' },
+                            { city: 'Nashik', pin: '422001' },
+                            { city: 'Thane', pin: '400601' },
+                          ],
+                          Karnataka: [
+                            { city: 'Bengaluru', pin: '560001' },
+                            { city: 'Mysuru', pin: '570001' },
+                            { city: 'Hubballi', pin: '580020' },
+                            { city: 'Mangaluru', pin: '575001' },
+                          ],
+                          'Madhya Pradesh': [
+                            { city: 'Bhopal', pin: '462001' },
+                            { city: 'Indore', pin: '452001' },
+                            { city: 'Jabalpur', pin: '482001' },
+                            { city: 'Gwalior', pin: '474001' },
+                          ],
+                          'Uttar Pradesh': [
+                            { city: 'Lucknow', pin: '226001' },
+                            { city: 'Kanpur', pin: '208001' },
+                            { city: 'Varanasi', pin: '221001' },
+                            { city: 'Agra', pin: '282001' },
+                            { city: 'Greater Noida', pin: '201306' },
+                          ],
+                          Rajasthan: [
+                            { city: 'Jaipur', pin: '302001' },
+                            { city: 'Jodhpur', pin: '342001' },
+                            { city: 'Udaipur', pin: '313001' },
+                            { city: 'Kota', pin: '324001' },
+                          ],
+                          Gujarat: [
+                            { city: 'Ahmedabad', pin: '380001' },
+                            { city: 'Surat', pin: '395001' },
+                            { city: 'Vadodara', pin: '390001' },
+                            { city: 'Rajkot', pin: '360001' },
+                          ],
+                          'Tamil Nadu': [
+                            { city: 'Chennai', pin: '600001' },
+                            { city: 'Coimbatore', pin: '641001' },
+                            { city: 'Madurai', pin: '625001' },
+                          ],
+                          Telangana: [
+                            { city: 'Hyderabad', pin: '500001' },
+                            { city: 'Warangal', pin: '506001' },
+                          ],
+                          Haryana: [
+                            { city: 'Gurugram', pin: '122001' },
+                            { city: 'Faridabad', pin: '121001' },
+                            { city: 'Panipat', pin: '132103' },
+                            { city: 'Ambala', pin: '134003' },
+                          ],
+                          Punjab: [
+                            { city: 'Chandigarh', pin: '160001' },
+                            { city: 'Ludhiana', pin: '141001' },
+                            { city: 'Amritsar', pin: '143001' },
+                          ],
+                          'West Bengal': [
+                            { city: 'Kolkata', pin: '700001' },
+                            { city: 'Siliguri', pin: '734001' },
+                          ],
+                          Bihar: [
+                            { city: 'Patna', pin: '800001' },
+                            { city: 'Gaya', pin: '823001' },
+                          ],
+                          Uttarakhand: [
+                            { city: 'Dehradun', pin: '248001' },
+                            { city: 'Haridwar', pin: '249401' },
+                          ],
+                        };
+                        const stateList = Object.keys(STATE_CITIES);
+                        const cityOptions = STATE_CITIES[formData.state] || [];
+                        return (
+                          <>
+                            <div>
+                              <label className="text-xs font-bold text-slate-700 block mb-1">State *</label>
+                              <select
+                                value={formData.state}
+                                onChange={(e) => {
+                                  const nextState = e.target.value;
+                                  const list = STATE_CITIES[nextState] || [];
+                                  handleInputChange('state', nextState);
+                                  if (list.length > 0) {
+                                    handleInputChange('city', list[0].city);
+                                    handleInputChange('pinCode', list[0].pin);
+                                  } else {
+                                    handleInputChange('city', '');
+                                    handleInputChange('pinCode', '');
+                                  }
+                                }}
+                                className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl bg-white focus:border-navy-900"
+                              >
+                                <option value="">Select State</option>
+                                {stateList.map((st) => (
+                                  <option key={st} value={st}>
+                                    {st}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="text-xs font-bold text-slate-700 block mb-1">City / Region *</label>
+                              {cityOptions.length > 0 ? (
+                                <select
+                                  value={formData.city}
+                                  onChange={(e) => {
+                                    const nextCity = e.target.value;
+                                    handleInputChange('city', nextCity);
+                                    const matched = cityOptions.find((c) => c.city === nextCity);
+                                    if (matched) handleInputChange('pinCode', matched.pin);
+                                  }}
+                                  className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl bg-white focus:border-navy-900"
+                                >
+                                  <option value="">Select City</option>
+                                  {cityOptions.map((c) => (
+                                    <option key={c.city} value={c.city}>
+                                      {c.city}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <SearchableCitySelect
+                                  value={formData.city}
+                                  onChange={(c) => handleInputChange('city', c)}
+                                />
+                              )}
+                            </div>
+                            <div>
+                              <label className="text-xs font-bold text-slate-700 block mb-1">PIN Code *</label>
+                              <input
+                                type="text"
+                                maxLength={6}
+                                placeholder="Auto-filled on city select"
+                                value={formData.pinCode}
+                                onChange={(e) => handleInputChange('pinCode', e.target.value.replace(/\D/g, ''))}
+                                className="w-full px-3 py-2 text-xs font-mono border border-blue-200/80 rounded-xl focus:border-navy-900"
+                              />
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div>
