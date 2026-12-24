@@ -1208,14 +1208,63 @@ export const VendorRegister: React.FC = () => {
                                 </span>
                               )}
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleAddMockDoc(item.type, item.title)}
-                              className="px-3 py-1.5 bg-white border border-blue-200 rounded-xl text-xs font-bold text-navy-950 hover:bg-slate-100 transition flex items-center gap-1 shadow-2xs shrink-0"
-                            >
-                              <Upload className="w-3.5 h-3.5" />
-                              <span>{existing ? 'Re-upload' : 'Upload'}</span>
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {existing && (existing.dataUrl || existing.fileUrl) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const url = existing.dataUrl || existing.fileUrl || '';
+                                    const win = window.open('', '_blank');
+                                    if (win) {
+                                      win.document.write(
+                                        url.startsWith('data:image')
+                                          ? `<img src="${url}" style="max-width:100%;height:auto;margin:auto;display:block;" />`
+                                          : `<iframe src="${url}" style="width:100%;height:100vh;border:0;"></iframe>`
+                                      );
+                                    }
+                                  }}
+                                  className="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>View</span>
+                                </button>
+                              )}
+                              <label className="px-3 py-1.5 bg-white border border-blue-200 rounded-xl text-xs font-bold text-navy-950 hover:bg-slate-100 transition flex items-center gap-1 shadow-2xs cursor-pointer">
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>{existing ? 'Re-upload' : 'Upload'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*,.pdf"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      const dataUrl = String(reader.result || '');
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        documents: [
+                                          ...prev.documents.filter((d) => d.type !== item.type),
+                                          {
+                                            id: `doc-${item.type}-${Date.now()}`,
+                                            type: item.type,
+                                            title: item.title,
+                                            fileName: file.name,
+                                            fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+                                            dataUrl,
+                                            fileUrl: dataUrl,
+                                            status: 'PENDING_REVIEW',
+                                            uploadedAt: new Date().toISOString(),
+                                          } as any,
+                                        ],
+                                      }));
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }}
+                                />
+                              </label>
+                            </div>
                           </div>
                         );
                       })}
