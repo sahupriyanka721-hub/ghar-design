@@ -1335,6 +1335,122 @@ export const AdminVendors: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Business & Material Supply Profile */}
+              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h3 className="text-sm font-black uppercase tracking-wider text-navy-950 flex items-center gap-2">
+                  <Store className="w-4 h-4 text-blue-600" />
+                  <span>Business &amp; Material Supply Profile</span>
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Business Type:</span>
+                    <span className="font-bold text-slate-900">{(selectedVendorForModal as any).businessType || 'Wholesaler / Depot'}</span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Years in Business:</span>
+                    <span className="font-bold text-slate-900">{(selectedVendorForModal as any).yearsInBusiness ? `${(selectedVendorForModal as any).yearsInBusiness} Years` : 'Not Specified'}</span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Delivery Radius / Cities:</span>
+                    <span className="font-bold text-slate-900">
+                      {(selectedVendorForModal as any).deliveryRadiusKm ? `${(selectedVendorForModal as any).deliveryRadiusKm} km` : 'Local'} •{' '}
+                      {Array.isArray((selectedVendorForModal as any).serviceableCities) && (selectedVendorForModal as any).serviceableCities.length > 0
+                        ? (selectedVendorForModal as any).serviceableCities.join(', ')
+                        : selectedVendorForModal.city || 'Not Specified'}
+                    </span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Min Order Value:</span>
+                    <span className="font-bold text-slate-900 font-mono">
+                      {(selectedVendorForModal as any).minOrderValue ? formatINR(Number((selectedVendorForModal as any).minOrderValue) * 100) : 'No Minimum'}
+                    </span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 md:col-span-2 space-y-2">
+                    <span className="text-slate-500 block">Material Categories:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.isArray((selectedVendorForModal as any).categories) && (selectedVendorForModal as any).categories.length > 0 ? (
+                        (selectedVendorForModal as any).categories.map((cat: string, i: number) => (
+                          <span key={i} className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
+                            {cat}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-slate-400">Not specified</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 md:col-span-2 flex justify-between gap-2">
+                    <span className="text-slate-500">Brands Handled:</span>
+                    <span className="font-bold text-slate-900">
+                      {Array.isArray((selectedVendorForModal as any).brands) && (selectedVendorForModal as any).brands.length > 0
+                        ? (selectedVendorForModal as any).brands.join(', ')
+                        : (selectedVendorForModal as any).brandsHandled || 'Not specified'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Uploaded KYC & Compliance Documents */}
+              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h3 className="text-sm font-black uppercase tracking-wider text-navy-950 flex items-center gap-2">
+                  <FileCheck2 className="w-4 h-4 text-emerald-600" />
+                  <span>Uploaded KYC &amp; Compliance Documents</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { type: 'GST_CERTIFICATE', label: 'GST Certificate' },
+                    { type: 'PAN_CARD', label: 'PAN Card' },
+                    { type: 'CANCELLED_CHEQUE', label: 'Cancelled Cheque' },
+                    { type: 'SHOP_ESTABLISHMENT', label: 'Warehouse / Trade License' },
+                  ].map((slot) => {
+                    const docs: any[] = Array.isArray((selectedVendorForModal as any).documents)
+                      ? (selectedVendorForModal as any).documents
+                      : [];
+                    const doc = docs.find((d) => d.type === slot.type);
+                    const url = doc?.dataUrl || doc?.fileUrl || '';
+                    return (
+                      <div key={slot.type} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-bold text-navy-950">{slot.label}</div>
+                          <div className="text-[11px] text-slate-500 mt-1 truncate">
+                            {doc?.fileName || (url ? 'Uploaded Document' : 'Not uploaded')}
+                          </div>
+                        </div>
+                        {url ? (
+                          <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const win = window.open('', '_blank');
+                                if (win) {
+                                  win.document.write(
+                                    url.startsWith('data:image')
+                                      ? `<img src="${url}" style="max-width:100%;height:auto;margin:auto;display:block;" />`
+                                      : `<iframe src="${url}" style="width:100%;height:100vh;border:0;"></iframe>`
+                                  );
+                                }
+                              }}
+                              className="flex-1 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition"
+                            >
+                              View
+                            </button>
+                            <a
+                              href={url}
+                              download={doc?.fileName || `${slot.type}.png`}
+                              className="flex-1 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold text-center transition"
+                            >
+                              Download
+                            </a>
+                          </div>
+                        ) : (
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Not uploaded</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
