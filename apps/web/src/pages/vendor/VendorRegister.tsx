@@ -1353,7 +1353,41 @@ export const VendorRegister: React.FC = () => {
                           maxLength={11}
                           placeholder="Enter 11-digit IFSC code"
                           value={formData.ifsc}
-                          onChange={(e) => handleInputChange('ifsc', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11))}
+                          onChange={(e) => {
+                            const code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+                            handleInputChange('ifsc', code);
+                            if (code.length >= 4) {
+                              const prefixMap: Record<string, string> = {
+                                SBIN: 'State Bank of India',
+                                HDFC: 'HDFC Bank',
+                                ICIC: 'ICICI Bank',
+                                AXIS: 'Axis Bank',
+                                PUNB: 'Punjab National Bank',
+                                KKBK: 'Kotak Mahindra Bank',
+                                BARB: 'Bank of Baroda',
+                                UBIN: 'Union Bank of India',
+                                CNRB: 'Canara Bank',
+                                IDIB: 'Indian Bank',
+                                YESB: 'Yes Bank',
+                                INDB: 'IndusInd Bank',
+                                IDFB: 'IDFC First Bank',
+                              };
+                              const prefix = code.slice(0, 4);
+                              if (prefixMap[prefix]) {
+                                handleInputChange('bankName', prefixMap[prefix]);
+                              }
+                            }
+                            if (code.length === 11) {
+                              fetch(`https://ifsc.razorpay.com/${code}`)
+                                .then((r) => (r.ok ? r.json() : null))
+                                .then((data) => {
+                                  if (data && data.BANK) {
+                                    handleInputChange('bankName', data.BANK);
+                                  }
+                                })
+                                .catch(() => {});
+                            }
+                          }}
                           className="w-full px-3 py-2 text-xs font-mono font-bold uppercase border border-blue-200/80 rounded-xl focus:border-navy-900"
                         />
                       </div>
