@@ -37,6 +37,7 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [partnersDropdownOpen, setPartnersDropdownOpen] = useState(false);
+  const [exploreDropdownOpen, setExploreDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const partnersDropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -142,6 +143,57 @@ export const Header: React.FC = () => {
               </Link>
             );
           })}
+          {/* Explore Dropdown (Home Loan Desk) */}
+          <div
+            className="relative"
+            onMouseLeave={() => setExploreDropdownOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
+              onMouseEnter={() => setExploreDropdownOpen(true)}
+              className="py-2 px-3 xl:px-3.5 rounded-full text-[13px] xl:text-[13.5px] font-semibold text-slate-700 hover:text-navy-950 transition-colors duration-200 flex items-center gap-1"
+            >
+              <span>Explore</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${exploreDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {exploreDropdownOpen && (
+              <div className="absolute left-0 top-full pt-2 w-80 z-50">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-1.5">
+                  <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-sky-700">
+                    Home Loan Desk
+                  </div>
+                  <Link
+                    to="/home-loan/calculator"
+                    onClick={() => setExploreDropdownOpen(false)}
+                    className="block p-2.5 rounded-xl hover:bg-sky-50 transition"
+                  >
+                    <div className="text-xs font-bold text-slate-900">Home Loan Calculator</div>
+                    <div className="text-[11px] text-slate-500">Calculate Monthly EMIs &amp; Eligibility instantly</div>
+                  </Link>
+                  <Link
+                    to="/home-loan/apply"
+                    onClick={() => setExploreDropdownOpen(false)}
+                    className="block p-2.5 rounded-xl hover:bg-sky-50 transition"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-900">Apply for Loan</span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-bold">Instant Approval</span>
+                    </div>
+                    <div className="text-[11px] text-slate-500">Digital submission to top partner banks &amp; NBFCs</div>
+                  </Link>
+                  <Link
+                    to="/home-loan/enquiry"
+                    onClick={() => setExploreDropdownOpen(false)}
+                    className="block p-2.5 rounded-xl hover:bg-sky-50 transition"
+                  >
+                    <div className="text-xs font-bold text-slate-900">Enquiry for Loan</div>
+                    <div className="text-[11px] text-slate-500">Request callback within 2 hours</div>
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
           {/* For Partners Dropdown (Professional & Vendor) */}
           <div className="relative" ref={partnersDropdownRef}>
             <button
@@ -549,6 +601,35 @@ export const Header: React.FC = () => {
               );
             })}
           </nav>
+          {/* Mobile Explore (Home Loan Desk) Section */}
+          <div className="pt-2 border-t border-slate-100 font-display">
+            <div className="px-1 py-1 text-[11px] font-bold text-sky-700 uppercase tracking-wider">
+              Explore • Home Loan Desk
+            </div>
+            <div className="grid grid-cols-1 gap-1.5 mt-1">
+              <Link
+                to="/home-loan/calculator"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-xl bg-slate-50 text-xs font-bold text-slate-800 hover:bg-sky-50"
+              >
+                Home Loan Calculator
+              </Link>
+              <Link
+                to="/home-loan/apply"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-xl bg-slate-50 text-xs font-bold text-slate-800 hover:bg-sky-50"
+              >
+                Apply for Loan
+              </Link>
+              <Link
+                to="/home-loan/enquiry"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-xl bg-slate-50 text-xs font-bold text-slate-800 hover:bg-sky-50"
+              >
+                Enquiry for Loan
+              </Link>
+            </div>
+          </div>
           {/* Mobile For Partners Section */}
           <div className="pt-2 border-t border-slate-100 font-display">
             <div className="px-1 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
