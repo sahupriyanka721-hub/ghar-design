@@ -74,8 +74,21 @@ export const HomeLoanApply: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-slate-50 pb-10">
+      {/* Breadcrumb & Quick Switcher */}
+      <div className="bg-white border-b border-slate-200 px-4 py-2.5 mb-8">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-slate-500">
+            <Link to="/" className="hover:text-slate-900">Home</Link> / <span>Home Loan</span> / <strong className="text-slate-900">Apply</strong>
+          </div>
+          <div className="flex items-center gap-2 font-bold">
+            <Link to="/home-loan/calculator" className="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100">Calculator</Link>
+            <Link to="/home-loan/apply" className="px-2.5 py-1 rounded-lg bg-slate-900 text-white">Apply</Link>
+            <Link to="/home-loan/enquiry" className="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100">Enquiry</Link>
+          </div>
+        </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-4 space-y-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Apply for Home Loan &amp; Construction Finance</h1>
           <div className="mt-4 flex flex-wrap gap-2">
