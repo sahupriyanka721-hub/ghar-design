@@ -1,4 +1,7 @@
 import { VendorLandingPage } from './pages/public/VendorLandingPage.js';
+import { HomeLoanCalculator } from './pages/public/HomeLoanCalculator.js';
+import { HomeLoanApply } from './pages/public/HomeLoanApply.js';
+import { HomeLoanEnquiry } from './pages/public/HomeLoanEnquiry.js';
 import { BuildGharLoader } from './components/common/BuildGharLoader.js';
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
@@ -241,6 +244,9 @@ export const App: React.FC = () => {
           <Route path="/vendor-partner" element={<VendorLandingPage />} />
           <Route path="/vendor/partner" element={<VendorLandingPage />} />
           <Route path="/vendors" element={<VendorLandingPage />} />
+          <Route path="/home-loan/calculator" element={<HomeLoanCalculator />} />
+          <Route path="/home-loan/apply" element={<HomeLoanApply />} />
+          <Route path="/home-loan/enquiry" element={<HomeLoanEnquiry />} />
 
           <Route path="/materials" element={<BuyMaterials />} />
           <Route path="/terms" element={<Terms />} />
