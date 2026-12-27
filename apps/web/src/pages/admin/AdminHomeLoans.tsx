@@ -613,94 +613,194 @@ export const AdminHomeLoans: React.FC = () => {
             </div>
           </div>
 
-          <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 text-xs">
-            <div className="lg:col-span-2 space-y-5">
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-                <div className="font-bold text-slate-900 uppercase tracking-wider">Personal &amp; Contact Details</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>Full Name: <strong>{selectedApp.fullName}</strong></div>
-                  <div>Mobile: <strong>{selectedApp.phone}</strong></div>
-                  <div>Email: <strong>{selectedApp.email || '—'}</strong></div>
-                  <div>City: <strong>{selectedApp.city || '—'}</strong></div>
-                  <div>PAN: <strong className="font-mono">{selectedApp.pan || '—'}</strong></div>
-                </div>
-              </div>
+          <div className="max-w-7xl mx-auto p-6 space-y-5 text-xs">
+            {(() => {
+              const selectedBankObj = banks.find((b) => b.name === drawerBank) || banks.find((b) => b.isActive) || banks[0];
+              const rate = selectedBankObj ? selectedBankObj.startingRate : 8.5;
+              const bankLabel = selectedBankObj ? selectedBankObj.name : 'Partner Bank';
+              const P = Number(selectedApp.loanAmount) || 0;
+              const years = Number(selectedApp.tenureYears) || 20;
+              const r = rate / 12 / 100;
+              const n = years * 12;
+              const factor = Math.pow(1 + r, n);
+              const estEmi = r > 0 && n > 0 ? Math.round((P * r * factor) / (factor - 1)) : Math.round(P / (n || 1));
+              const totalRepay = estEmi * n;
+              const totalInterest = Math.max(0, totalRepay - P);
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-                <div className="font-bold text-slate-900 uppercase tracking-wider">Property &amp; Loan Requirements</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>Purpose: <strong>{selectedApp.loanPurpose}</strong></div>
-                  <div>Site Location: <strong>{selectedApp.siteCity || selectedApp.city || '—'}</strong></div>
-                  <div>Loan Amount: <strong className="font-mono text-emerald-700">{formatINR(selectedApp.loanAmount)}</strong></div>
-                  <div>Tenure: <strong>{selectedApp.tenureYears} Years</strong></div>
-                  <div>Plot Area: <strong>{selectedApp.plotArea || '—'} sq.ft</strong></div>
-                  <div>Co-Applicant: <strong>{selectedApp.coApplicant || 'No'}</strong></div>
-                </div>
-              </div>
+              const income = Number(selectedApp.monthlyIncome) || 0;
+              const existingEmi = Number(selectedApp.existingEmis) || 0;
+              const foirPct = income > 0 ? ((existingEmi + estEmi) / income) * 100 : 0;
+              const foirBadge =
+                foirPct <= 45
+                  ? { label: 'Eligible (Low Risk)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                  : foirPct <= 55
+                  ? { label: 'Moderate Risk', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+                  : { label: 'High Risk', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
 
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
-                <div className="font-bold text-slate-900 uppercase tracking-wider">Income &amp; Employment Details</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div>Employment Type: <strong>{selectedApp.employmentType}</strong></div>
-                  <div>Employer / Company: <strong>{selectedApp.employerName || '—'}</strong></div>
-                  <div>Monthly Net Income: <strong>{selectedApp.monthlyIncome ? formatINR(Number(selectedApp.monthlyIncome)) : '—'}</strong></div>
-                  <div>Existing Monthly EMIs: <strong>{selectedApp.existingEmis || '0'}</strong></div>
-                </div>
-              </div>
-            </div>
+              const maxAllowedEmi = Math.max(0, income * 0.5 - existingEmi);
+              const maxRecLoan = r > 0 && n > 0 ? Math.round((maxAllowedEmi * (factor - 1)) / (r * factor)) : 0;
+              const fmtLCr = (val: number) =>
+                val >= 10000000 ? `₹${(val / 10000000).toFixed(2)} Cr` : `₹${(val / 100000).toFixed(2)} L`;
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 h-fit">
-              <div className="font-bold text-slate-900 uppercase tracking-wider">Admin Action Panel</div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Assign Partner Bank</label>
-                <select
-                  value={drawerBank}
-                  onChange={(e) => setDrawerBank(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
-                >
-                  <option value="">-- Select Partner Bank --</option>
-                  {banks.filter((b) => b.isActive).map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name} ({b.startingRate.toFixed(2)}% p.a.)
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Admin Assessment Notes</label>
-                <textarea
-                  rows={4}
-                  value={drawerNotes}
-                  onChange={(e) => setDrawerNotes(e.target.value)}
-                  placeholder="Add credit assessment or bank forwarding remarks..."
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateAppStatus('FORWARDED_TO_BANK')}
-                  className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-500"
-                >
-                  Forward to Bank
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateAppStatus('APPROVED')}
-                  className="w-full rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
-                >
-                  <CheckCircle2 className="inline h-3.5 w-3.5 mr-1" />
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateAppStatus('REJECTED')}
-                  className="w-full rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
+              return (
+                <>
+                  {/* Top Horizontal Summary Strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Loan Requested</div>
+                      <div className="mt-1 text-xl font-black font-mono text-slate-900">{formatINR(P)}</div>
+                      <div className="mt-1 text-[11px] text-slate-500">{selectedApp.loanPurpose} • {years} Years</div>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estimated Monthly EMI</div>
+                      <div className="mt-1 text-xl font-black font-mono text-sky-700">{formatINR(estEmi)} / mo</div>
+                      <div className="mt-1 text-[11px] text-slate-500">@ {rate.toFixed(2)}% p.a. ({bankLabel})</div>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">FOIR / Debt Ratio</div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-xl font-black font-mono text-slate-900">{income > 0 ? `${foirPct.toFixed(1)}%` : '—'}</span>
+                        {income > 0 && (
+                          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${foirBadge.cls}`}>
+                            {foirBadge.label}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 text-[11px] text-slate-500">50% FOIR benchmark</div>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net Monthly Income</div>
+                      <div className="mt-1 text-xl font-black font-mono text-slate-900">{income > 0 ? formatINR(income) : '—'}</div>
+                      <div className="mt-1 text-[11px] text-slate-500">Existing EMIs: {formatINR(existingEmi)} • {selectedApp.employmentType}</div>
+                    </div>
+                  </div>
+
+                  {/* 3-Column Bento Grid */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    {/* Column 1 */}
+                    <div className="space-y-5">
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Personal &amp; Contact Details</div>
+                        <div className="space-y-1.5 text-slate-600">
+                          <div className="flex justify-between"><span>Full Name</span><strong className="text-slate-900">{selectedApp.fullName}</strong></div>
+                          <div className="flex justify-between"><span>Mobile</span><strong className="text-slate-900">{selectedApp.phone}</strong></div>
+                          <div className="flex justify-between"><span>Email</span><strong className="text-slate-900">{selectedApp.email || '—'}</strong></div>
+                          <div className="flex justify-between"><span>Current City</span><strong className="text-slate-900">{selectedApp.city || '—'}</strong></div>
+                          <div className="flex justify-between"><span>PAN Number</span><strong className="font-mono text-slate-900">{selectedApp.pan || '—'}</strong></div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Property &amp; Site Details</div>
+                        <div className="space-y-1.5 text-slate-600">
+                          <div className="flex justify-between"><span>Loan Purpose</span><strong className="text-slate-900">{selectedApp.loanPurpose}</strong></div>
+                          <div className="flex justify-between"><span>Site Location</span><strong className="text-slate-900">{selectedApp.siteCity || selectedApp.city || '—'}</strong></div>
+                          <div className="flex justify-between"><span>Plot Area</span><strong className="text-slate-900">{selectedApp.plotArea ? `${selectedApp.plotArea} sq.ft` : '—'}</strong></div>
+                          <div className="flex justify-between"><span>Co-Applicant</span><strong className="text-slate-900">{selectedApp.coApplicant || 'No'}</strong></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Column 2 */}
+                    <div className="space-y-5">
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Income &amp; Employment</div>
+                        <div className="space-y-1.5 text-slate-600">
+                          <div className="flex justify-between"><span>Employment Type</span><strong className="text-slate-900">{selectedApp.employmentType}</strong></div>
+                          <div className="flex justify-between"><span>Employer / Company</span><strong className="text-slate-900">{selectedApp.employerName || '—'}</strong></div>
+                          <div className="flex justify-between"><span>Monthly Net Income</span><strong className="font-mono text-slate-900">{income > 0 ? formatINR(income) : '—'}</strong></div>
+                          <div className="flex justify-between"><span>Existing EMIs</span><strong className="font-mono text-slate-900">{formatINR(existingEmi)}</strong></div>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Financial &amp; EMI Eligibility</div>
+                        <div className="space-y-1.5 text-slate-600">
+                          <div className="flex justify-between"><span>Max Recommended Loan (50% FOIR)</span><strong className="font-mono text-emerald-700">{income > 0 ? fmtLCr(maxRecLoan) : '—'}</strong></div>
+                          <div className="flex justify-between"><span>Total Interest Payable</span><strong className="font-mono text-amber-700">{formatINR(totalInterest)}</strong></div>
+                          <div className="flex justify-between"><span>Total Repayment</span><strong className="font-mono text-slate-900">{formatINR(totalRepay)}</strong></div>
+                        </div>
+                        <div className="pt-1 space-y-1">
+                          <div className="flex justify-between text-[11px] font-semibold">
+                            <span>FOIR Utilization</span>
+                            <span>{income > 0 ? `${foirPct.toFixed(1)}%` : '0%'}</span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${foirPct <= 45 ? 'bg-emerald-500' : foirPct <= 55 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                              style={{ width: `${Math.min(100, Math.round(foirPct))}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Column 3 */}
+                    <div className="space-y-5">
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Admin Action Panel</div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Assign Partner Bank</label>
+                          <select
+                            value={drawerBank}
+                            onChange={(e) => setDrawerBank(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                          >
+                            <option value="">-- Select Partner Bank --</option>
+                            {banks.filter((b) => b.isActive).map((b) => (
+                              <option key={b.id} value={b.name}>
+                                {b.name} ({b.startingRate.toFixed(2)}% p.a.)
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">Admin Assessment Notes</label>
+                          <textarea
+                            rows={3}
+                            value={drawerNotes}
+                            onChange={(e) => setDrawerNotes(e.target.value)}
+                            placeholder="Add credit assessment or bank forwarding remarks..."
+                            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateAppStatus('FORWARDED_TO_BANK')}
+                            className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-500"
+                          >
+                            Forward to Bank
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateAppStatus('APPROVED')}
+                            className="w-full rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+                          >
+                            <CheckCircle2 className="inline h-3.5 w-3.5 mr-1" />
+                            Approve Application
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateAppStatus('REJECTED')}
+                            className="w-full rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                          >
+                            Reject Application
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5 text-slate-600">
+                        <div className="font-bold text-slate-900 uppercase tracking-wider">Application Metadata</div>
+                        <div className="flex justify-between"><span>Submitted</span><strong>{new Date(selectedApp.createdAt).toLocaleDateString('en-IN')}</strong></div>
+                        <div className="flex justify-between"><span>Source</span><strong className="font-mono">/home-loan/apply</strong></div>
+                        <div className="flex justify-between"><span>Reviewer</span><strong>Super Admin Desk</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>,
           document.body
