@@ -575,8 +575,8 @@ export const AdminHomeLoans: React.FC = () => {
 
       {/* Full-Window View Details Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 bg-slate-50 overflow-y-auto">
-          <div className="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 py-4">
+        <div className="fixed inset-0 z-[9999] bg-slate-50 overflow-y-auto pt-0">
+          <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4">
             <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
