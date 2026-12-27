@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Landmark,
   Download,
@@ -64,6 +65,15 @@ export const AdminHomeLoans: React.FC = () => {
   const [drawerNotes, setDrawerNotes] = useState('');
 
   const [showBankModal, setShowBankModal] = useState(false);
+
+  useEffect(() => {
+    if (!selectedApp) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [selectedApp]);
   const [bankName, setBankName] = useState('');
   const [bankRate, setBankRate] = useState('8.50');
   const [bankLtv, setBankLtv] = useState('85');
@@ -573,10 +583,11 @@ export const AdminHomeLoans: React.FC = () => {
         </div>
       )}
 
-      {/* Full-Window View Details Modal */}
-      {selectedApp && (
-        <div className="fixed inset-0 z-[9999] bg-slate-50 overflow-y-auto pt-0">
-          <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4">
+      {/* Full-Window View Details Modal via Portal */}
+      {selectedApp &&
+        createPortal(
+          <div className="fixed inset-0 z-[99999] bg-slate-50 overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4">
             <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
@@ -691,8 +702,9 @@ export const AdminHomeLoans: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Add Partner Bank Modal */}
       {showBankModal && (
