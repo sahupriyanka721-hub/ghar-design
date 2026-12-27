@@ -181,7 +181,7 @@ export const AdminHomeLoans: React.FC = () => {
             <Landmark className="h-3.5 w-3.5" />
             HOME LOAN &amp; FINANCE DESK
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">Home Loan &amp; Finance Desk</h1>
+          <h1 className="mt-2 text-2xl font-bold text-white tracking-tight">Home Loan &amp; Finance Desk</h1>
           <p className="mt-1 text-sm text-slate-300">
             Manage home loan applications, callback enquiries, and partner bank interest rates.
           </p>
