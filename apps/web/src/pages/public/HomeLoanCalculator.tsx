@@ -27,6 +27,26 @@ export const HomeLoanCalculator: React.FC = () => {
   const [tenureYears, setTenureYears] = useState<number>(20);
   const [employmentType, setEmploymentType] = useState<'SALARIED' | 'SELF_EMPLOYED'>('SALARIED');
 
+  const TAB_DEFAULTS = {
+    CONSTRUCTION: { amount: 3500000, rate: 8.45, tenure: 20 },
+    PLOT: { amount: 2000000, rate: 8.85, tenure: 15 },
+    RENOVATION: { amount: 800000, rate: 9.25, tenure: 10 },
+  } as const;
+
+  const handleTabChange = (nextTab: 'CONSTRUCTION' | 'PLOT' | 'RENOVATION') => {
+    setLoanTab(nextTab);
+    const cfg = TAB_DEFAULTS[nextTab];
+    setLoanAmount(cfg.amount);
+    setInterestRate(Number((cfg.rate + (employmentType === 'SELF_EMPLOYED' ? 0.25 : 0)).toFixed(2)));
+    setTenureYears(cfg.tenure);
+  };
+
+  const handleEmploymentChange = (nextEmp: 'SALARIED' | 'SELF_EMPLOYED') => {
+    if (nextEmp === employmentType) return;
+    setEmploymentType(nextEmp);
+    setInterestRate((prev) => Number((prev + (nextEmp === 'SELF_EMPLOYED' ? 0.25 : -0.25)).toFixed(2)));
+  };
+
   // Quick Apply mini-form
   const [quickName, setQuickName] = useState('');
   const [quickPhone, setQuickPhone] = useState('');
@@ -135,7 +155,7 @@ export const HomeLoanCalculator: React.FC = () => {
               <button
                 key={t.key}
                 type="button"
-                onClick={() => setLoanTab(t.key as any)}
+                onClick={() => handleTabChange(t.key as any)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
                   loanTab === t.key
                     ? 'bg-slate-900 text-white'
@@ -155,7 +175,7 @@ export const HomeLoanCalculator: React.FC = () => {
                   <button
                     key={emp}
                     type="button"
-                    onClick={() => setEmploymentType(emp)}
+                    onClick={() => handleEmploymentChange(emp)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                       employmentType === emp
                         ? 'bg-sky-50 border-sky-400 text-sky-900'
