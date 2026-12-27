@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PhoneCall, CheckCircle2, Clock, Building2, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
+import { saveHomeLoanEnquiry } from '../../data/homeLoanStore';
 
 export const HomeLoanEnquiry: React.FC = () => {
   const { success } = useToast();
@@ -20,6 +21,17 @@ export const HomeLoanEnquiry: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    saveHomeLoanEnquiry({
+      fullName,
+      phone,
+      email,
+      city: location,
+      loanType,
+      estimatedAmount: estLoan,
+      preferredTime: callbackTime,
+      employmentType: empType,
+      message,
+    });
     setSubmitted(true);
     success('Enquiry submitted! Our Home Loan Advisor will call you within 120 minutes.');
   };

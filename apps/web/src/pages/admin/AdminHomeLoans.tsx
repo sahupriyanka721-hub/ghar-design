@@ -1,0 +1,594 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Landmark,
+  Download,
+  Plus,
+  Search,
+  Eye,
+  X,
+  Building2,
+  PhoneCall,
+  CheckCircle2,
+  ArrowRight,
+  FileText,
+} from 'lucide-react';
+import {
+  getHomeLoanApplications,
+  updateHomeLoanApplication,
+  saveHomeLoanApplication,
+  getHomeLoanEnquiries,
+  updateHomeLoanEnquiryStatus,
+  getPartnerBanks,
+  savePartnerBank,
+  togglePartnerBankActive,
+  type HomeLoanApplication,
+  type HomeLoanEnquiryRecord,
+  type LoanApplicationStatus,
+  type LoanEnquiryStatus,
+  type PartnerBankRecord,
+} from '../../data/homeLoanStore';
+import { useToast } from '../../context/ToastContext';
+
+const formatINR = (val: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
+    Math.round(val || 0)
+  );
+
+const APP_STATUS_BADGE: Record<LoanApplicationStatus, string> = {
+  PENDING_REVIEW: 'bg-amber-50 text-amber-700 border-amber-200',
+  UNDER_VERIFICATION: 'bg-sky-50 text-sky-700 border-sky-200',
+  FORWARDED_TO_BANK: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  APPROVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
+};
+
+const ENQ_STATUS_BADGE: Record<LoanEnquiryStatus, string> = {
+  NEW: 'bg-amber-50 text-amber-700 border-amber-200',
+  CONTACTED: 'bg-sky-50 text-sky-700 border-sky-200',
+  CONVERTED_TO_APP: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  CLOSED: 'bg-slate-100 text-slate-600 border-slate-200',
+};
+
+export const AdminHomeLoans: React.FC = () => {
+  const { success } = useToast();
+  const [activeTab, setActiveTab] = useState<'APPLICATIONS' | 'ENQUIRIES' | 'BANKS'>('APPLICATIONS');
+  const [applications, setApplications] = useState<HomeLoanApplication[]>(() => getHomeLoanApplications());
+  const [enquiries, setEnquiries] = useState<HomeLoanEnquiryRecord[]>(() => getHomeLoanEnquiries());
+  const [banks, setBanks] = useState<PartnerBankRecord[]>(() => getPartnerBanks());
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+
+  const [selectedApp, setSelectedApp] = useState<HomeLoanApplication | null>(null);
+  const [drawerBank, setDrawerBank] = useState('');
+  const [drawerNotes, setDrawerNotes] = useState('');
+
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [bankName, setBankName] = useState('');
+  const [bankRate, setBankRate] = useState('8.50');
+  const [bankLtv, setBankLtv] = useState('85');
+  const [bankFee, setBankFee] = useState('0.50% + GST');
+
+  const kpis = useMemo(() => {
+    const pendingApps = applications.filter((a) => a.status === 'PENDING_REVIEW').length;
+    const totalLoanVal = applications.reduce((s, a) => s + (Number(a.loanAmount) || 0), 0);
+    const activeBanks = banks.filter((b) => b.isActive).length;
+    const pendingEnq = enquiries.filter((e) => e.status === 'NEW').length;
+    return {
+      totalApps: applications.length,
+      pendingApps,
+      totalEnq: enquiries.length,
+      pendingEnq,
+      totalLoanVal,
+      activeBanks,
+    };
+  }, [applications, enquiries, banks]);
+
+  const filteredApps = useMemo(() => {
+    return applications.filter((a) => {
+      if (statusFilter !== 'ALL' && a.status !== statusFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${a.applicationCode} ${a.fullName} ${a.phone} ${a.city}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [applications, statusFilter, searchQuery]);
+
+  const openDrawer = (app: HomeLoanApplication) => {
+    setSelectedApp(app);
+    setDrawerBank(app.assignedBank || app.preferredBank || '');
+    setDrawerNotes(app.adminNotes || '');
+  };
+
+  const handleUpdateAppStatus = (status: LoanApplicationStatus) => {
+    if (!selectedApp) return;
+    const next = updateHomeLoanApplication(selectedApp.id, {
+      status,
+      assignedBank: drawerBank || selectedApp.assignedBank,
+      adminNotes: drawerNotes,
+    });
+    setApplications(next);
+    setSelectedApp((prev) =>
+      prev ? { ...prev, status, assignedBank: drawerBank || prev.assignedBank, adminNotes: drawerNotes } : null
+    );
+    success(`Application ${selectedApp.applicationCode} updated to ${status.replace(/_/g, ' ')}.`);
+  };
+
+  const handleConvertEnquiry = (enq: HomeLoanEnquiryRecord) => {
+    const numericAmt = Number(String(enq.estimatedAmount).replace(/\D/g, '')) || 2500000;
+    saveHomeLoanApplication({
+      fullName: enq.fullName,
+      email: enq.email || '',
+      phone: enq.phone,
+      city: enq.city || 'India',
+      loanPurpose: enq.loanType || 'Home Construction Loan',
+      loanAmount: numericAmt,
+      tenureYears: 20,
+      employmentType: enq.employmentType || 'Salaried',
+    });
+    const nextEnq = updateHomeLoanEnquiryStatus(enq.id, 'CONVERTED_TO_APP');
+    setEnquiries(nextEnq);
+    setApplications(getHomeLoanApplications());
+    success(`Enquiry ${enq.enquiryCode} converted to Loan Application!`);
+  };
+
+  const handleAddBank = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bankName.trim()) return;
+    const next = savePartnerBank({
+      name: bankName.trim(),
+      startingRate: Number(bankRate) || 8.5,
+      maxLtv: Number(bankLtv) || 85,
+      processingFee: bankFee.trim() || '0.50% + GST',
+      isActive: true,
+    });
+    setBanks(next);
+    setShowBankModal(false);
+    setBankName('');
+    success(`Partner bank ${bankName} added!`);
+  };
+
+  const handleExportCsv = () => {
+    const headers = ['Application ID', 'Name', 'Phone', 'City', 'Purpose', 'Loan Amount', 'Assigned Bank', 'Status'];
+    const rows = applications.map((a) => [
+      a.applicationCode,
+      a.fullName,
+      a.phone,
+      a.city,
+      a.loanPurpose,
+      a.loanAmount,
+      a.assignedBank || 'Unassigned',
+      a.status,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `home-loan-applications-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 rounded-2xl bg-slate-900 p-6 text-white shadow-sm md:flex-row md:items-center md:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-sky-500/20 px-3 py-1 text-xs font-semibold text-sky-200">
+            <Landmark className="h-3.5 w-3.5" />
+            HOME LOAN &amp; FINANCE DESK
+          </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight">Home Loan &amp; Finance Desk</h1>
+          <p className="mt-1 text-sm text-slate-300">
+            Manage home loan applications, callback enquiries, and partner bank interest rates.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBankModal(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-500"
+          >
+            <Plus className="h-4 w-4" />
+            Add Partner Bank
+          </button>
+        </div>
+      </div>
+
+      {/* 4 KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Loan Applications</div>
+          <div className="mt-2 text-2xl font-bold text-slate-900">{kpis.totalApps}</div>
+          <div className="mt-1 text-xs text-amber-700 font-medium">{kpis.pendingApps} Pending Review</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Loan Enquiries</div>
+          <div className="mt-2 text-2xl font-bold text-slate-900">{kpis.totalEnq}</div>
+          <div className="mt-1 text-xs text-sky-700 font-medium">{kpis.pendingEnq} Awaiting Callback</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Loan Value Requested</div>
+          <div className="mt-2 text-2xl font-bold text-emerald-700">{formatINR(kpis.totalLoanVal)}</div>
+          <div className="mt-1 text-xs text-slate-500">Across all applications</div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Partner Banks</div>
+          <div className="mt-2 text-2xl font-bold text-slate-900">{kpis.activeBanks}</div>
+          <div className="mt-1 text-xs text-slate-500">Enabled lending partners</div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { key: 'APPLICATIONS', label: `Loan Applications (${applications.length})` },
+          { key: 'ENQUIRIES', label: `Loan Enquiries / Callbacks (${enquiries.length})` },
+          { key: 'BANKS', label: `Partner Banks & Interest Rates (${banks.length})` },
+        ].map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setActiveTab(t.key as any)}
+            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+              activeTab === t.key ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab 1: Loan Applications */}
+      {activeTab === 'APPLICATIONS' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-200 p-4 md:flex-row md:items-center md:justify-between">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by applicant name, Application ID, mobile, or city..."
+                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {['ALL', 'PENDING_REVIEW', 'UNDER_VERIFICATION', 'FORWARDED_TO_BANK', 'APPROVED', 'REJECTED'].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${
+                    statusFilter === st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {st.replace(/_/g, ' ')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredApps.length === 0 ? (
+            <div className="p-12 text-center text-sm text-slate-500">
+              <FileText className="mx-auto h-8 w-8 text-slate-300 mb-2" />
+              No home loan applications found yet. Submissions from /home-loan/apply will appear here.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">Application ID</th>
+                    <th className="px-4 py-3">Applicant Name &amp; Mobile</th>
+                    <th className="px-4 py-3">City / Plot Area</th>
+                    <th className="px-4 py-3">Loan Purpose</th>
+                    <th className="px-4 py-3">Loan Amount</th>
+                    <th className="px-4 py-3">Assigned Bank</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredApps.map((app) => (
+                    <tr key={app.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-mono text-xs font-bold text-slate-900">{app.applicationCode}</td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-slate-900">{app.fullName}</div>
+                        <div className="text-xs text-slate-500">{app.phone}</div>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-700">
+                        {app.city || app.siteCity || '—'} {app.plotArea ? `• ${app.plotArea} sq.ft` : ''}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-700">{app.loanPurpose}</td>
+                      <td className="px-4 py-3 font-mono font-bold text-slate-900">{formatINR(app.loanAmount)}</td>
+                      <td className="px-4 py-3 text-xs text-slate-700">{app.assignedBank || app.preferredBank || 'Unassigned'}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${APP_STATUS_BADGE[app.status]}`}>
+                          {app.status.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openDrawer(app)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          View Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 2: Loan Enquiries / Callbacks */}
+      {activeTab === 'ENQUIRIES' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {enquiries.length === 0 ? (
+            <div className="p-12 text-center text-sm text-slate-500">
+              <PhoneCall className="mx-auto h-8 w-8 text-slate-300 mb-2" />
+              No loan enquiries yet. Submissions from /home-loan/enquiry will appear here.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">Enquiry ID</th>
+                    <th className="px-4 py-3">Name &amp; Mobile</th>
+                    <th className="px-4 py-3">City</th>
+                    <th className="px-4 py-3">Loan Type</th>
+                    <th className="px-4 py-3">Est. Amount</th>
+                    <th className="px-4 py-3">Preferred Time</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {enquiries.map((enq) => (
+                    <tr key={enq.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-mono text-xs font-bold text-slate-900">{enq.enquiryCode}</td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-slate-900">{enq.fullName}</div>
+                        <div className="text-xs text-slate-500">{enq.phone}</div>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-700">{enq.city || '—'}</td>
+                      <td className="px-4 py-3 text-xs text-slate-700">{enq.loanType}</td>
+                      <td className="px-4 py-3 font-mono text-xs font-bold text-slate-900">{enq.estimatedAmount}</td>
+                      <td className="px-4 py-3 text-xs text-slate-600">{enq.preferredTime}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${ENQ_STATUS_BADGE[enq.status]}`}>
+                          {enq.status.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <select
+                            value={enq.status}
+                            onChange={(e) => setEnquiries(updateHomeLoanEnquiryStatus(enq.id, e.target.value as LoanEnquiryStatus))}
+                            className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold"
+                          >
+                            <option value="NEW">NEW</option>
+                            <option value="CONTACTED">CONTACTED</option>
+                            <option value="CONVERTED_TO_APP">CONVERTED_TO_APP</option>
+                            <option value="CLOSED">CLOSED</option>
+                          </select>
+                          {enq.status !== 'CONVERTED_TO_APP' && (
+                            <button
+                              type="button"
+                              onClick={() => handleConvertEnquiry(enq)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                            >
+                              Convert <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: Partner Banks & Interest Rates */}
+      {activeTab === 'BANKS' && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Bank Name</th>
+                  <th className="px-4 py-3">Starting Interest Rate (% p.a.)</th>
+                  <th className="px-4 py-3">Max LTV (%)</th>
+                  <th className="px-4 py-3">Processing Fee</th>
+                  <th className="px-4 py-3">Active</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {banks.map((b) => (
+                  <tr key={b.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-semibold text-slate-900 flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-sky-600" />
+                      {b.name}
+                    </td>
+                    <td className="px-4 py-3 font-mono font-bold text-emerald-700">{b.startingRate.toFixed(2)}%</td>
+                    <td className="px-4 py-3 font-mono text-slate-700">{b.maxLtv}%</td>
+                    <td className="px-4 py-3 text-xs text-slate-600">{b.processingFee}</td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => setBanks(togglePartnerBankActive(b.id))}
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          b.isActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {b.isActive ? 'Active' : 'Disabled'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Slide-Over View Details Drawer */}
+      {selectedApp && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50">
+          <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <div>
+                <div className="font-mono text-xs font-bold text-sky-700">{selectedApp.applicationCode}</div>
+                <h3 className="text-lg font-bold text-slate-900">{selectedApp.fullName}</h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${APP_STATUS_BADGE[selectedApp.status]}`}>
+                  {selectedApp.status.replace(/_/g, ' ')}
+                </span>
+                <button type="button" onClick={() => setSelectedApp(null)} className="text-slate-400 hover:text-slate-600">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
+              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
+                <div className="font-bold text-slate-900 uppercase tracking-wider">Personal &amp; Contact Details</div>
+                <div>Mobile: <strong>{selectedApp.phone}</strong> • Email: <strong>{selectedApp.email || '—'}</strong></div>
+                <div>City: <strong>{selectedApp.city || '—'}</strong> • PAN: <strong className="font-mono">{selectedApp.pan || '—'}</strong></div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
+                <div className="font-bold text-slate-900 uppercase tracking-wider">Property &amp; Loan Requirements</div>
+                <div>Purpose: <strong>{selectedApp.loanPurpose}</strong> • Site: <strong>{selectedApp.siteCity || selectedApp.city || '—'}</strong></div>
+                <div>Loan Amount: <strong className="font-mono text-emerald-700">{formatINR(selectedApp.loanAmount)}</strong> • Tenure: <strong>{selectedApp.tenureYears} Years</strong></div>
+                <div>Plot Area: <strong>{selectedApp.plotArea || '—'} sq.ft</strong> • Co-Applicant: <strong>{selectedApp.coApplicant || 'No'}</strong></div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
+                <div className="font-bold text-slate-900 uppercase tracking-wider">Income &amp; Employment</div>
+                <div>Type: <strong>{selectedApp.employmentType}</strong> • Employer: <strong>{selectedApp.employerName || '—'}</strong></div>
+                <div>Monthly Income: <strong>{selectedApp.monthlyIncome ? formatINR(Number(selectedApp.monthlyIncome)) : '—'}</strong> • Existing EMIs: <strong>{selectedApp.existingEmis || '0'}</strong></div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Assign Partner Bank</label>
+                  <select
+                    value={drawerBank}
+                    onChange={(e) => setDrawerBank(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                  >
+                    <option value="">-- Select Partner Bank --</option>
+                    {banks.filter((b) => b.isActive).map((b) => (
+                      <option key={b.id} value={b.name}>
+                        {b.name} ({b.startingRate.toFixed(2)}% p.a.)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Admin Assessment Notes</label>
+                  <textarea
+                    rows={3}
+                    value={drawerNotes}
+                    onChange={(e) => setDrawerNotes(e.target.value)}
+                    placeholder="Add credit assessment or bank forwarding remarks..."
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-2 bg-slate-50">
+              <button
+                type="button"
+                onClick={() => handleUpdateAppStatus('REJECTED')}
+                className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateAppStatus('APPROVED')}
+                className="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+              >
+                <CheckCircle2 className="inline h-3.5 w-3.5 mr-1" />
+                Approve
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateAppStatus('FORWARDED_TO_BANK')}
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500"
+              >
+                Forward to Bank
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Partner Bank Modal */}
+      {showBankModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <form onSubmit={handleAddBank} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-slate-900">Add Partner Bank</h3>
+              <button type="button" onClick={() => setShowBankModal(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Bank / NBFC Name *</label>
+                <input type="text" required value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="e.g. Kotak Mahindra Bank" className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Starting Interest Rate (% p.a.)</label>
+                <input type="number" step="0.05" value={bankRate} onChange={(e) => setBankRate(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Max LTV (%)</label>
+                <input type="number" value={bankLtv} onChange={(e) => setBankLtv(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Processing Fee</label>
+                <input type="text" value={bankFee} onChange={(e) => setBankFee(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setShowBankModal(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700">
+                Cancel
+              </button>
+              <button type="submit" className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500">
+                Save Bank
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+export default AdminHomeLoans;

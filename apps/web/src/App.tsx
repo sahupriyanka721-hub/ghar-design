@@ -114,6 +114,7 @@ import { AdminDocuments } from './pages/admin/AdminDocuments.js';
 import { AdminPayouts } from './pages/admin/AdminPayouts.js';
 import { AdminInteriorDesignerPayouts } from './pages/admin/AdminInteriorDesignerPayouts.js';
 import { AdminVendorPayouts } from './pages/admin/AdminVendorPayouts.js';
+import { AdminHomeLoans } from './pages/admin/AdminHomeLoans.js';
 import { AdminInvoices } from './pages/admin/AdminInvoices.js';
 import { AdminNotifications } from './pages/admin/AdminNotifications.js';
 import { AdminCMSContent } from './pages/admin/AdminCMSContent.js';
@@ -503,6 +504,7 @@ export const App: React.FC = () => {
           <Route path="payouts" element={<AdminPayouts />} />
           <Route path="interior-designer-payouts" element={<AdminInteriorDesignerPayouts />} />
           <Route path="vendor-payouts" element={<AdminVendorPayouts />} />
+          <Route path="home-loans" element={<AdminHomeLoans />} />
           <Route path="invoices" element={<AdminInvoices />} />
           <Route path="notifications" element={<AdminNotifications />} />
         </Route>

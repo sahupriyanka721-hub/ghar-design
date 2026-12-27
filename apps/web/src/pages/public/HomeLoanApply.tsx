@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ShieldCheck, Building2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
+import { saveHomeLoanApplication } from '../../data/homeLoanStore';
 
 const formatINR = (val: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(
@@ -46,9 +47,28 @@ export const HomeLoanApply: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const refId = `BG-HL-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmittedRef(refId);
-    success(`Application ${refId} submitted! Partner bank offers are being generated.`);
+    const saved = saveHomeLoanApplication({
+      fullName,
+      email,
+      phone,
+      dob,
+      pan,
+      city,
+      loanPurpose,
+      siteCity,
+      plotArea,
+      estimatedCost: estCost,
+      loanAmount,
+      tenureYears,
+      coApplicant,
+      employmentType: empType,
+      employerName: employer,
+      monthlyIncome,
+      existingEmis,
+      preferredBank: bankAccount,
+    });
+    setSubmittedRef(saved.applicationCode);
+    success(`Application ${saved.applicationCode} submitted! Partner bank offers are being generated.`);
   };
 
   if (submittedRef) {

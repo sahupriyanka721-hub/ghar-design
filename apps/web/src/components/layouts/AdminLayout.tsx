@@ -685,6 +685,11 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
+      label: 'Home Loan & Finance Desk',
+      path: '/admin/home-loans',
+      icon: CreditCard,
+    },
+    {
       label: 'Architect Payout Management',
       path: '/admin/payouts',
       icon: Briefcase,
