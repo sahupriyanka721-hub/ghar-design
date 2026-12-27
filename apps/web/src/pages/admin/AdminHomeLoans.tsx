@@ -283,40 +283,71 @@ export const AdminHomeLoans: React.FC = () => {
         </div>
 
         {/* Right: Loan Value by Purpose */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">Loan Value by Purpose</h3>
-            <p className="text-xs text-slate-500">Total requested loan volume: ₹8.45 Cr</p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-6 pt-2">
-            <div
-              className="w-36 h-36 rounded-full flex items-center justify-center shrink-0"
-              style={{
-                background: 'conic-gradient(#1D4ED8 0% 58%, #059669 58% 86%, #D97706 86% 100%)',
-              }}
-            >
-              <div className="w-24 h-24 rounded-full bg-white flex flex-col items-center justify-center text-center">
-                <span className="text-sm font-black font-mono text-slate-900">₹8.45 Cr</span>
-                <span className="text-[10px] text-slate-400 font-semibold">Total Requested</span>
+        {(() => {
+          const formatCrOrLakh = (rupees: number) => {
+            if (rupees >= 10000000) return `₹${(rupees / 10000000).toFixed(2)} Cr`;
+            return `₹${(rupees / 100000).toFixed(2)} L`;
+          };
+          const hasReal = applications.length > 0;
+          let constructionAmt = 0;
+          let plotAmt = 0;
+          let renovationAmt = 0;
+          if (hasReal) {
+            applications.forEach((a) => {
+              const amt = Number(a.loanAmount) || 0;
+              const p = String(a.loanPurpose || '').toUpperCase();
+              if (p.includes('PLOT')) plotAmt += amt;
+              else if (p.includes('RENOV')) renovationAmt += amt;
+              else constructionAmt += amt;
+            });
+          } else {
+            constructionAmt = 49000000;
+            plotAmt = 23700000;
+            renovationAmt = 11800000;
+          }
+          const totalAmt = constructionAmt + plotAmt + renovationAmt;
+          const safeTotal = totalAmt || 1;
+          const p1 = Math.round((constructionAmt / safeTotal) * 100);
+          const p2 = Math.round((plotAmt / safeTotal) * 100);
+          const p3 = Math.max(0, 100 - p1 - p2);
+          const totalLabel = formatCrOrLakh(totalAmt);
+          return (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Loan Value by Purpose</h3>
+                <p className="text-xs text-slate-500">Total requested loan volume: {totalLabel}</p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center gap-6 pt-2">
+                <div
+                  className="w-36 h-36 rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    background: `conic-gradient(#1D4ED8 0% ${p1}%, #059669 ${p1}% ${p1 + p2}%, #D97706 ${p1 + p2}% 100%)`,
+                  }}
+                >
+                  <div className="w-24 h-24 rounded-full bg-white flex flex-col items-center justify-center text-center">
+                    <span className="text-sm font-black font-mono text-slate-900">{totalLabel}</span>
+                    <span className="text-[10px] text-slate-400 font-semibold">Total Requested</span>
+                  </div>
+                </div>
+                <div className="flex-1 space-y-2.5 w-full text-xs">
+                  {[
+                    { label: 'Home Loan / Construction', pct: `${p1}%`, val: formatCrOrLakh(constructionAmt), color: '#1D4ED8' },
+                    { label: 'Plot Purchase Loan', pct: `${p2}%`, val: formatCrOrLakh(plotAmt), color: '#059669' },
+                    { label: 'Renovation Loan', pct: `${p3}%`, val: formatCrOrLakh(renovationAmt), color: '#D97706' },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                        <span className="font-semibold text-slate-700">{item.label}</span>
+                      </div>
+                      <div className="font-mono font-bold text-slate-900">{item.pct} • {item.val}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-            <div className="flex-1 space-y-2.5 w-full text-xs">
-              {[
-                { label: 'Home Loan / Construction', pct: '58%', val: '₹4.90 Cr', color: '#1D4ED8' },
-                { label: 'Plot Purchase Loan', pct: '28%', val: '₹2.37 Cr', color: '#059669' },
-                { label: 'Renovation Loan', pct: '14%', val: '₹1.18 Cr', color: '#D97706' },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                    <span className="font-semibold text-slate-700">{item.label}</span>
-                  </div>
-                  <div className="font-mono font-bold text-slate-900">{item.pct} • {item.val}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          );
+        })()}
       </div>
 
       {/* Tabs */}
@@ -542,97 +573,122 @@ export const AdminHomeLoans: React.FC = () => {
         </div>
       )}
 
-      {/* Slide-Over View Details Drawer */}
+      {/* Full-Window View Details Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50">
-          <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <div>
-                <div className="font-mono text-xs font-bold text-sky-700">{selectedApp.applicationCode}</div>
-                <h3 className="text-lg font-bold text-slate-900">{selectedApp.fullName}</h3>
+        <div className="fixed inset-0 z-50 bg-slate-50 overflow-y-auto">
+          <div className="sticky top-0 z-20 bg-white border-b border-slate-200 px-6 py-4">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedApp(null)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+                >
+                  ← Back to Loan Applications
+                </button>
+                <div>
+                  <div className="font-mono text-xs font-bold text-sky-700">{selectedApp.applicationCode}</div>
+                  <h3 className="text-lg font-bold text-slate-900">{selectedApp.fullName}</h3>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${APP_STATUS_BADGE[selectedApp.status]}`}>
                   {selectedApp.status.replace(/_/g, ' ')}
                 </span>
-                <button type="button" onClick={() => setSelectedApp(null)} className="text-slate-400 hover:text-slate-600">
+                <button type="button" onClick={() => setSelectedApp(null)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                   <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
+          </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
-              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
+          <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 text-xs">
+            <div className="lg:col-span-2 space-y-5">
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
                 <div className="font-bold text-slate-900 uppercase tracking-wider">Personal &amp; Contact Details</div>
-                <div>Mobile: <strong>{selectedApp.phone}</strong> • Email: <strong>{selectedApp.email || '—'}</strong></div>
-                <div>City: <strong>{selectedApp.city || '—'}</strong> • PAN: <strong className="font-mono">{selectedApp.pan || '—'}</strong></div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
-                <div className="font-bold text-slate-900 uppercase tracking-wider">Property &amp; Loan Requirements</div>
-                <div>Purpose: <strong>{selectedApp.loanPurpose}</strong> • Site: <strong>{selectedApp.siteCity || selectedApp.city || '—'}</strong></div>
-                <div>Loan Amount: <strong className="font-mono text-emerald-700">{formatINR(selectedApp.loanAmount)}</strong> • Tenure: <strong>{selectedApp.tenureYears} Years</strong></div>
-                <div>Plot Area: <strong>{selectedApp.plotArea || '—'} sq.ft</strong> • Co-Applicant: <strong>{selectedApp.coApplicant || 'No'}</strong></div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4 space-y-1.5">
-                <div className="font-bold text-slate-900 uppercase tracking-wider">Income &amp; Employment</div>
-                <div>Type: <strong>{selectedApp.employmentType}</strong> • Employer: <strong>{selectedApp.employerName || '—'}</strong></div>
-                <div>Monthly Income: <strong>{selectedApp.monthlyIncome ? formatINR(Number(selectedApp.monthlyIncome)) : '—'}</strong> • Existing EMIs: <strong>{selectedApp.existingEmis || '0'}</strong></div>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Assign Partner Bank</label>
-                  <select
-                    value={drawerBank}
-                    onChange={(e) => setDrawerBank(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
-                  >
-                    <option value="">-- Select Partner Bank --</option>
-                    {banks.filter((b) => b.isActive).map((b) => (
-                      <option key={b.id} value={b.name}>
-                        {b.name} ({b.startingRate.toFixed(2)}% p.a.)
-                      </option>
-                    ))}
-                  </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>Full Name: <strong>{selectedApp.fullName}</strong></div>
+                  <div>Mobile: <strong>{selectedApp.phone}</strong></div>
+                  <div>Email: <strong>{selectedApp.email || '—'}</strong></div>
+                  <div>City: <strong>{selectedApp.city || '—'}</strong></div>
+                  <div>PAN: <strong className="font-mono">{selectedApp.pan || '—'}</strong></div>
                 </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Admin Assessment Notes</label>
-                  <textarea
-                    rows={3}
-                    value={drawerNotes}
-                    onChange={(e) => setDrawerNotes(e.target.value)}
-                    placeholder="Add credit assessment or bank forwarding remarks..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-                  />
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+                <div className="font-bold text-slate-900 uppercase tracking-wider">Property &amp; Loan Requirements</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>Purpose: <strong>{selectedApp.loanPurpose}</strong></div>
+                  <div>Site Location: <strong>{selectedApp.siteCity || selectedApp.city || '—'}</strong></div>
+                  <div>Loan Amount: <strong className="font-mono text-emerald-700">{formatINR(selectedApp.loanAmount)}</strong></div>
+                  <div>Tenure: <strong>{selectedApp.tenureYears} Years</strong></div>
+                  <div>Plot Area: <strong>{selectedApp.plotArea || '—'} sq.ft</strong></div>
+                  <div>Co-Applicant: <strong>{selectedApp.coApplicant || 'No'}</strong></div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+                <div className="font-bold text-slate-900 uppercase tracking-wider">Income &amp; Employment Details</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>Employment Type: <strong>{selectedApp.employmentType}</strong></div>
+                  <div>Employer / Company: <strong>{selectedApp.employerName || '—'}</strong></div>
+                  <div>Monthly Net Income: <strong>{selectedApp.monthlyIncome ? formatINR(Number(selectedApp.monthlyIncome)) : '—'}</strong></div>
+                  <div>Existing Monthly EMIs: <strong>{selectedApp.existingEmis || '0'}</strong></div>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-2 bg-slate-50">
-              <button
-                type="button"
-                onClick={() => handleUpdateAppStatus('REJECTED')}
-                className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
-              >
-                Reject
-              </button>
-              <button
-                type="button"
-                onClick={() => handleUpdateAppStatus('APPROVED')}
-                className="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
-              >
-                <CheckCircle2 className="inline h-3.5 w-3.5 mr-1" />
-                Approve
-              </button>
-              <button
-                type="button"
-                onClick={() => handleUpdateAppStatus('FORWARDED_TO_BANK')}
-                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500"
-              >
-                Forward to Bank
-              </button>
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 h-fit">
+              <div className="font-bold text-slate-900 uppercase tracking-wider">Admin Action Panel</div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Assign Partner Bank</label>
+                <select
+                  value={drawerBank}
+                  onChange={(e) => setDrawerBank(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+                >
+                  <option value="">-- Select Partner Bank --</option>
+                  {banks.filter((b) => b.isActive).map((b) => (
+                    <option key={b.id} value={b.name}>
+                      {b.name} ({b.startingRate.toFixed(2)}% p.a.)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Admin Assessment Notes</label>
+                <textarea
+                  rows={4}
+                  value={drawerNotes}
+                  onChange={(e) => setDrawerNotes(e.target.value)}
+                  placeholder="Add credit assessment or bank forwarding remarks..."
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div className="flex flex-col gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleUpdateAppStatus('FORWARDED_TO_BANK')}
+                  className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-500"
+                >
+                  Forward to Bank
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUpdateAppStatus('APPROVED')}
+                  className="w-full rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+                >
+                  <CheckCircle2 className="inline h-3.5 w-3.5 mr-1" />
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUpdateAppStatus('REJECTED')}
+                  className="w-full rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                >
+                  Reject
+                </button>
+              </div>
             </div>
           </div>
         </div>
