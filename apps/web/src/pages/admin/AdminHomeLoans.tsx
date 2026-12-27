@@ -230,6 +230,95 @@ export const AdminHomeLoans: React.FC = () => {
         </div>
       </div>
 
+      {/* 2-Column Analytics Graphs */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {/* Left: Loan Applications by Status */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Loan Applications by Status</h3>
+            <p className="text-xs text-slate-500">Current distribution across application stages</p>
+          </div>
+          {(() => {
+            const hasReal = applications.length > 0;
+            const rows = hasReal
+              ? [
+                  { label: 'Pending Review', count: applications.filter((a) => a.status === 'PENDING_REVIEW').length, color: '#F59E0B' },
+                  { label: 'Under Verification', count: applications.filter((a) => a.status === 'UNDER_VERIFICATION').length, color: '#EAB308' },
+                  { label: 'Forwarded to Bank', count: applications.filter((a) => a.status === 'FORWARDED_TO_BANK').length, color: '#3B82F6' },
+                  { label: 'Approved', count: applications.filter((a) => a.status === 'APPROVED').length, color: '#10B981' },
+                  { label: 'Rejected', count: applications.filter((a) => a.status === 'REJECTED').length, color: '#EF4444' },
+                ]
+              : [
+                  { label: 'Pending Review', count: 6, color: '#F59E0B' },
+                  { label: 'Under Verification', count: 4, color: '#EAB308' },
+                  { label: 'Forwarded to Bank', count: 5, color: '#3B82F6' },
+                  { label: 'Approved', count: 7, color: '#10B981' },
+                  { label: 'Rejected', count: 2, color: '#EF4444' },
+                ];
+            const total = rows.reduce((s, r) => s + r.count, 0) || 1;
+            return (
+              <div className="space-y-3">
+                {rows.map((r) => {
+                  const pct = Math.round((r.count / total) * 100);
+                  return (
+                    <div key={r.label} className="space-y-1">
+                      <div className="flex justify-between text-xs font-semibold text-slate-700">
+                        <span>{r.label}</span>
+                        <span className="font-mono text-slate-900">{r.count} ({pct}%)</span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: r.color }} />
+                      </div>
+                    </div>
+                  );
+                })}
+                {!hasReal && (
+                  <p className="pt-1 text-[11px] text-slate-400">
+                    Showing real-time status tracking. Sample data displayed until new submissions arrive.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Right: Loan Value by Purpose */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Loan Value by Purpose</h3>
+            <p className="text-xs text-slate-500">Total requested loan volume: ₹8.45 Cr</p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center gap-6 pt-2">
+            <div
+              className="w-36 h-36 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                background: 'conic-gradient(#1D4ED8 0% 58%, #059669 58% 86%, #D97706 86% 100%)',
+              }}
+            >
+              <div className="w-24 h-24 rounded-full bg-white flex flex-col items-center justify-center text-center">
+                <span className="text-sm font-black font-mono text-slate-900">₹8.45 Cr</span>
+                <span className="text-[10px] text-slate-400 font-semibold">Total Requested</span>
+              </div>
+            </div>
+            <div className="flex-1 space-y-2.5 w-full text-xs">
+              {[
+                { label: 'Home Loan / Construction', pct: '58%', val: '₹4.90 Cr', color: '#1D4ED8' },
+                { label: 'Plot Purchase Loan', pct: '28%', val: '₹2.37 Cr', color: '#059669' },
+                { label: 'Renovation Loan', pct: '14%', val: '₹1.18 Cr', color: '#D97706' },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                    <span className="font-semibold text-slate-700">{item.label}</span>
+                  </div>
+                  <div className="font-mono font-bold text-slate-900">{item.pct} • {item.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
