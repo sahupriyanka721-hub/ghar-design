@@ -1628,7 +1628,7 @@ export const VendorRegister: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProfileSubStep('H')}
+                        onClick={() => setStep(3)}
                         className="px-6 py-2.5 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5"
                       >
                         <span>Review & Submit Application</span>
@@ -1766,6 +1766,54 @@ export const VendorRegister: React.FC = () => {
             {/* STEP 3: REVIEW & SUBMIT APPLICATION */}
             {step === 3 && (
               <div className="bg-white rounded-3xl border border-blue-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">A. Basic Info</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('A'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>Owner Name: <strong>{formData.ownerName || '—'}</strong></div>
+                    <div>Mobile: <strong>{formData.phone || '—'}</strong> • Email: <strong>{formData.email || '—'}</strong></div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">B. Business Details</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('B'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>Business: <strong>{formData.businessName || '—'}</strong> ({formData.businessType || '—'})</div>
+                    <div>GSTIN: <strong className="font-mono">{formData.gstNumber || '—'}</strong></div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">C. Depot Address</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('C'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>{formData.warehouseAddress || '—'}</div>
+                    <div><strong>{formData.city || '—'}, {formData.state || '—'}</strong> — <span className="font-mono">{formData.pinCode || '—'}</span></div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">D. Documents</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('D'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>Uploaded: <strong>{formData.documents.length} / 4</strong> documents</div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">E. Bank Details</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('E'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>Bank: <strong>{formData.bankName || '—'}</strong> • IFSC: <strong className="font-mono">{formData.ifsc || '—'}</strong></div>
+                    <div>Branch: <strong>{(formData as any).branchName || '—'}</strong></div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                      <span className="font-bold text-navy-950">F &amp; G. Delivery &amp; Operations</span>
+                      <button type="button" onClick={() => { setStep(2); setProfileSubStep('F'); }} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                    </div>
+                    <div>Radius: <strong>{formData.deliveryRadiusKm || 50} km</strong> • Timings: <strong>{formData.openingTime} – {formData.closingTime}</strong></div>
+                  </div>
+                </div>
                 <div className="text-center space-y-2 max-w-md mx-auto">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
                     <FileCheck2 className="w-6 h-6" />
