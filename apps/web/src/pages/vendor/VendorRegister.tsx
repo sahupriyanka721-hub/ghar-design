@@ -78,7 +78,9 @@ export const VendorRegister: React.FC = () => {
   // 3: Review & Submit
   // 4: Success / Pending Review
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [profileSubStep, setProfileSubStep] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'>('A');
+  const [profileSubStep, setProfileSubStep] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'>('A');
+  const [showFullAccount, setShowFullAccount] = useState(false);
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
 
   const [ifscLoading, setIfscLoading] = useState(false);
   const [ifscError, setIfscError] = useState('');
@@ -1626,10 +1628,133 @@ export const VendorRegister: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setStep(3)}
+                        onClick={() => setProfileSubStep('H')}
                         className="px-6 py-2.5 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5"
                       >
                         <span>Review & Submit Application</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {profileSubStep === 'H' && (
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <div>
+                        <h3 className="text-sm font-black text-navy-950 uppercase tracking-wider">Part H: Final Review &amp; Submit</h3>
+                        <p className="text-xs text-slate-500">Verify all details from Parts A–G before submitting your depot application.</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      {/* A. Basic Info */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">A. Basic Info</span>
+                          <button type="button" onClick={() => setProfileSubStep('A')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                        </div>
+                        <div>Owner Name: <strong>{formData.ownerName || '—'}</strong></div>
+                        <div>Mobile: <strong>{formData.phone || '—'}</strong></div>
+                        <div>Email: <strong>{formData.email || '—'}</strong></div>
+                      </div>
+
+                      {/* B. Business Details */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">B. Business Details</span>
+                          <button type="button" onClick={() => setProfileSubStep('B')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                        </div>
+                        <div>Business Name: <strong>{formData.businessName || '—'}</strong></div>
+                        <div>Type: <strong>{formData.businessType || '—'}</strong> • GSTIN: <strong className="font-mono">{formData.gstNumber || '—'}</strong></div>
+                        <div>Categories: <strong>{(formData.categories || []).join(', ') || '—'}</strong></div>
+                      </div>
+
+                      {/* C. Depot Address */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">C. Depot Address</span>
+                          <button type="button" onClick={() => setProfileSubStep('C')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                        </div>
+                        <div>Address: <strong>{formData.warehouseAddress || '—'}</strong></div>
+                        <div>City / State: <strong>{formData.city || '—'}, {formData.state || '—'}</strong></div>
+                        <div>PIN Code: <strong className="font-mono">{formData.pinCode || '—'}</strong></div>
+                      </div>
+
+                      {/* D. Documents */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">D. Documents</span>
+                          <button type="button" onClick={() => setProfileSubStep('D')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                        </div>
+                        {['GST_CERTIFICATE', 'PAN_CARD', 'CANCELLED_CHEQUE', 'SHOP_ESTABLISHMENT'].map((t) => {
+                          const doc = formData.documents.find((d) => d.type === t);
+                          return (
+                            <div key={t} className="flex items-center justify-between">
+                              <span className="text-slate-600">{t.replace(/_/g, ' ')}</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${doc ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                {doc ? 'Uploaded' : 'Missing'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* E. Bank Details */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">E. Bank Details</span>
+                          <button type="button" onClick={() => setProfileSubStep('E')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit</button>
+                        </div>
+                        <div>Account Holder: <strong>{formData.accountHolder || '—'}</strong></div>
+                        <div>Bank Name: <strong>{formData.bankName || '—'}</strong></div>
+                        <div className="flex items-center gap-2">
+                          <span>Account No: <strong className="font-mono">{showFullAccount ? formData.accountNumber : (formData.accountNumber ? `XXXX${formData.accountNumber.slice(-4)}` : '—')}</strong></span>
+                          {formData.accountNumber && (
+                            <button type="button" onClick={() => setShowFullAccount(!showFullAccount)} className="text-[10px] text-sky-700 font-bold underline">
+                              {showFullAccount ? 'Hide' : 'Show'}
+                            </button>
+                          )}
+                        </div>
+                        <div>IFSC: <strong className="font-mono">{formData.ifsc || '—'}</strong> • Branch: <strong>{(formData as any).branchName || '—'}</strong></div>
+                        <div>UPI ID: <strong>{formData.upiId || '—'}</strong></div>
+                      </div>
+
+                      {/* F & G. Delivery & Operations */}
+                      <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                        <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
+                          <span className="font-bold text-navy-950">F &amp; G. Delivery &amp; Operations</span>
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => setProfileSubStep('F')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit F</button>
+                            <button type="button" onClick={() => setProfileSubStep('G')} className="text-[11px] font-bold text-sky-700 hover:underline">Edit G</button>
+                          </div>
+                        </div>
+                        <div>Delivery Radius: <strong>{formData.deliveryRadiusKm || 50} km</strong> • Min Order: <strong>₹{formData.minOrderValue || 0}</strong></div>
+                        <div>Timings: <strong>{formData.openingTime} – {formData.closingTime}</strong> • Off: <strong>{formData.weeklyOff}</strong></div>
+                        <div>Dispatch Support: <strong>{formData.supportMobile || formData.phone || '—'}</strong></div>
+                      </div>
+                    </div>
+
+                    <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+                      <input type="checkbox" checked={reviewConfirmed} onChange={(e) => setReviewConfirmed(e.target.checked)} className="mt-0.5" />
+                      <span>I confirm that all business, bank, and document details provided above are accurate and complete.</span>
+                    </label>
+
+                    <div className="flex justify-between pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setProfileSubStep('G')}
+                        className="px-4 py-2 border border-blue-200/80 text-slate-700 rounded-xl text-xs font-bold"
+                      >
+                        Back
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!reviewConfirmed || loading}
+                        onClick={() => setStep(3)}
+                        className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        <span>Submit Application</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
