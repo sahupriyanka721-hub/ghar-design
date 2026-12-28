@@ -62,6 +62,7 @@ export const Hero: React.FC = () => {
 
   // Interactive Visualizer Slider State with Continuous Automatic Rotation
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const SLIDE_DURATION = 3500; // 3.2 seconds automatic slide interval
 
   useEffect(() => {
@@ -158,7 +159,7 @@ export const Hero: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           
           {/* Left Column: Authoritative Editorial Copy & Frosted Glass Estimator */}
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div className="lg:col-span-5 space-y-6 text-center lg:text-left">
             
             {/* Sliding Trust Pill with Glowing Dot */}
             <motion.div
@@ -393,16 +394,30 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, scale: 0.95, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 relative w-full"
+            className="lg:col-span-7 relative w-full"
+            style={{ perspective: '1200px' }}
           >
-            {/* Visualizer Shell (Frosted Glass & Luxury Border - Portrait Frame) */}
-            <div className="bg-white/85 backdrop-blur-2xl rounded-3xl p-2.5 sm:p-3 border border-blue-100/90 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.15)] relative overflow-hidden transition-all duration-300 hover:shadow-2xl max-w-[420px] mx-auto">
+            {/* Landscape 3D Showcase Shell */}
+            <div
+              onMouseMove={(e) => {
+                if (window.innerWidth < 1024) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                setTilt({ rotateX: Number((-y * 8).toFixed(2)), rotateY: Number((x * 10).toFixed(2)) });
+              }}
+              onMouseLeave={() => setTilt({ rotateX: 0, rotateY: 0 })}
+              style={{
+                transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+              }}
+              className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border-4 border-white/80 shadow-2xl relative overflow-hidden w-full"
+            >
               
-              {/* Automatic Sliding Visual Display Frame - Portrait Aspect Ratio */}
-              <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] border border-blue-200/80 shadow-inner group">
+              {/* Automatic Sliding Visual Display Frame - Wide Landscape Aspect Ratio */}
+              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] shadow-inner group">
                 
                 {/* Auto-Slide Progress Bar */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-black/30 z-30 overflow-hidden">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-black/25 z-30 overflow-hidden">
                   <motion.div
                     key={activeSlideIndex}
                     initial={{ width: '0%' }}
@@ -415,16 +430,19 @@ export const Hero: React.FC = () => {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentSlide.id}
-                    initial={{ opacity: 0, scale: 1.03 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.6, ease: 'easeInOut' }}
-                    className="w-full h-full relative"
+                    initial={{ opacity: 0, scale: 1.04, rotateY: 6 }}
+                    animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, rotateY: -6 }}
+                    transition={{ duration: 0.65, ease: 'easeInOut' }}
+                    className="w-full h-full relative transform-gpu"
                   >
-                    <img
+                    <motion.img
                       src={currentSlide.image}
                       alt={currentSlide.alt}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                      initial={{ scale: 1 }}
+                      animate={{ scale: 1.05 }}
+                      transition={{ duration: SLIDE_DURATION / 1000, ease: 'linear' }}
+                      className="w-full h-full object-cover object-center transform-gpu will-change-transform"
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -436,7 +454,7 @@ export const Hero: React.FC = () => {
                     e.stopPropagation();
                     handlePrevSlide();
                   }}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-navy-950/70 hover:bg-navy-950 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-20 shadow-lg active:scale-95 border border-white/20"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-20 shadow-lg active:scale-95 border border-white/30"
                   aria-label="Previous Slide"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -449,7 +467,7 @@ export const Hero: React.FC = () => {
                     e.stopPropagation();
                     handleNextSlide();
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-navy-950/70 hover:bg-navy-950 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-20 shadow-lg active:scale-95 border border-white/20"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-20 shadow-lg active:scale-95 border border-white/30"
                   aria-label="Next Slide"
                 >
                   <ChevronRight className="w-5 h-5" />
