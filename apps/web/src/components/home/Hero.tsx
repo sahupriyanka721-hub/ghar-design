@@ -410,7 +410,7 @@ export const Hero: React.FC = () => {
               style={{
                 transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
               }}
-              className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border-4 border-white/80 shadow-2xl relative overflow-hidden w-full"
+              className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border-4 border-white/80 shadow-2xl relative overflow-hidden w-full max-w-[540px] mx-auto"
             >
               
               {/* Automatic Sliding Visual Display Frame - Wide Landscape Aspect Ratio */}
