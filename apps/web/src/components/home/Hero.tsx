@@ -62,7 +62,7 @@ export const Hero: React.FC = () => {
 
   // Interactive Visualizer Slider State with Continuous Automatic Rotation
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [tilt, setTilt] = useState({ rotateX: 3, rotateY: -6 });
   const SLIDE_DURATION = 3500; // 3.2 seconds automatic slide interval
 
   useEffect(() => {
@@ -404,13 +404,14 @@ export const Hero: React.FC = () => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const x = (e.clientX - rect.left) / rect.width - 0.5;
                 const y = (e.clientY - rect.top) / rect.height - 0.5;
-                setTilt({ rotateX: Number((-y * 8).toFixed(2)), rotateY: Number((x * 10).toFixed(2)) });
+                setTilt({ rotateX: Number((1 - y * 6).toFixed(2)), rotateY: Number((-3 + x * 8).toFixed(2)) });
               }}
-              onMouseLeave={() => setTilt({ rotateX: 0, rotateY: 0 })}
+              onMouseLeave={() => setTilt({ rotateX: 3, rotateY: -6 })}
               style={{
-                transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) skewY(-1deg) translateZ(10px)`,
               }}
-              className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border-4 border-white/80 shadow-2xl relative overflow-hidden w-full max-w-[540px] mx-auto"
+              className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border border-white/40 shadow-[20px_25px_50px_-15px_rgba(15,23,42,0.18),0_10px_20px_-10px_rgba(15,23,42,0.12)] relative overflow-hidden w-full max-w-[540px] mx-auto"
             >
               
               {/* Automatic Sliding Visual Display Frame - Wide Landscape Aspect Ratio */}
