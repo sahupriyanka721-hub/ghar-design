@@ -1355,8 +1355,14 @@ export const AdminVendors: React.FC = () => {
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
                     <span className="text-slate-500">Delivery Radius / Cities:</span>
                     <span className="font-bold text-slate-900">
-                      {(selectedVendorForModal as any).deliveryRadiusKm ? `${(selectedVendorForModal as any).deliveryRadiusKm} km` : 'Local'} •{' '}
-                      {Array.isArray((selectedVendorForModal as any).serviceableCities) && (selectedVendorForModal as any).serviceableCities.length > 0
+                      {(selectedVendorForModal as any).deliverySettings?.maxDeliveryDistanceKm || (selectedVendorForModal as any).deliveryRadiusKm
+                        ? `${(selectedVendorForModal as any).deliverySettings?.maxDeliveryDistanceKm || (selectedVendorForModal as any).deliveryRadiusKm} km`
+                        : 'Local'}{' '}
+                      •{' '}
+                      {Array.isArray((selectedVendorForModal as any).deliverySettings?.deliveryLocations) &&
+                      (selectedVendorForModal as any).deliverySettings.deliveryLocations.filter(Boolean).length > 0
+                        ? (selectedVendorForModal as any).deliverySettings.deliveryLocations.filter(Boolean).join(', ')
+                        : Array.isArray((selectedVendorForModal as any).serviceableCities) && (selectedVendorForModal as any).serviceableCities.length > 0
                         ? (selectedVendorForModal as any).serviceableCities.join(', ')
                         : selectedVendorForModal.city || 'Not Specified'}
                     </span>
@@ -1364,21 +1370,46 @@ export const AdminVendors: React.FC = () => {
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
                     <span className="text-slate-500">Min Order Value:</span>
                     <span className="font-bold text-slate-900 font-mono">
-                      {(selectedVendorForModal as any).minOrderValue ? formatINR(Number((selectedVendorForModal as any).minOrderValue) * 100) : 'No Minimum'}
+                      {(selectedVendorForModal as any).deliverySettings?.minOrderValuePaise
+                        ? formatINR(Number((selectedVendorForModal as any).deliverySettings.minOrderValuePaise))
+                        : (selectedVendorForModal as any).minOrderValue
+                        ? formatINR(Number((selectedVendorForModal as any).minOrderValue) * 100)
+                        : 'No Minimum'}
+                    </span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Store Timings &amp; Weekly Off:</span>
+                    <span className="font-bold text-slate-900">
+                      {(selectedVendorForModal as any).businessOperations?.openingTime || '09:00'} –{' '}
+                      {(selectedVendorForModal as any).businessOperations?.closingTime || '20:00'} • Off:{' '}
+                      {(selectedVendorForModal as any).businessOperations?.weeklyOff || 'Sunday'}
+                    </span>
+                  </div>
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between gap-2">
+                    <span className="text-slate-500">Dispatch Support Mobile:</span>
+                    <span className="font-bold font-mono text-slate-900">
+                      {(selectedVendorForModal as any).businessOperations?.customerSupportNumber || selectedVendorForModal.phone || '—'}
                     </span>
                   </div>
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 md:col-span-2 space-y-2">
                     <span className="text-slate-500 block">Material Categories:</span>
                     <div className="flex flex-wrap gap-1.5">
-                      {Array.isArray((selectedVendorForModal as any).categories) && (selectedVendorForModal as any).categories.length > 0 ? (
-                        (selectedVendorForModal as any).categories.map((cat: string, i: number) => (
-                          <span key={i} className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
-                            {cat}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-slate-400">Not specified</span>
-                      )}
+                      {(() => {
+                        const cats =
+                          (selectedVendorForModal as any).categories ||
+                          (selectedVendorForModal as any).materialCategories ||
+                          (selectedVendorForModal as any).productCategories ||
+                          [];
+                        return Array.isArray(cats) && cats.length > 0 ? (
+                          cats.map((cat: string, i: number) => (
+                            <span key={i} className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
+                              {cat}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-slate-400">Not specified</span>
+                        );
+                      })()}
                     </div>
                   </div>
                   <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 md:col-span-2 flex justify-between gap-2">
