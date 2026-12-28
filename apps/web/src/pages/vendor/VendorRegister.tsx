@@ -80,6 +80,9 @@ export const VendorRegister: React.FC = () => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [profileSubStep, setProfileSubStep] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G'>('A');
 
+  const [ifscLoading, setIfscLoading] = useState(false);
+  const [ifscError, setIfscError] = useState('');
+  const [ifscVerified, setIfscVerified] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
@@ -1312,14 +1315,40 @@ export const VendorRegister: React.FC = () => {
                       </div>
                       <div>
                         <label className="text-xs font-bold text-slate-700 block mb-1">Bank Name *</label>
-                        <input
-                          type="text"
+                        <select
                           required
-                          placeholder=""
                           value={formData.bankName}
                           onChange={(e) => handleInputChange('bankName', e.target.value)}
-                          className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl focus:border-navy-900"
-                        />
+                          className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl bg-white focus:border-navy-900"
+                        >
+                          <option value="">Select Bank</option>
+                          {[
+                            'State Bank of India',
+                            'HDFC Bank',
+                            'ICICI Bank',
+                            'Bank of Baroda',
+                            'Axis Bank',
+                            'Punjab National Bank',
+                            'Kotak Mahindra Bank',
+                            'Canara Bank',
+                            'Union Bank of India',
+                            'Indian Bank',
+                            'Bank of India',
+                            'Central Bank of India',
+                            'IDBI Bank',
+                            'IndusInd Bank',
+                            'Yes Bank',
+                            'Federal Bank',
+                            'IDFC First Bank',
+                            'Indian Overseas Bank',
+                            'UCO Bank',
+                            'Other',
+                          ].map((b) => (
+                            <option key={b} value={b}>
+                              {b}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                       <div>
                         <label className="text-xs font-bold text-slate-700 block mb-1">Account Number *</label>
@@ -1356,39 +1385,44 @@ export const VendorRegister: React.FC = () => {
                           onChange={(e) => {
                             const code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
                             handleInputChange('ifsc', code);
-                            if (code.length >= 4) {
-                              const prefixMap: Record<string, string> = {
-                                SBIN: 'State Bank of India',
-                                HDFC: 'HDFC Bank',
-                                ICIC: 'ICICI Bank',
-                                AXIS: 'Axis Bank',
-                                PUNB: 'Punjab National Bank',
-                                KKBK: 'Kotak Mahindra Bank',
-                                BARB: 'Bank of Baroda',
-                                UBIN: 'Union Bank of India',
-                                CNRB: 'Canara Bank',
-                                IDIB: 'Indian Bank',
-                                YESB: 'Yes Bank',
-                                INDB: 'IndusInd Bank',
-                                IDFB: 'IDFC First Bank',
-                              };
-                              const prefix = code.slice(0, 4);
-                              if (prefixMap[prefix]) {
-                                handleInputChange('bankName', prefixMap[prefix]);
-                              }
-                            }
-                            if (code.length === 11) {
+                            setIfscError('');
+                            setIfscVerified(false);
+                            if (/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
+                              setIfscLoading(true);
                               fetch(`https://ifsc.razorpay.com/${code}`)
-                                .then((r) => (r.ok ? r.json() : null))
+                                .then((r) => {
+                                  if (!r.ok) throw new Error('Invalid IFSC code');
+                                  return r.json();
+                                })
                                 .then((data) => {
+                                  if (data && data.BRANCH) {
+                                    handleInputChange('branchName', `${data.BRANCH}${data.CITY ? `, ${data.CITY}` : ''}`);
+                                    setIfscVerified(true);
+                                  }
                                   if (data && data.BANK) {
                                     handleInputChange('bankName', data.BANK);
                                   }
                                 })
-                                .catch(() => {});
+                                .catch(() => {
+                                  setIfscError('Invalid IFSC code');
+                                })
+                                .finally(() => setIfscLoading(false));
                             }
                           }}
                           className="w-full px-3 py-2 text-xs font-mono font-bold uppercase border border-blue-200/80 rounded-xl focus:border-navy-900"
+                        />
+                        {ifscLoading && <p className="text-[10px] text-sky-600 mt-1">Verifying IFSC...</p>}
+                        {ifscVerified && <p className="text-[10px] text-emerald-700 font-semibold mt-1">✓ Branch verified</p>}
+                        {ifscError && <p className="text-[10px] text-rose-600 font-semibold mt-1">{ifscError}</p>}
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">Branch Name</label>
+                        <input
+                          type="text"
+                          placeholder="Auto-filled from IFSC (or enter manually)"
+                          value={(formData as any).branchName || ''}
+                          onChange={(e) => handleInputChange('branchName' as any, e.target.value)}
+                          className="w-full px-3 py-2 text-xs border border-blue-200/80 rounded-xl focus:border-navy-900"
                         />
                       </div>
                       <div>
