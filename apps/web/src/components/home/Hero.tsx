@@ -414,8 +414,8 @@ export const Hero: React.FC = () => {
               className="transform-gpu will-change-transform transition-transform duration-300 ease-out bg-white/85 backdrop-blur-2xl rounded-3xl p-2 sm:p-2.5 border border-white/40 shadow-[20px_25px_50px_-15px_rgba(15,23,42,0.18),0_10px_20px_-10px_rgba(15,23,42,0.12)] relative overflow-hidden w-full max-w-[540px] mx-auto"
             >
               
-              {/* Automatic Sliding Visual Display Frame - Wide Landscape Aspect Ratio */}
-              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] shadow-inner group">
+              {/* Automatic Sliding Visual Display Frame - Landscape Aspect Ratio */}
+              <div className="h-[340px] sm:h-[390px] lg:h-[430px] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] shadow-inner group">
                 
                 {/* Auto-Slide Progress Bar */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-black/25 z-30 overflow-hidden">
