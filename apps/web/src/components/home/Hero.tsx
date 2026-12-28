@@ -415,7 +415,7 @@ export const Hero: React.FC = () => {
             >
               
               {/* Automatic Sliding Visual Display Frame - Landscape Aspect Ratio */}
-              <div className="h-[340px] sm:h-[390px] lg:h-[430px] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] shadow-inner group">
+              <div className="h-[340px] sm:h-[380px] lg:h-[410px] w-full rounded-2xl overflow-hidden relative bg-gradient-to-br from-[#ebf4fd] via-[#f2f7fe] to-[#e4f0fc] shadow-inner group">
                 
                 {/* Auto-Slide Progress Bar */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-black/25 z-30 overflow-hidden">
