@@ -429,17 +429,28 @@ export const VendorRegister: React.FC = () => {
                         <h3 className="text-sm font-bold text-navy-950 font-display">{foundApplication.businessName}</h3>
                         <p className="text-xs text-slate-500">Owner: {foundApplication.ownerName} • {foundApplication.city}</p>
                       </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
-                        foundApplication.status === 'APPROVED'
-                          ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                          : foundApplication.status === 'PENDING_APPROVAL' || foundApplication.status === 'UNDER_REVIEW'
-                          ? 'bg-amber-100 text-amber-900 border border-blue-300'
-                          : foundApplication.status === 'DOCUMENTS_REQUIRED'
-                          ? 'bg-sky-100 text-sky-900 border border-sky-300'
-                          : 'bg-rose-100 text-rose-900 border border-rose-300'
-                      }`}>
-                        {foundApplication.status.replace(/_/g, ' ')}
-                      </span>
+                      {(() => {
+                        const normStatus = String(foundApplication.status || '').toUpperCase();
+                        const isApproved = normStatus === 'APPROVED' || normStatus === 'ACTIVE';
+                        const isPending =
+                          normStatus === 'PENDING' ||
+                          normStatus === 'PENDING_APPROVAL' ||
+                          normStatus === 'PENDING_REVIEW' ||
+                          normStatus === 'UNDER_REVIEW';
+                        return (
+                          <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
+                            isApproved
+                              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                              : isPending
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : normStatus === 'DOCUMENTS_REQUIRED'
+                              ? 'bg-sky-100 text-sky-900 border border-sky-300'
+                              : 'bg-rose-100 text-rose-900 border border-rose-300'
+                          }`}>
+                            {isApproved ? 'APPROVED' : isPending ? 'PENDING APPROVAL' : normStatus.replace(/_/g, ' ')}
+                          </span>
+                        );
+                      })()}
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-2 border-t border-blue-200/80">
@@ -461,7 +472,7 @@ export const VendorRegister: React.FC = () => {
                       </div>
                     </div>
 
-                    {foundApplication.status === 'APPROVED' ? (
+                    {['APPROVED', 'ACTIVE'].includes(String(foundApplication.status || '').toUpperCase()) ? (
                       <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
                         <span className="font-bold text-emerald-900">Your vendor account is active! You can now log in to your depot.</span>
                         <Link to="/vendor" className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800 transition">
