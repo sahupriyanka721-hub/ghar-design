@@ -291,7 +291,7 @@ export const getApprovedVendorProductsForStore = (): VendorProduct[] => {
 // ==============================================================================
 // 3. VENDOR CUSTOMER ORDERS & DELIVERY TRACKING
 // ==============================================================================
-export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string): any[] => {
+export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string, vendorName?: string): any[] => {
   try {
     const ordersJson = localStorage.getItem('material_orders');
     if (!ordersJson) return [];
@@ -312,6 +312,8 @@ export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string):
 
     const rawTarget = (vendorPhone || vendorPhoneOrId || '').replace(/\D/g, '').slice(-10);
 
+    const normalizedTargetName = (vendorName || '').trim().toLowerCase();
+
     return validOrders.filter((o: any) => {
       // If vendorId / depotId / vendor_id is tagged directly
       if (
@@ -325,14 +327,25 @@ export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string):
       if (rawTarget && o.vendorPhone && o.vendorPhone.replace(/\D/g, '').slice(-10) === rawTarget) {
         return true;
       }
-      // Check nested items for matching vendorId / depotId
+      // If vendorName matches case-insensitively
+      if (
+        normalizedTargetName &&
+        typeof o.vendorName === 'string' &&
+        o.vendorName.trim().toLowerCase() === normalizedTargetName
+      ) {
+        return true;
+      }
+      // Check nested items for matching vendorId / depotId / vendorName
       if (
         Array.isArray(o.items) &&
         o.items.some(
           (it: any) =>
             it.vendorId === vendorPhoneOrId ||
             it.depotId === vendorPhoneOrId ||
-            it.product?.vendorId === vendorPhoneOrId
+            it.product?.vendorId === vendorPhoneOrId ||
+            (normalizedTargetName &&
+              typeof it.vendorName === 'string' &&
+              it.vendorName.trim().toLowerCase() === normalizedTargetName)
         )
       ) {
         return true;
