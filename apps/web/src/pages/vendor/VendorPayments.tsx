@@ -78,7 +78,7 @@ export const VendorPayments: React.FC = () => {
   const settledAmountPaise = useMemo(() => {
     return payouts
       .filter((p) => p.status === 'SETTLED' || p.status === 'COMPLETED')
-      .reduce((sum, p) => sum + (p.netAmountPaise || 0), 0);
+      .reduce((sum, p) => sum + (p.netPayoutPaise ?? p.netAmountPaise ?? 0), 0);
   }, [payouts]);
 
   const pendingSettlementPaise = Math.max(0, netEarningsPaise - settledAmountPaise);
@@ -288,7 +288,7 @@ export const VendorPayments: React.FC = () => {
                     return (
                       <tr key={p.id} className="hover:bg-blue-50/70 transition">
                         <td className="py-3 px-3.5 font-mono font-bold text-slate-900 text-[11px]">
-                          {p.id}
+                          {p.payoutCode || p.id}
                         </td>
 
                         <td className="py-3 px-3 text-slate-600 font-mono text-[11px]">
@@ -296,29 +296,29 @@ export const VendorPayments: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-3 font-mono font-bold text-blue-700">
-                          {p.orderId || 'BATCH_PAYOUT'}
+                          {p.orderId || (Array.isArray(p.orderIds) && p.orderIds.length > 0 ? `${p.orderIds.length} Order(s)` : 'BATCH_PAYOUT')}
                         </td>
 
                         <td className="py-3 px-3 text-right font-mono text-slate-900">
-                          {formatINR(p.grossAmountPaise)}
+                          {formatINR(p.grossSalesPaise ?? p.grossAmountPaise ?? 0)}
                         </td>
 
                         <td className="py-3 px-3 text-right font-mono text-amber-700">
-                          -{formatINR(p.commissionPaise)}
+                          -{formatINR(p.commissionAmountPaise ?? p.commissionPaise ?? 0)}
                         </td>
 
                         <td className="py-3 px-3 text-right font-mono text-slate-500">
-                          -{formatINR(p.taxPaise || 0)}
+                          -{formatINR(p.taxPaise ?? p.tdsPaise ?? 0)}
                         </td>
 
                         <td className="py-3 px-3 text-right font-mono font-black text-emerald-700 text-sm">
-                          {formatINR(p.netAmountPaise)}
+                          {formatINR(p.netPayoutPaise ?? p.netAmountPaise ?? 0)}
                         </td>
 
                         <td className="py-3 px-3 font-mono text-slate-600 text-[11px]">
-                          {p.bankUtr || p.utrNumber ? (
+                          {p.transactionRef || p.bankUtr || p.utrNumber ? (
                             <span className="bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-800">
-                              {p.bankUtr || p.utrNumber}
+                              {p.transactionRef || p.bankUtr || p.utrNumber}
                             </span>
                           ) : (
                             <span className="text-slate-400 italic">Processing batch</span>
