@@ -426,7 +426,12 @@ export const VendorRegister: React.FC = () => {
                         <p className="text-xs text-slate-500">Owner: {foundApplication.ownerName} • {foundApplication.city}</p>
                       </div>
                       {(() => {
-                        const normStatus = String(foundApplication.status || '').toUpperCase();
+                        const normStatus = String(
+                          foundApplication.status ||
+                            (foundApplication as any).approvalStatus ||
+                            (foundApplication as any).verificationStatus ||
+                            ''
+                        ).toUpperCase();
                         const isApproved = normStatus === 'APPROVED' || normStatus === 'ACTIVE';
                         const isPending =
                           normStatus === 'PENDING' ||
@@ -468,7 +473,14 @@ export const VendorRegister: React.FC = () => {
                       </div>
                     </div>
 
-                    {['APPROVED', 'ACTIVE'].includes(String(foundApplication.status || '').toUpperCase()) ? (
+                    {['APPROVED', 'ACTIVE'].includes(
+                      String(
+                        foundApplication.status ||
+                          (foundApplication as any).approvalStatus ||
+                          (foundApplication as any).verificationStatus ||
+                          ''
+                      ).toUpperCase()
+                    ) ? (
                       <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
                         <span className="font-bold text-emerald-900">Your vendor account is active! You can now log in to your depot.</span>
                         <Link to="/vendor" className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800 transition">

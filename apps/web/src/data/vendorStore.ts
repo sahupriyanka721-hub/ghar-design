@@ -133,6 +133,9 @@ export const updateVendorStatus = (
       return {
         ...v,
         status: newStatus,
+        approvalStatus: newStatus,
+        verificationStatus: newStatus,
+        isVerified: newStatus === 'APPROVED',
         approvedAt: newStatus === 'APPROVED' ? new Date().toISOString() : v.approvedAt,
         rejectionReason: newStatus === 'REJECTED' ? rejectionReason : undefined,
       };
