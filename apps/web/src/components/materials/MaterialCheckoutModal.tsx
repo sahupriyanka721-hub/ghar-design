@@ -188,7 +188,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
       const customerPhone = user?.phone || currentAddress.phone || '';
       const customerEmail = user?.email || 'Not Provided';
 
-      const primaryProduct: any = cartItems[0]?.product || {};
+      const primaryProduct: any = items[0]?.product || {};
       const resolvedVendorId = primaryProduct.vendorId || primaryProduct.depotId || primaryProduct.vendor_id || '';
       const resolvedVendorName = primaryProduct.vendorName || primaryProduct.manufacturer || '';
       const resolvedVendorPhone = primaryProduct.vendorPhone || '';
@@ -205,7 +205,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
         customerPhone,
         customerEmail,
         items: (orderData.items || []).map((i: any, idx: number) => {
-          const srcProd: any = cartItems[idx]?.product || primaryProduct;
+          const srcProd: any = items[idx]?.product || primaryProduct;
           return {
             ...i,
             vendorId: i.vendorId || srcProd.vendorId || srcProd.depotId || resolvedVendorId,
