@@ -922,7 +922,7 @@ export const BuyMaterials: React.FC = () => {
                     {/* Minimum Order Info */}
                     <div className="flex items-center gap-2 text-[10px] text-slate-500 font-medium">
                       <span className="px-2 py-0.5 bg-slate-100 rounded text-slate-700">
-                        MOQ: {product.minOrderQuantity || 1} {product.unit}
+                        MOQ: {product.minOrderQuantity || 1} × {product.unit}
                       </span>
                       {product.materialGrade && (
                         <span className="px-2 py-0.5 bg-amber-50 text-amber-800 rounded border border-amber-200">
@@ -938,16 +938,18 @@ export const BuyMaterials: React.FC = () => {
                       <div>
                         <div className="flex items-baseline gap-2">
                           <span className="text-lg font-display font-black text-navy-950">
-                            ₹{(product.pricePaise / 100).toLocaleString('en-IN')}
+                            ₹{((product.pricePaise / 100) * cardQty).toLocaleString('en-IN')}
                           </span>
                           {product.originalPricePaise > product.pricePaise && (
                             <span className="text-xs text-slate-400 line-through">
-                              ₹{(product.originalPricePaise / 100).toLocaleString('en-IN')}
+                              ₹{((product.originalPricePaise / 100) * cardQty).toLocaleString('en-IN')}
                             </span>
                           )}
                         </div>
                         <div className="text-[10px] text-slate-500 font-medium">
-                          per {product.unit} • Incl. 18% GST
+                          {cardQty === 1
+                            ? `per ${product.unit} • Incl. ${product.gstRatePercent || 18}% GST`
+                            : `₹${(product.pricePaise / 100).toLocaleString('en-IN')} × ${cardQty} ${product.unit} • Incl. ${product.gstRatePercent || 18}% GST`}
                         </div>
                       </div>
 
