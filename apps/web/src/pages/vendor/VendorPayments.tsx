@@ -181,7 +181,9 @@ export const VendorPayments: React.FC = () => {
         <div className="p-4 bg-navy-950 text-white rounded-2xl shadow-2xs space-y-1">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Pending Settlement</span>
           <div className="text-2xl font-black font-display text-amber-400">{formatINR(pendingSettlementPaise)}</div>
-          <span className="text-[10px] text-slate-300">Under 48hr delivery audit hold</span>
+          <span className="text-[10px] text-slate-300">
+            After {commissionRatePercent}% fee ({formatINR(platformCommissionPaise)}) &amp; 1% TDS ({formatINR(taxDeductedPaise)})
+          </span>
         </div>
       </div>
 
