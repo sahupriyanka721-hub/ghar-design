@@ -375,7 +375,7 @@ export const VendorProducts: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <img
-                          src={p.imageUrl || PRESET_IMAGES['cement']}
+                          src={(Array.isArray((p as any).images) && (p as any).images[0]) || p.imageUrl || (p as any).image_url || (p as any).image || PRESET_IMAGES['cement']}
                           alt={p.name}
                           className="w-12 h-12 rounded-xl object-cover border border-blue-200/80 shrink-0"
                         />
@@ -405,7 +405,7 @@ export const VendorProducts: React.FC = () => {
                       ) : (
                         <div>
                           <span className="font-mono font-bold text-slate-900 text-sm">
-                            {formatINR(p.pricePaise / 100)}
+                            {formatINR(p.pricePaise)}
                           </span>
                           <span className="text-[10px] text-slate-400 block">/ {p.unit}</span>
                         </div>
