@@ -313,6 +313,9 @@ export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string, 
     const rawTarget = (vendorPhone || vendorPhoneOrId || '').replace(/\D/g, '').slice(-10);
 
     const normalizedTargetName = (vendorName || '').trim().toLowerCase();
+    const vendorProds = vendorPhoneOrId ? getVendorProducts(vendorPhoneOrId) : [];
+    const vendorProdIds = new Set(vendorProds.map((p) => p.id).filter(Boolean));
+    const vendorProdSkus = new Set(vendorProds.map((p) => p.sku).filter(Boolean));
 
     return validOrders.filter((o: any) => {
       // If vendorId / depotId / vendor_id is tagged directly
@@ -335,7 +338,7 @@ export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string, 
       ) {
         return true;
       }
-      // Check nested items for matching vendorId / depotId / vendorName
+      // Check nested items for matching vendorId / depotId / vendorName / productId / sku
       if (
         Array.isArray(o.items) &&
         o.items.some(
@@ -343,6 +346,8 @@ export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string, 
             it.vendorId === vendorPhoneOrId ||
             it.depotId === vendorPhoneOrId ||
             it.product?.vendorId === vendorPhoneOrId ||
+            (it.productId && vendorProdIds.has(it.productId)) ||
+            (it.sku && vendorProdSkus.has(it.sku)) ||
             (normalizedTargetName &&
               typeof it.vendorName === 'string' &&
               it.vendorName.trim().toLowerCase() === normalizedTargetName)
