@@ -1440,7 +1440,8 @@ export const AdminVendors: React.FC = () => {
                       ? (selectedVendorForModal as any).documents
                       : [];
                     const doc = docs.find((d) => d.type === slot.type);
-                    const url = doc?.dataUrl || doc?.fileUrl || '';
+                    const url = doc?.dataUrl || doc?.fileUrl || doc?.url || '';
+                    const hasDoc = Boolean(url || doc?.fileName);
                     return (
                       <div key={slot.type} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
                         <div>
@@ -1449,7 +1450,7 @@ export const AdminVendors: React.FC = () => {
                             {doc?.fileName || (url ? 'Uploaded Document' : 'Not uploaded')}
                           </div>
                         </div>
-                        {url ? (
+                        {hasDoc ? (
                           <div className="flex items-center gap-2 pt-2 border-t border-slate-200/70">
                             <button
                               type="button"
