@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatINR } from '../../lib/utils.js';
 import {
   X,
   MapPin,
