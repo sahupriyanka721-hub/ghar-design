@@ -291,7 +291,7 @@ export const getApprovedVendorProductsForStore = (): VendorProduct[] => {
 // ==============================================================================
 // 3. VENDOR CUSTOMER ORDERS & DELIVERY TRACKING
 // ==============================================================================
-export const getVendorOrders = (vendorPhoneOrId?: string): any[] => {
+export const getVendorOrders = (vendorPhoneOrId?: string, vendorPhone?: string): any[] => {
   try {
     const ordersJson = localStorage.getItem('material_orders');
     if (!ordersJson) return [];
@@ -310,7 +310,7 @@ export const getVendorOrders = (vendorPhoneOrId?: string): any[] => {
 
     if (!vendorPhoneOrId) return validOrders;
 
-    const rawTarget = vendorPhoneOrId.replace(/\D/g, '').slice(-10);
+    const rawTarget = (vendorPhone || vendorPhoneOrId || '').replace(/\D/g, '').slice(-10);
 
     return validOrders.filter((o: any) => {
       // If vendorId / depotId / vendor_id is tagged directly

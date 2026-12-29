@@ -62,7 +62,7 @@ export const VendorOrders: React.FC = () => {
   }, [user?.phone]);
 
   const loadOrders = () => {
-    const list = getVendorOrders(user?.phone || vendorRecord?.id);
+    const list = getVendorOrders(vendorRecord?.id || user?.id || user?.phone, user?.phone);
     setOrders(list);
   };
 
