@@ -891,13 +891,13 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
               <button
                 type="button"
                 disabled={isProcessing}
-                onClick={() => {
+                onClick={async () => {
+                  await handleFinalOrderPlacement();
                   setShowGatewayModal(false);
-                  handleFinalOrderPlacement();
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md disabled:opacity-50"
               >
-                Pay {formatINR(grandTotalPaise)} Now
+                {isProcessing ? 'Processing Payment...' : `Pay ${formatINR(grandTotalPaise)} Now`}
               </button>
             </div>
           </div>
