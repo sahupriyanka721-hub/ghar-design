@@ -444,10 +444,10 @@ export const VendorLayout: React.FC = () => {
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="flex-1 overflow-y-auto p-4 space-y-5">
+          <div className="flex-1 overflow-y-auto lg:overflow-hidden p-2.5 space-y-2">
             {navSections.map((sec, idx) => (
-              <div key={idx} className="space-y-1">
-                <div className="px-3 text-[10px] font-black uppercase tracking-wider text-sky-800/80">
+              <div key={idx} className="space-y-0.5">
+                <div className="px-2.5 text-[10px] font-black uppercase tracking-wider text-sky-800/80">
                   {sec.group}
                 </div>
                 <div className="space-y-0.5">
@@ -462,7 +462,7 @@ export const VendorLayout: React.FC = () => {
                         key={item.path}
                         to={item.path}
                         onClick={() => setSidebarOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] leading-tight font-bold transition ${
                           isActive
                             ? 'bg-navy-950 text-gold-400 shadow-xs'
                             : 'text-slate-600 hover:text-navy-950 hover:bg-slate-100/80'
@@ -479,8 +479,8 @@ export const VendorLayout: React.FC = () => {
           </div>
 
           {/* Sidebar Footer */}
-          <div className="p-3 border-t border-blue-100 bg-sky-50/60">
-            <div className="p-2.5 bg-white/95 border border-blue-200/80 rounded-xl text-[11px] space-y-1">
+          <div className="p-2 mt-auto border-t border-blue-100 bg-sky-50/60">
+            <div className="p-2 bg-white/95 border border-blue-200/80 rounded-xl text-[11px] space-y-0.5">
               <div className="flex items-center justify-between text-slate-700 font-bold">
                 <span>Standard Commission:</span>
                 <span className="text-emerald-700 font-mono">{vendorRecord?.commissionRatePercent || 5}%</span>
