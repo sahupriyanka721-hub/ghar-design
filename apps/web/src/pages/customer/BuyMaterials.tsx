@@ -159,7 +159,8 @@ export const BuyMaterials: React.FC = () => {
           stockQuantity: vp.stockQuantity,
           minOrderQuantity: vp.minOrderQuantity,
           deliveryDays: vp.deliveryDays,
-          imageUrl: vp.imageUrl,
+          imageUrl: (Array.isArray((vp as any).images) && (vp as any).images[0]) || vp.imageUrl || (vp as any).image_url || (vp as any).image || '',
+          images: Array.isArray((vp as any).images) ? (vp as any).images : (vp.imageUrl ? [vp.imageUrl] : []),
           bulkQuoteEligible: true,
           manufacturer: vp.vendorName,
           hsnCode: 'HSN-6810',
@@ -788,7 +789,7 @@ export const BuyMaterials: React.FC = () => {
                 {/* Image & Badges */}
                 <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 cursor-pointer" onClick={() => setSelectedProductForModal(product)}>
                   <img
-                    src={product.imageUrl}
+                    src={(Array.isArray((product as any).images) && (product as any).images[0]) || product.imageUrl || (product as any).image_url || (product as any).image || 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?auto=format&fit=crop&w=800&q=80'}
                     alt={product.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
