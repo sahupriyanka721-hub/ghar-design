@@ -127,6 +127,7 @@ export const VendorProducts: React.FC = () => {
     minOrderQuantity: 10,
     deliveryDays: 1,
     imageUrl: PRESET_IMAGES['cement'],
+    images: [] as string[],
     specifications: 'IS 269:2015 certified 53 Grade Ordinary Portland Cement for structural concrete beams, RCC columns and slabs.',
     hasVariants: false,
     variants: [
@@ -164,7 +165,8 @@ export const VendorProducts: React.FC = () => {
       inStock: formData.stockQuantity > 0,
       minOrderQuantity: formData.minOrderQuantity,
       deliveryDays: formData.deliveryDays,
-      imageUrl: formData.imageUrl,
+      imageUrl: formData.images[0] || formData.imageUrl,
+      images: formData.images,
       specifications: formData.specifications,
       hasVariants: formData.hasVariants,
       variants: formData.hasVariants ? formData.variants : undefined,
@@ -229,6 +231,7 @@ export const VendorProducts: React.FC = () => {
           minOrderQuantity: 1,
           deliveryDays: 2,
           imageUrl: PRESET_IMAGES['cement'],
+    images: [] as string[],
           specifications: 'Factory standard quality assured building material.',
           approvalStatus: 'PENDING_APPROVAL',
           createdAt: new Date().toISOString(),
@@ -499,7 +502,7 @@ export const VendorProducts: React.FC = () => {
 
       {/* ---------------- FULL-WINDOW: ADD NEW PRODUCT (SECTION 8A) ---------------- */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-[9999] bg-[#FAF8F5] flex flex-col w-full h-full overflow-y-auto">
+        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[200] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
           <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button
@@ -661,14 +664,97 @@ export const VendorProducts: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label className="font-bold text-slate-700 block mb-1">Image URL</label>
-                  <input
-                    type="url"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    className="w-full px-3 py-2 border border-blue-200/80 rounded-xl"
-                  />
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="font-bold text-slate-700 block">
+                      Product Images (Up to 4)
+                    </label>
+                    <span className="text-[11px] text-slate-500">
+                      {formData.images.length}/4 uploaded • PNG, JPG, WebP
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[0, 1, 2, 3].map((slotIdx) => {
+                      const imgSrc = formData.images[slotIdx];
+                      return (
+                        <div
+                          key={slotIdx}
+                          className="relative aspect-square rounded-xl border-2 border-dashed border-blue-200 bg-white flex flex-col items-center justify-center overflow-hidden group"
+                        >
+                          {imgSrc ? (
+                            <>
+                              <img
+                                src={imgSrc}
+                                alt={`Product ${slotIdx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                              {slotIdx === 0 && (
+                                <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-navy-950/85 text-white text-[10px] font-bold">
+                                  Primary
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = formData.images.filter((_, i) => i !== slotIdx);
+                                  setFormData({
+                                    ...formData,
+                                    images: next,
+                                    imageUrl: next[0] || '',
+                                  });
+                                }}
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shadow hover:bg-rose-700"
+                                title="Remove image"
+                              >
+                                ×
+                              </button>
+                            </>
+                          ) : (
+                            <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50/50 transition p-2 text-center">
+                              <span className="text-lg font-bold text-blue-600">+</span>
+                              <span className="text-[11px] font-semibold text-slate-500">
+                                {slotIdx === 0 ? 'Upload Primary' : `Image ${slotIdx + 1}`}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => {
+                                  const files = Array.from(e.target.files || []);
+                                  if (!files.length) return;
+                                  const remaining = 4 - formData.images.length;
+                                  const toRead = files.slice(0, Math.max(0, remaining));
+                                  Promise.all(
+                                    toRead.map(
+                                      (file) =>
+                                        new Promise<string>((resolve) => {
+                                          const reader = new FileReader();
+                                          reader.onload = () => resolve(String(reader.result || ''));
+                                          reader.readAsDataURL(file);
+                                        })
+                                    )
+                                  ).then((dataUrls) => {
+                                    const valid = dataUrls.filter(Boolean);
+                                    if (!valid.length) return;
+                                    setFormData((prev) => {
+                                      const merged = [...prev.images, ...valid].slice(0, 4);
+                                      return {
+                                        ...prev,
+                                        images: merged,
+                                        imageUrl: merged[0] || prev.imageUrl,
+                                      };
+                                    });
+                                  });
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">
