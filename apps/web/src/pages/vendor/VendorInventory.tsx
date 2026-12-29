@@ -79,10 +79,10 @@ export const VendorInventory: React.FC = () => {
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const matchSearch =
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.brand && p.brand.toLowerCase().includes(searchQuery.toLowerCase()));
+        (p.title || (p as any).name || '').toLowerCase().includes((searchQuery || '').toLowerCase()) ||
+        (p.sku || '').toLowerCase().includes((searchQuery || '').toLowerCase()) ||
+        (p.category || '').toLowerCase().includes((searchQuery || '').toLowerCase()) ||
+        (p.brand || '').toLowerCase().includes((searchQuery || '').toLowerCase());
 
       const matchCat = categoryFilter === 'ALL' || p.category === categoryFilter;
 
