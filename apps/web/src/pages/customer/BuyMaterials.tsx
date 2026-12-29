@@ -971,7 +971,7 @@ export const BuyMaterials: React.FC = () => {
                         }}
                         className="w-full text-center text-[10px] font-bold text-gold-600 hover:text-gold-700 underline tracking-wide pt-1"
                       >
-                        Need 10+ truckloads? Request Custom Bulk Quote →
+                        <span className="whitespace-nowrap text-xs">Request Bulk Quote (10+ loads) →</span>
                       </button>
                     )}
                   </div>

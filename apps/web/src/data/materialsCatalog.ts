@@ -215,7 +215,7 @@ export const INITIAL_MATERIALS_CATALOG: MaterialProductItem[] = [
     stockQuantity: 40,
     minOrderQuantity: 1,
     deliveryDays: 1,
-    imageUrl: 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
     bulkQuoteEligible: true,
     materialGrade: 'IS 383 Zone II',
     manufacturer: 'Direct Quarry Logistics',
