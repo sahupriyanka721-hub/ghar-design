@@ -313,10 +313,28 @@ export const getVendorOrders = (vendorPhoneOrId?: string): any[] => {
     const rawTarget = vendorPhoneOrId.replace(/\D/g, '').slice(-10);
 
     return validOrders.filter((o: any) => {
-      // If vendorId is tagged directly
-      if (o.vendorId === vendorPhoneOrId) return true;
+      // If vendorId / depotId / vendor_id is tagged directly
+      if (
+        o.vendorId === vendorPhoneOrId ||
+        o.depotId === vendorPhoneOrId ||
+        o.vendor_id === vendorPhoneOrId
+      ) {
+        return true;
+      }
       // If vendorPhone matches
       if (rawTarget && o.vendorPhone && o.vendorPhone.replace(/\D/g, '').slice(-10) === rawTarget) {
+        return true;
+      }
+      // Check nested items for matching vendorId / depotId
+      if (
+        Array.isArray(o.items) &&
+        o.items.some(
+          (it: any) =>
+            it.vendorId === vendorPhoneOrId ||
+            it.depotId === vendorPhoneOrId ||
+            it.product?.vendorId === vendorPhoneOrId
+        )
+      ) {
         return true;
       }
       return false;
