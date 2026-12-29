@@ -85,6 +85,7 @@ export const BuyMaterials: React.FC = () => {
 
   // Modals
   const [selectedProductForModal, setSelectedProductForModal] = useState<MaterialProductItem | null>(null);
+  const [cardImageIndex, setCardImageIndex] = useState<Record<string, number>>({});
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
   // Checkout Modal State
@@ -788,15 +789,79 @@ export const BuyMaterials: React.FC = () => {
               >
                 {/* Image & Badges */}
                 <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 cursor-pointer" onClick={() => setSelectedProductForModal(product)}>
-                  <img
-                    src={(Array.isArray((product as any).images) && (product as any).images[0]) || product.imageUrl || (product as any).image_url || (product as any).image || 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?auto=format&fit=crop&w=800&q=80'}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?auto=format&fit=crop&w=800&q=80';
-                    }}
-                  />
+                  {(() => {
+                    const fallback = 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?auto=format&fit=crop&w=800&q=80';
+                    const rawList = [
+                      ...(Array.isArray((product as any).images) ? (product as any).images : []),
+                      product.imageUrl,
+                      (product as any).image_url,
+                      (product as any).image,
+                    ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+                    const uniqueImgs = Array.from(new Set(rawList)).slice(0, 4);
+                    const activeIdx = Math.min(cardImageIndex[product.id] || 0, Math.max(0, uniqueImgs.length - 1));
+                    const activeSrc = uniqueImgs[activeIdx] || fallback;
+                    return (
+                      <>
+                        <img
+                          src={activeSrc}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          loading="lazy"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = fallback;
+                          }}
+                        />
+                        {uniqueImgs.length > 1 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCardImageIndex((prev) => ({
+                                  ...prev,
+                                  [product.id]: (activeIdx - 1 + uniqueImgs.length) % uniqueImgs.length,
+                                }));
+                              }}
+                              className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-navy-950/60 hover:bg-navy-950/85 text-white flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition"
+                              title="Previous image"
+                            >
+                              ‹
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCardImageIndex((prev) => ({
+                                  ...prev,
+                                  [product.id]: (activeIdx + 1) % uniqueImgs.length,
+                                }));
+                              }}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-navy-950/60 hover:bg-navy-950/85 text-white flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition"
+                              title="Next image"
+                            >
+                              ›
+                            </button>
+                            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy-950/50 backdrop-blur-xs px-2 py-1 rounded-full">
+                              {uniqueImgs.map((_, idx) => (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setCardImageIndex((prev) => ({ ...prev, [product.id]: idx }));
+                                  }}
+                                  className={`w-1.5 h-1.5 rounded-full transition ${
+                                    idx === activeIdx ? 'bg-white scale-125' : 'bg-white/50'
+                                  }`}
+                                  title={`Image ${idx + 1}`}
+                                />
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </>
+                    );
+                  })()}
 
                   {/* Brand & Stock Badges */}
                   <div className="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
