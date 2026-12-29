@@ -465,12 +465,12 @@ export const InteriorDesignerOverview: React.FC = () => {
           {/* Monthly Activity Bars */}
           <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 pt-2">
             {[
-              { month: 'Jun 2026', submitted: 2, accepted: 1 },
-              { month: 'Jul 2026', submitted: 3, accepted: 2 },
-              { month: 'Aug 2026', submitted: 4, accepted: 3 },
-              { month: 'Sep 2026', submitted: 5, accepted: 4 },
-              { month: 'Oct 2026', submitted: 6, accepted: 5 },
-              { month: 'Nov 2026 (Live)', submitted: quotations.length, accepted: customerAcceptedQuotations },
+              { month: 'Jun 2026', submitted: 0, accepted: 0 },
+              { month: 'Jul 2026', submitted: 0, accepted: 0 },
+              { month: 'Aug 2026', submitted: 0, accepted: 0 },
+              { month: 'Sep 2026', submitted: 0, accepted: 0 },
+              { month: 'Oct 2026', submitted: 0, accepted: 0 },
+              { month: 'Current', submitted: quotations.length, accepted: customerAcceptedQuotations },
             ].map((m, i) => (
               <div key={i} className="flex flex-col items-center p-3 rounded-2xl bg-slate-50 border border-slate-100">
                 <span className="text-[10px] font-bold text-slate-500 mb-2">{m.month}</span>
@@ -496,43 +496,52 @@ export const InteriorDesignerOverview: React.FC = () => {
           </div>
 
           {/* Progress Indicators */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200">
-              <div className="text-xs font-bold text-navy-950 mb-1">Active Project Statistics</div>
-              <div className="text-[11px] text-slate-600 mb-2">Execution stages progressing across NCR sites</div>
-              <div className="w-full h-2 rounded-full bg-blue-200 overflow-hidden">
-                <div className="h-full bg-blue-600 rounded-full" style={{ width: '65%' }} />
-              </div>
-              <div className="flex justify-between text-[10px] font-bold text-blue-900 mt-1">
-                <span>Civil & Modular Work</span>
-                <span>65% Completion</span>
-              </div>
-            </div>
+          {(() => {
+            const avgCompletion = projects.length > 0 ? Math.round(projects.reduce((s, p: any) => s + (p.progressPercent || 0), 0) / projects.length) : 0;
+            const approvedRendersCount = quotations.filter((q: any) => q.status === 'CUSTOMER_ACCEPTED' || q.status === 'APPROVED').length;
+            const renderRatio = quotations.length > 0 ? Math.round((approvedRendersCount / quotations.length) * 100) : 0;
+            const settledPayoutsCount = payouts.filter((p: any) => p.status === 'DISBURSED' || p.status === 'SETTLED').length;
+            const payoutOnTime = payouts.length > 0 ? Math.round((settledPayoutsCount / payouts.length) * 100) : 0;
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200">
+                  <div className="text-xs font-bold text-navy-950 mb-1">Active Project Statistics</div>
+                  <div className="text-[11px] text-slate-600 mb-2">Execution stages progressing across sites</div>
+                  <div className="w-full h-2 rounded-full bg-blue-200 overflow-hidden">
+                    <div className="h-full bg-blue-600 rounded-full" style={{ width: `${avgCompletion}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold text-blue-900 mt-1">
+                    <span>Civil & Modular Work</span>
+                    <span>{avgCompletion}% Completion</span>
+                  </div>
+                </div>
 
-            <div className="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200">
-              <div className="text-xs font-bold text-navy-950 mb-1">Design Submissions</div>
-              <div className="text-[11px] text-slate-600 mb-2">2D working plans & 3D renders sign-offs</div>
-              <div className="w-full h-2 rounded-full bg-purple-200 overflow-hidden">
-                <div className="h-full bg-purple-600 rounded-full" style={{ width: '85%' }} />
-              </div>
-              <div className="flex justify-between text-[10px] font-bold text-purple-900 mt-1">
-                <span>12 Approved Renders</span>
-                <span>85% Ratio</span>
-              </div>
-            </div>
+                <div className="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200">
+                  <div className="text-xs font-bold text-navy-950 mb-1">Design Submissions</div>
+                  <div className="text-[11px] text-slate-600 mb-2">2D working plans & 3D renders sign-offs</div>
+                  <div className="w-full h-2 rounded-full bg-purple-200 overflow-hidden">
+                    <div className="h-full bg-purple-600 rounded-full" style={{ width: `${renderRatio}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold text-purple-900 mt-1">
+                    <span>{approvedRendersCount} Approved Renders</span>
+                    <span>{renderRatio}% Ratio</span>
+                  </div>
+                </div>
 
-            <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
-              <div className="text-xs font-bold text-navy-950 mb-1">Escrow Milestone Payouts</div>
-              <div className="text-[11px] text-slate-600 mb-2">Stage clearances verified by BuildGhar site PMCs</div>
-              <div className="w-full h-2 rounded-full bg-emerald-200 overflow-hidden">
-                <div className="h-full bg-emerald-600 rounded-full" style={{ width: '92%' }} />
+                <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                  <div className="text-xs font-bold text-navy-950 mb-1">Escrow Milestone Payouts</div>
+                  <div className="text-[11px] text-slate-600 mb-2">Stage clearances verified by BuildGhar site PMCs</div>
+                  <div className="w-full h-2 rounded-full bg-emerald-200 overflow-hidden">
+                    <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${payoutOnTime}%` }} />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold text-emerald-900 mt-1">
+                    <span>UTR Released</span>
+                    <span>{payoutOnTime}% On-Time</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex justify-between text-[10px] font-bold text-emerald-900 mt-1">
-                <span>UTR Released</span>
-                <span>92% On-Time</span>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
         </div>
 
         {/* Visual Analytics 2: Quick Workflow Highlights */}
