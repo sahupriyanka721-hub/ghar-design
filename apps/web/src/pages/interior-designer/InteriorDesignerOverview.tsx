@@ -196,7 +196,7 @@ export const InteriorDesignerOverview: React.FC = () => {
 
   // Acceptance Rate calculation
   const totalEvaluatedQuotes = quotations.filter((q) => q.status === 'ACCEPTED' || q.status === 'REJECTED').length;
-  const acceptanceRate = totalEvaluatedQuotes > 0 ? Math.round((customerAcceptedQuotations / totalEvaluatedQuotes) * 100) : 80;
+  const acceptanceRate = totalEvaluatedQuotes > 0 ? Math.round((customerAcceptedQuotations / totalEvaluatedQuotes) * 100) : 0;
 
   // Handlers for Assignments
   const handleAcceptAssignment = (asgn: InteriorDesignerAssignment) => {
