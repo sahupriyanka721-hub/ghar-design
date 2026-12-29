@@ -710,18 +710,23 @@ export const VendorProducts: React.FC = () => {
                               </button>
                             </>
                           ) : (
-                            <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50/50 transition p-2 text-center">
+                            <label
+                              htmlFor={`product-img-slot-${slotIdx}`}
+                              className="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-blue-50/50 transition p-2 text-center"
+                            >
                               <span className="text-lg font-bold text-blue-600">+</span>
                               <span className="text-[11px] font-semibold text-slate-500">
                                 {slotIdx === 0 ? 'Upload Primary' : `Image ${slotIdx + 1}`}
                               </span>
                               <input
+                                id={`product-img-slot-${slotIdx}`}
                                 type="file"
-                                accept="image/png,image/jpeg,image/webp"
+                                accept="image/*"
                                 multiple
                                 className="hidden"
                                 onChange={(e) => {
                                   const files = Array.from(e.target.files || []);
+                                  e.target.value = '';
                                   if (!files.length) return;
                                   const remaining = 4 - formData.images.length;
                                   const toRead = files.slice(0, Math.max(0, remaining));
@@ -730,30 +735,42 @@ export const VendorProducts: React.FC = () => {
                                       (file) =>
                                         new Promise<string>((resolve) => {
                                           const reader = new FileReader();
+                                          reader.onerror = () => resolve('');
                                           reader.onload = () => {
                                             const raw = String(reader.result || '');
                                             if (!raw) return resolve('');
-                                            const img = new Image();
-                                            img.onload = () => {
-                                              const maxW = 800;
-                                              const scale = img.width > maxW ? maxW / img.width : 1;
-                                              const canvas = document.createElement('canvas');
-                                              canvas.width = Math.round(img.width * scale);
-                                              canvas.height = Math.round(img.height * scale);
-                                              const ctx = canvas.getContext('2d');
-                                              if (!ctx) return resolve(raw);
-                                              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                                              resolve(canvas.toDataURL('image/jpeg', 0.75));
-                                            };
-                                            img.onerror = () => resolve(raw);
-                                            img.src = raw;
+                                            try {
+                                              const img = new Image();
+                                              img.onload = () => {
+                                                try {
+                                                  const maxW = 800;
+                                                  const scale = img.width > maxW ? maxW / img.width : 1;
+                                                  const canvas = document.createElement('canvas');
+                                                  canvas.width = Math.round(img.width * scale);
+                                                  canvas.height = Math.round(img.height * scale);
+                                                  const ctx = canvas.getContext('2d');
+                                                  if (!ctx) return resolve(raw);
+                                                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                                  resolve(canvas.toDataURL('image/jpeg', 0.75));
+                                                } catch {
+                                                  resolve(raw);
+                                                }
+                                              };
+                                              img.onerror = () => resolve(raw);
+                                              img.src = raw;
+                                            } catch {
+                                              resolve(raw);
+                                            }
                                           };
                                           reader.readAsDataURL(file);
                                         })
                                     )
                                   ).then((dataUrls) => {
                                     const valid = dataUrls.filter(Boolean);
-                                    if (!valid.length) return;
+                                    if (!valid.length) {
+                                      error('Failed to load selected image. Please try another file.');
+                                      return;
+                                    }
                                     setFormData((prev) => {
                                       const merged = [...prev.images, ...valid].slice(0, 4);
                                       return {
@@ -763,7 +780,6 @@ export const VendorProducts: React.FC = () => {
                                       };
                                     });
                                   });
-                                  e.target.value = '';
                                 }}
                               />
                             </label>
