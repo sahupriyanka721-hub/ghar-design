@@ -133,11 +133,7 @@ export const VendorRegister: React.FC = () => {
     mapsLocationUrl: '',
 
     // 2D: Uploaded Documents
-    documents: [
-      { id: 'doc-gst', name: 'GST Registration Certificate', type: 'GST_CERTIFICATE' as const, url: 'https://images.unsplash.com/photo-1618042164219-62c820f10723?w=500', verified: true, uploadedAt: new Date().toISOString() },
-      { id: 'doc-pan', name: 'Business PAN Card', type: 'PAN_CARD' as const, url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=500', verified: true, uploadedAt: new Date().toISOString() },
-      { id: 'doc-cheque', name: 'Cancelled Bank Cheque', type: 'CANCELLED_CHEQUE' as const, url: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=500', verified: true, uploadedAt: new Date().toISOString() },
-    ] as VendorDocumentItem[],
+    documents: [] as VendorDocumentItem[],
 
     // 2E: Bank Account Details
     accountHolder: '',
@@ -1220,7 +1216,7 @@ export const VendorRegister: React.FC = () => {
                               {existing && (
                                 <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold mt-1">
                                   <CheckCircle2 className="w-3 h-3" />
-                                  <span>Attached & Verified</span>
+                                  <span>Uploaded{(existing as any).fileName ? ` • ${(existing as any).fileName}` : ''}</span>
                                 </span>
                               )}
                             </div>
