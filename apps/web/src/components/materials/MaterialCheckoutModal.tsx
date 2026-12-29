@@ -260,8 +260,8 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[94vh]">
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#FAF8F5] flex flex-col w-screen h-screen animate-in fade-in duration-200">
+      <div className="relative w-full max-w-5xl mx-auto my-6 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
         {/* Top Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-navy-950 text-white">
           <div className="flex items-center gap-2.5">
