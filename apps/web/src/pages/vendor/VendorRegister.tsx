@@ -1396,6 +1396,52 @@ export const VendorRegister: React.FC = () => {
                             handleInputChange('ifsc', code);
                             setIfscError('');
                             setIfscVerified(false);
+                            const BANK_OPTIONS = [
+                              'State Bank of India',
+                              'HDFC Bank',
+                              'ICICI Bank',
+                              'Bank of Baroda',
+                              'Axis Bank',
+                              'Punjab National Bank',
+                              'Kotak Mahindra Bank',
+                              'Canara Bank',
+                              'Union Bank of India',
+                              'Indian Bank',
+                              'Bank of India',
+                              'Central Bank of India',
+                              'IDBI Bank',
+                              'IndusInd Bank',
+                              'Yes Bank',
+                              'Federal Bank',
+                              'IDFC First Bank',
+                              'Indian Overseas Bank',
+                              'UCO Bank',
+                            ];
+                            const PREFIX_MAP: Record<string, string> = {
+                              SBIN: 'State Bank of India',
+                              HDFC: 'HDFC Bank',
+                              ICIC: 'ICICI Bank',
+                              BARB: 'Bank of Baroda',
+                              UTIB: 'Axis Bank',
+                              AXIS: 'Axis Bank',
+                              PUNB: 'Punjab National Bank',
+                              KKBK: 'Kotak Mahindra Bank',
+                              CNRB: 'Canara Bank',
+                              UBIN: 'Union Bank of India',
+                              IDIB: 'Indian Bank',
+                              BKID: 'Bank of India',
+                              CBIN: 'Central Bank of India',
+                              IBKL: 'IDBI Bank',
+                              INDB: 'IndusInd Bank',
+                              YESB: 'Yes Bank',
+                              FDRL: 'Federal Bank',
+                              IDFB: 'IDFC First Bank',
+                              IOBA: 'Indian Overseas Bank',
+                              UCBA: 'UCO Bank',
+                            };
+                            if (code.length >= 4 && PREFIX_MAP[code.slice(0, 4)]) {
+                              handleInputChange('bankName', PREFIX_MAP[code.slice(0, 4)]);
+                            }
                             if (/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
                               setIfscLoading(true);
                               fetch(`https://ifsc.razorpay.com/${code}`)
@@ -1409,11 +1455,14 @@ export const VendorRegister: React.FC = () => {
                                     setIfscVerified(true);
                                   }
                                   if (data && data.BANK) {
-                                    handleInputChange('bankName', data.BANK);
+                                    const matched = BANK_OPTIONS.find(
+                                      (b) => b.toLowerCase() === String(data.BANK).trim().toLowerCase()
+                                    );
+                                    handleInputChange('bankName', matched || 'Other');
                                   }
                                 })
                                 .catch(() => {
-                                  setIfscError('Invalid IFSC code');
+                                  setIfscError('Invalid IFSC code. Please verify and try again.');
                                 })
                                 .finally(() => setIfscLoading(false));
                             }
