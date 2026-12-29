@@ -131,7 +131,7 @@ export const VendorOrders: React.FC = () => {
         ? 'DISPATCHED'
         : 'DELIVERED'
     );
-    setTrackingNumber(ord.trackingNumber || `TRK-HR-${Math.floor(100000 + Math.random() * 900000)}`);
+    setTrackingNumber(typeof ord.trackingNumber === 'string' && ord.trackingNumber.trim() ? ord.trackingNumber : '');
     setDispatchNote(ord.vendorDispatchNote || 'Offloaded via depot flatbed carrier. Driver signed.');
   };
 
@@ -385,27 +385,37 @@ export const VendorOrders: React.FC = () => {
       {/* MODAL: UPDATE LOGISTICS & DISPATCH STATUS */}
       <AnimatePresence>
         {statusModalOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-blue-200/80 shadow-2xl max-w-md w-full overflow-hidden"
-            >
-              <div className="p-4 bg-sky-50/30 border-b border-blue-200/80 flex items-center justify-between">
+          <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStatusModalOrder(null)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+                >
+                  ← Back to Orders
+                </button>
                 <div>
                   <span className="font-mono text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
                     {statusModalOrder.orderCode}
                   </span>
-                  <h3 className="font-bold text-sm text-navy-950 mt-1">Update Fulfillment & Transit</h3>
+                  <h3 className="font-bold text-sm text-navy-950 mt-0.5">Update Fulfillment &amp; Transit</h3>
                 </div>
-                <button
-                  onClick={() => setStatusModalOrder(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
-                >
-                  <X className="w-4 h-4" />
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setStatusModalOrder(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="bg-white rounded-3xl border border-blue-200/80 shadow-sm max-w-3xl mx-auto w-full my-8 overflow-hidden"
+            >
 
               <form onSubmit={handleUpdateStatusSubmit} className="p-5 space-y-4 text-xs">
                 <div>
@@ -428,7 +438,7 @@ export const VendorOrders: React.FC = () => {
                     type="text"
                     required
                     placeholder=""
-                    value={trackingNumber}
+                    value={typeof trackingNumber === 'string' ? trackingNumber : ''}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                     className="w-full px-3 py-2 bg-sky-50/30 border border-blue-200 rounded-xl font-mono font-bold focus:outline-none focus:border-blue-500"
                   />
