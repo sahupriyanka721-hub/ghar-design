@@ -79,13 +79,39 @@ export const InteriorDesignerOverview: React.FC = () => {
   });
   const [viewAssignmentModal, setViewAssignmentModal] = useState<InteriorDesignerAssignment | null>(null);
 
+  const matchesDesigner = (item: any) => {
+    if (!user) return false;
+    const uid = (user.id || '').trim().toLowerCase();
+    const uEmail = (user.email || '').trim().toLowerCase();
+    const uPhone = (user.phone || '').replace(/\D/g, '').slice(-10);
+    const ids = [
+      item.designerId,
+      item.partnerId,
+      item.professionalId,
+      item.assignedDesignerId,
+      item.assignedPartnerId,
+    ]
+      .filter(Boolean)
+      .map((v: any) => String(v).trim().toLowerCase());
+    if (uid && ids.includes(uid)) return true;
+    const emails = [item.designerEmail, item.partnerEmail]
+      .filter(Boolean)
+      .map((v: any) => String(v).trim().toLowerCase());
+    if (uEmail && emails.includes(uEmail)) return true;
+    const phones = [item.designerPhone, item.partnerPhone]
+      .filter(Boolean)
+      .map((v: any) => String(v).replace(/\D/g, '').slice(-10));
+    if (uPhone && phones.includes(uPhone)) return true;
+    return false;
+  };
+
   const loadAllData = () => {
-    setAssignments(getInteriorAssignments());
-    setQuotations(getInteriorQuotations());
-    setProjects(getInteriorProjects());
-    setSiteVisits(getInteriorSiteVisits());
-    setInvoices(getInteriorInvoices());
-    setPayouts(getInteriorPayouts());
+    setAssignments(getInteriorAssignments().filter(matchesDesigner));
+    setQuotations(getInteriorQuotations().filter(matchesDesigner));
+    setProjects(getInteriorProjects().filter(matchesDesigner));
+    setSiteVisits(getInteriorSiteVisits().filter(matchesDesigner));
+    setInvoices(getInteriorInvoices().filter(matchesDesigner));
+    setPayouts(getInteriorPayouts().filter(matchesDesigner));
   };
 
   useEffect(() => {
@@ -119,9 +145,15 @@ export const InteriorDesignerOverview: React.FC = () => {
     };
   }, []);
 
-  const activeDesigner = SEED_INTERIOR_DESIGNERS[0] || {
-    name: user?.name || 'Ar. Pooja Mehra',
-    businessName: 'Pooja Mehra Luxury Living & Interiors',
+  const activeDesigner = {
+    name: user?.name || 'Interior Designer',
+    businessName:
+      (user as any)?.firmName ||
+      (user as any)?.studioName ||
+      (user as any)?.businessName ||
+      user?.email ||
+      user?.phone ||
+      'Interior Design Studio',
   };
 
   // -------------------------------------------------------------
