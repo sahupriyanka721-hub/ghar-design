@@ -188,17 +188,32 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
       const customerPhone = user?.phone || currentAddress.phone || '';
       const customerEmail = user?.email || 'Not Provided';
 
+      const primaryProduct: any = cartItems[0]?.product || {};
+      const resolvedVendorId = primaryProduct.vendorId || primaryProduct.depotId || primaryProduct.vendor_id || '';
+      const resolvedVendorName = primaryProduct.vendorName || primaryProduct.manufacturer || '';
+      const resolvedVendorPhone = primaryProduct.vendorPhone || '';
+
       const newOrderRecord = {
         id: `ord-mat-${Date.now()}`,
         orderCode,
+        vendorId: resolvedVendorId,
+        depotId: resolvedVendorId,
+        vendorName: resolvedVendorName,
+        vendorPhone: resolvedVendorPhone,
         customerId,
         customerName,
         customerPhone,
         customerEmail,
-        items: (orderData.items || []).map((i) => ({
-          ...i,
-          totalPaise: i.unitPricePaise * i.quantity,
-        })),
+        items: (orderData.items || []).map((i: any, idx: number) => {
+          const srcProd: any = cartItems[idx]?.product || primaryProduct;
+          return {
+            ...i,
+            vendorId: i.vendorId || srcProd.vendorId || srcProd.depotId || resolvedVendorId,
+            depotId: i.depotId || srcProd.depotId || srcProd.vendorId || resolvedVendorId,
+            vendorName: i.vendorName || srcProd.vendorName || srcProd.manufacturer || resolvedVendorName,
+            totalPaise: i.unitPricePaise * i.quantity,
+          };
+        }),
         subtotalPaise,
         taxPaise,
         deliveryFeePaise: transitFeePaise,
