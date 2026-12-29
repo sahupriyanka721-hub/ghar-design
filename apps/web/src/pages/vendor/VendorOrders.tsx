@@ -67,6 +67,28 @@ export const VendorOrders: React.FC = () => {
       user?.phone,
       vendorRecord?.businessName || user?.name
     );
+    try {
+      const rawAll = JSON.parse(localStorage.getItem('material_orders') || '[]');
+      console.log('[VendorOrders Debug]', {
+        loggedInVendor: {
+          userId: user?.id,
+          vendorRecordId: vendorRecord?.id,
+          businessName: vendorRecord?.businessName,
+          phone: user?.phone,
+        },
+        matchedCount: list.length,
+        allOrdersCount: Array.isArray(rawAll) ? rawAll.length : 0,
+        latestOrder: Array.isArray(rawAll) && rawAll[0] ? {
+          orderCode: rawAll[0].orderCode,
+          vendorId: rawAll[0].vendorId,
+          depotId: rawAll[0].depotId,
+          vendorName: rawAll[0].vendorName,
+          vendorPhone: rawAll[0].vendorPhone,
+          firstItemVendorId: rawAll[0].items?.[0]?.vendorId,
+          firstItemVendorName: rawAll[0].items?.[0]?.vendorName,
+        } : null,
+      });
+    } catch {}
     setOrders(list);
   };
 
@@ -206,7 +228,7 @@ export const VendorOrders: React.FC = () => {
       <div className="bg-white p-4 rounded-2xl border border-blue-200/80/90 shadow-2xs space-y-3.5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 min-w-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full pb-1 min-w-0">
             {statusTabs.map((tab) => (
               <button
                 key={tab.value}
@@ -245,7 +267,7 @@ export const VendorOrders: React.FC = () => {
         </div>
 
         {/* Orders Table */}
-        <div className="overflow-x-auto rounded-xl border border-blue-200/80">
+        <div className="overflow-x-auto w-full rounded-xl border border-blue-200/80">
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-sky-50/30 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-blue-200/80">
               <tr>
