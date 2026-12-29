@@ -582,13 +582,79 @@ export const VendorProducts: React.FC = () => {
 
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Brand Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.brand}
-                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    className="w-full px-3 py-2 border border-blue-200/80 rounded-xl"
-                  />
+                  {(() => {
+                    const defaultBrands = [
+                      'Tata Tiscon',
+                      'Jindal Steel',
+                      'UltraTech',
+                      'ACC',
+                      'Ambuja',
+                      'Dalmia Cement',
+                      'JSW Steel',
+                      'Birla Aerocon',
+                      'Astral Pipes',
+                      'Supreme',
+                      'Finolex',
+                      'Asian Paints',
+                      'Havells',
+                      'Polycab',
+                      'Kajaria',
+                      'Sintex',
+                    ];
+                    let savedBrands: string[] = [];
+                    try {
+                      const raw = localStorage.getItem('vendor_brands');
+                      if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                          savedBrands = parsed.map((b: any) => (typeof b === 'string' ? b : b?.name || '')).filter(Boolean);
+                        }
+                      }
+                    } catch {}
+                    const productBrands = products.map((p) => p.brand).filter(Boolean);
+                    const seen = new Set<string>();
+                    const brandOptions: string[] = [];
+                    [...savedBrands, ...productBrands, ...defaultBrands].forEach((b) => {
+                      const trimmed = b.trim();
+                      const key = trimmed.toLowerCase();
+                      if (trimmed && !seen.has(key)) {
+                        seen.add(key);
+                        brandOptions.push(trimmed);
+                      }
+                    });
+                    const isCustomBrand = formData.brand === '__OTHER__' || (formData.brand && !seen.has(formData.brand.trim().toLowerCase()));
+                    return (
+                      <div className="space-y-2">
+                        <select
+                          required={!isCustomBrand}
+                          value={isCustomBrand ? '__OTHER__' : formData.brand}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setFormData({ ...formData, brand: val === '__OTHER__' ? '__OTHER__' : val });
+                          }}
+                          className="w-full px-3 py-2 border border-blue-200/80 rounded-xl font-semibold text-navy-950 bg-white"
+                        >
+                          <option value="">-- Select Brand --</option>
+                          {brandOptions.map((b) => (
+                            <option key={b} value={b}>
+                              {b}
+                            </option>
+                          ))}
+                          <option value="__OTHER__">Other (Custom Brand)</option>
+                        </select>
+                        {isCustomBrand && (
+                          <input
+                            type="text"
+                            required
+                            placeholder="Enter custom brand name..."
+                            value={formData.brand === '__OTHER__' ? '' : formData.brand}
+                            onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                            className="w-full px-3 py-2 border border-blue-200/80 rounded-xl text-xs"
+                          />
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Construction Unit Selector (Crucial Section 8) */}
