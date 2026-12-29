@@ -22,7 +22,8 @@ import {
 import { useAuth } from '../../context/AuthContext.js';
 import { useToast } from '../../context/ToastContext.js';
 import { formatINR, formatDate } from '../../lib/utils.js';
-import { getVendorInvoices, getVendorByPhone } from '../../data/vendorStore.js';
+import { getVendorInvoices, getVendorOrders, getVendorByPhone } from '../../data/vendorStore.js';
+import { ArrowLeft } from 'lucide-react';
 import { VendorTaxInvoice } from '@ghar-design/shared';
 
 export const VendorBilling: React.FC = () => {
@@ -39,9 +40,60 @@ export const VendorBilling: React.FC = () => {
     return getVendorByPhone(user.phone) || null;
   }, [user?.phone]);
 
+  const effectiveVendorId = vendorRecord?.id || vendorId;
+
   const invoices = useMemo(() => {
-    return getVendorInvoices(vendorId);
-  }, [vendorId]);
+    const stored = getVendorInvoices(effectiveVendorId);
+    const orders = getVendorOrders(effectiveVendorId);
+
+    const existingOrderKeys = new Set(
+      stored.flatMap((inv) => [inv.orderId, inv.orderCode].filter(Boolean))
+    );
+
+    const derivedFromOrders: VendorTaxInvoice[] = orders
+      .filter((ord) => !existingOrderKeys.has(ord.id) && !existingOrderKeys.has(ord.orderCode))
+      .map((ord) => {
+        const grandTotalPaise = ord.grandTotalPaise || 0;
+        const subtotalPaise = ord.subtotalPaise ?? Math.round(grandTotalPaise / 1.18);
+        const totalTaxPaise = ord.totalTaxPaise ?? Math.max(0, grandTotalPaise - subtotalPaise);
+        const orderCode = ord.orderCode || ord.id;
+        const invoiceNumber = orderCode.startsWith('GHR-MAT-')
+          ? orderCode.replace('GHR-MAT-', 'INV-GHR-')
+          : `INV-GHR-${orderCode.slice(-4)}`;
+
+        return {
+          id: `inv-${ord.id}`,
+          invoiceNumber,
+          orderId: ord.id,
+          orderCode,
+          vendorId: effectiveVendorId,
+          vendorName: vendorRecord?.businessName || ord.vendorName || 'BuildGhar Partner Depot',
+          vendorGstin: vendorRecord?.gstin || '',
+          customerName: ord.customerName || 'Customer',
+          customerAddress: ord.deliveryAddress || 'Construction Site Address',
+          customerCity: ord.deliveryCity || 'Delhi NCR',
+          invoiceDate: ord.createdAt || new Date().toISOString(),
+          subtotalPaise,
+          totalTaxPaise,
+          shippingChargesPaise: ord.shippingChargesPaise || 0,
+          grandTotalPaise,
+          isCancelled: ord.fulfillmentStatus === 'CANCELLED',
+          items: (ord.items || []).map((it: any, idx: number) => ({
+            productId: it.productId || `item-${idx}`,
+            productTitle: it.productTitle || it.title || 'Construction Material',
+            hsnCode: it.hsnCode || '2523',
+            quantity: it.quantity || 1,
+            unit: it.unit || 'Unit',
+            unitPricePaise: it.unitPricePaise || Math.round((it.totalPaise || 0) / (it.quantity || 1)),
+            taxRatePercent: it.taxRatePercent || 18,
+            taxAmountPaise: it.taxAmountPaise || 0,
+            totalPaise: it.totalPaise || 0,
+          })),
+        } as VendorTaxInvoice;
+      });
+
+    return [...stored, ...derivedFromOrders];
+  }, [effectiveVendorId, vendorRecord]);
 
   const filteredInvoices = useMemo(() => {
     return invoices.filter((inv) => {
@@ -283,15 +335,34 @@ export const VendorBilling: React.FC = () => {
         </div>
       </div>
 
-      {/* PRINTABLE GST TAX INVOICE MODAL */}
+      {/* PRINTABLE GST TAX INVOICE FULL-WINDOW VIEW */}
       <AnimatePresence>
         {selectedInvoice && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-xs">
+          <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[200] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto print:bg-white print:static print:h-auto">
+            <div className="sticky top-0 z-10 bg-white border-b border-blue-200 px-6 py-3.5 flex items-center justify-between print:hidden">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setSelectedInvoice(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Invoices</span>
+                </button>
+                <span className="font-mono font-bold text-xs text-navy-950">{selectedInvoice.invoiceNumber}</span>
+              </div>
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="max-w-3xl mx-auto w-full p-6 md:p-8 print:p-0">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl border border-blue-200 text-slate-900 font-sans text-xs max-h-[90vh] overflow-y-auto"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="bg-white rounded-2xl w-full p-6 space-y-4 shadow-xl border border-blue-200 text-slate-900 font-sans text-xs print:shadow-none print:border-0 print:rounded-none"
             >
               {/* Header */}
               <div className="border-b border-blue-200 pb-3 flex justify-between items-start">
@@ -414,7 +485,7 @@ export const VendorBilling: React.FC = () => {
               </div>
 
               {/* Actions */}
-              <div className="pt-3 border-t flex justify-end gap-2">
+              <div className="pt-3 border-t flex justify-end gap-2 print:hidden">
                 <button
                   onClick={() => setSelectedInvoice(null)}
                   className="px-4 py-2 border rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50/30"
@@ -430,6 +501,7 @@ export const VendorBilling: React.FC = () => {
                 </button>
               </div>
             </motion.div>
+            </div>
           </div>
         )}
       </AnimatePresence>
