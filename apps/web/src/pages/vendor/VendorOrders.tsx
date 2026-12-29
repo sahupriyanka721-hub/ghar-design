@@ -470,29 +470,38 @@ export const VendorOrders: React.FC = () => {
       {/* MODAL: ORDER DETAILS MANIFEST & TIMELINE */}
       <AnimatePresence>
         {selectedOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-blue-200/80 shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden text-xs"
-            >
-              <div className="p-4 bg-sky-50/30 border-b border-blue-200/80 flex items-center justify-between">
+          <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
+            <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between print:hidden">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+                >
+                  ← Back to Orders
+                </button>
                 <div>
                   <span className="font-mono text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
                     {selectedOrder.orderCode}
                   </span>
-                  <h3 className="font-bold text-sm text-navy-950 mt-1">Order Manifest & Fulfillment</h3>
+                  <h3 className="font-bold text-sm text-navy-950 mt-0.5">Order Manifest &amp; Fulfillment</h3>
                 </div>
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
-                >
-                  <X className="w-4 h-4" />
-                </button>
               </div>
-
-              <div className="p-5 overflow-y-auto space-y-4">
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="bg-white rounded-3xl border border-blue-200/80 shadow-sm max-w-5xl mx-auto w-full my-6 p-6 md:p-8 flex flex-col text-xs"
+            >
+              <div className="space-y-4">
                 {/* Customer and Delivery info */}
                 <div className="p-3.5 bg-sky-50/30 rounded-xl border border-blue-200/80 space-y-2">
                   <div className="flex justify-between">
@@ -585,8 +594,27 @@ export const VendorOrders: React.FC = () => {
 
       {/* PRINTABLE DISPATCH CHALLAN SLIP */}
       {printOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-blue-200 text-slate-900 font-sans">
+        <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto print:bg-white print:static print:h-auto">
+          <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between print:hidden">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPrintOrder(null)}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+              >
+                ← Back to Orders
+              </button>
+              <span className="font-mono font-bold text-xs text-blue-700">{printOrder.orderCode}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPrintOrder(null)}
+              className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="bg-white rounded-3xl max-w-5xl mx-auto w-full my-6 p-6 md:p-8 space-y-4 shadow-sm border border-blue-200 text-slate-900 font-sans print:shadow-none print:border-0 print:my-0 print:p-2">
             <div className="border-b border-blue-200 pb-3 flex justify-between items-start">
               <div>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
@@ -595,12 +623,6 @@ export const VendorOrders: React.FC = () => {
                 <h2 className="text-xl font-black text-navy-950">SUB-ORDER DISPATCH SLIP</h2>
                 <span className="font-mono font-bold text-xs text-blue-700">{printOrder.orderCode}</span>
               </div>
-              <button
-                onClick={() => setPrintOrder(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs border p-3 rounded-xl bg-sky-50/30">
