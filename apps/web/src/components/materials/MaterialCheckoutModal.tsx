@@ -72,6 +72,8 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
   const [deliveryOption, setDeliveryOption] = useState<'STANDARD' | 'CRANE'>('STANDARD');
   const [associatedProject, setAssociatedProject] = useState(() => (user?.name ? `${user.name}'s Construction Project` : 'Residential Construction Project'));
   const [paymentMethod, setPaymentMethod] = useState<'ONLINE_RAZORPAY' | 'CASH_ON_DELIVERY'>('ONLINE_RAZORPAY');
+  const [showGatewayModal, setShowGatewayModal] = useState(false);
+  const [gatewayTab, setGatewayTab] = useState<'UPI' | 'CARD' | 'NETBANKING'>('UPI');
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
@@ -701,11 +703,15 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider font-display">
-                  {confirmedOrder.paymentStatus === 'PAYMENT_SUCCESSFUL' ? 'Payment Verified & Confirmed' : 'COD Order Confirmed (Pending Collection)'}
+                <span className={`text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider font-display border ${
+                  confirmedOrder.paymentStatus === 'PAYMENT_SUCCESSFUL'
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : 'text-amber-800 bg-amber-50 border-amber-300'
+                }`}>
+                  {confirmedOrder.paymentStatus === 'PAYMENT_SUCCESSFUL' ? 'Payment Verified & Confirmed' : 'COD — PAY ON DELIVERY'}
                 </span>
                 <h3 className="font-display font-black text-2xl text-navy-950 mt-2">
-                  Materials Order Successfully Dispatched!
+                  Order Placed Successfully!
                 </h3>
                 <p className="text-slate-500 text-xs mt-1">
                   Order Reference: <strong className="font-mono text-navy-950">{confirmedOrder.orderCode}</strong>
@@ -719,7 +725,9 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Transit Tracking No:</span>
-                  <span className="font-mono font-bold text-blue-700">{confirmedOrder.trackingNumber}</span>
+                  <span className="font-mono font-bold text-slate-600">
+                    {confirmedOrder.status === 'DISPATCHED' ? confirmedOrder.trackingNumber : 'Pending Dispatch'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Total Amount:</span>
@@ -803,7 +811,13 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
               <button
                 type="button"
                 disabled={isProcessing}
-                onClick={handleFinalOrderPlacement}
+                onClick={() => {
+                  if (paymentMethod === 'ONLINE_RAZORPAY') {
+                    setShowGatewayModal(true);
+                  } else {
+                    handleFinalOrderPlacement();
+                  }
+                }}
                 className="btn-gold py-3 px-8 text-xs font-black shadow-xl flex items-center gap-2 disabled:opacity-50"
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -813,6 +827,66 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
           </div>
         )}
       </div>
+
+      {/* Interactive Payment Gateway Modal */}
+      {showGatewayModal && (
+        <div className="fixed inset-0 z-[120] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-sky-700">Razorpay Escrow Gateway</div>
+                <h4 className="text-base font-black text-navy-950">Complete Online Payment</h4>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] text-slate-400">Amount Payable</div>
+                <div className="font-mono text-base font-black text-emerald-700">{formatINR(grandTotal)}</div>
+              </div>
+            </div>
+
+            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              {(['UPI', 'CARD', 'NETBANKING'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setGatewayTab(t)}
+                  className={`flex-1 py-1.5 rounded-lg transition ${
+                    gatewayTab === t ? 'bg-white text-navy-950 shadow-2xs' : 'text-slate-500'
+                  }`}
+                >
+                  {t === 'UPI' ? 'UPI / QR' : t === 'CARD' ? 'Card' : 'Net Banking'}
+                </button>
+              ))}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+              {gatewayTab === 'UPI' && <div>Enter UPI ID (e.g. name@upi) or scan Razorpay QR to pay {formatINR(grandTotal)}.</div>}
+              {gatewayTab === 'CARD' && <div>Visa / Mastercard / RuPay Debit &amp; Credit cards supported with 256-bit encryption.</div>}
+              {gatewayTab === 'NETBANKING' && <div>All major Indian banks (SBI, HDFC, ICICI, Axis, Kotak) supported.</div>}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowGatewayModal(false)}
+                className="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel / Change Method
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => {
+                  setShowGatewayModal(false);
+                  handleFinalOrderPlacement();
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md disabled:opacity-50"
+              >
+                Pay {formatINR(grandTotal)} Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
