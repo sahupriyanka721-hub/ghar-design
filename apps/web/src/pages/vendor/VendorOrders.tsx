@@ -385,7 +385,7 @@ export const VendorOrders: React.FC = () => {
       {/* MODAL: UPDATE LOGISTICS & DISPATCH STATUS */}
       <AnimatePresence>
         {statusModalOrder && (
-          <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
+          <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[200] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
             <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <button
@@ -480,7 +480,7 @@ export const VendorOrders: React.FC = () => {
       {/* MODAL: ORDER DETAILS MANIFEST & TIMELINE */}
       <AnimatePresence>
         {selectedOrder && (
-          <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
+          <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[200] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto">
             <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between print:hidden">
               <div className="flex items-center gap-3">
                 <button
@@ -604,7 +604,7 @@ export const VendorOrders: React.FC = () => {
 
       {/* PRINTABLE DISPATCH CHALLAN SLIP */}
       {printOrder && (
-        <div className="fixed inset-0 z-[100] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto print:bg-white print:static print:h-auto">
+        <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[200] bg-[#FAF8F5] flex flex-col w-screen h-screen overflow-y-auto print:bg-white print:static print:h-auto">
           <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between print:hidden">
             <div className="flex items-center gap-3">
               <button
