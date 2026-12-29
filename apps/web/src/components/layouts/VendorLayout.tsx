@@ -418,7 +418,7 @@ export const VendorLayout: React.FC = () => {
                 {vendorRecord?.businessName || user.name || 'Vendor Depot'}
               </div>
               <div className="text-[10px] text-slate-500 font-mono">
-                +91 {user.phone}
+                +91 {String(user.phone || '').replace(/\D/g, '').slice(-10)}
               </div>
             </div>
             <button

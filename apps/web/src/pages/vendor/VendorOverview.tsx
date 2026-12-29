@@ -196,7 +196,7 @@ export const VendorOverview: React.FC = () => {
           <div className="text-base sm:text-lg font-black font-mono text-navy-950">
             {formatINR(monthlySalesPaise / 100)}
           </div>
-          <div className="text-[10px] text-emerald-700 font-bold">+18.4% MoM Growth</div>
+          <div className="text-[10px] text-slate-500 font-bold">{orders.length > 0 ? 'Live Monthly Revenue' : '0% MoM'}</div>
         </div>
 
         {/* Pending Settlements */}
@@ -243,36 +243,41 @@ export const VendorOverview: React.FC = () => {
 
           {/* Interactive Bar Chart Visualization */}
           <div className="pt-4">
-            <div className="h-48 flex items-end gap-3 sm:gap-4 justify-between border-b border-slate-100 pb-2">
-              {[
-                { label: 'May', height: '45%', amount: '₹3.4L' },
-                { label: 'Jun', height: '60%', amount: '₹4.8L' },
-                { label: 'Jul', height: '40%', amount: '₹3.1L' },
-                { label: 'Aug', height: '75%', amount: '₹6.2L' },
-                { label: 'Sep', height: '85%', amount: '₹7.1L' },
-                { label: 'Oct', height: '95%', amount: '₹8.4L' },
-              ].map((bar, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
-                  <span className="text-[10px] font-mono font-bold text-slate-500 opacity-0 group-hover:opacity-100 transition">
-                    {bar.amount}
-                  </span>
-                  <div className="w-full max-w-[36px] bg-slate-100 rounded-t-xl overflow-hidden flex flex-col justify-end h-36">
-                    <div
-                      style={{ height: bar.height }}
-                      className="w-full bg-gradient-to-t from-navy-950 via-blue-900 to-amber-500 rounded-t-xl group-hover:brightness-110 transition-all shadow-xs"
-                    />
-                  </div>
-                  <span className="text-xs font-bold text-slate-700">{bar.label}</span>
+            {orders.length === 0 ? (
+              <div className="h-48 flex items-center justify-center text-center px-6 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500">
+                No sales data yet. Once customers place orders, your revenue chart will appear here.
+              </div>
+            ) : (
+              <>
+                <div className="h-48 flex items-end gap-3 sm:gap-4 justify-between border-b border-slate-100 pb-2">
+                  {[
+                    { label: 'Current', height: '100%', amount: formatINR(orders.reduce((s, o) => s + (o.totalAmountPaise || 0), 0)) },
+                  ].map((bar, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
+                      <span className="text-[10px] font-mono font-bold text-slate-500">
+                        {bar.amount}
+                      </span>
+                      <div className="w-full max-w-[36px] bg-slate-100 rounded-t-xl overflow-hidden flex flex-col justify-end h-36">
+                        <div
+                          style={{ height: bar.height }}
+                          className="w-full bg-gradient-to-t from-navy-950 via-blue-900 to-amber-500 rounded-t-xl transition-all shadow-xs"
+                        />
+                      </div>
+                      <span className="text-xs font-bold text-slate-700">{bar.label}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between text-xs text-slate-500 pt-3">
-              <span className="flex items-center gap-1.5 font-medium">
-                <span className="w-2.5 h-2.5 rounded-full bg-navy-950" />
-                Gross Material Invoices
-              </span>
-              <span className="font-mono font-bold text-navy-950">Current Q3 Total: ₹33,00,000</span>
-            </div>
+                <div className="flex items-center justify-between text-xs text-slate-500 pt-3">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="w-2.5 h-2.5 rounded-full bg-navy-950" />
+                    Gross Material Invoices
+                  </span>
+                  <span className="font-mono font-bold text-navy-950">
+                    Total: {formatINR(orders.reduce((s, o) => s + (o.totalAmountPaise || 0), 0))}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
