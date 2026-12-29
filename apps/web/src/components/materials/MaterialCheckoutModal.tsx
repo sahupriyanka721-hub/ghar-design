@@ -840,7 +840,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
               </div>
               <div className="text-right">
                 <div className="text-[10px] text-slate-400">Amount Payable</div>
-                <div className="font-mono text-base font-black text-emerald-700">{formatINR(grandTotal)}</div>
+                <div className="font-mono text-base font-black text-emerald-700">{formatINR(grandTotalPaise)}</div>
               </div>
             </div>
 
@@ -860,7 +860,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
-              {gatewayTab === 'UPI' && <div>Enter UPI ID (e.g. name@upi) or scan Razorpay QR to pay {formatINR(grandTotal)}.</div>}
+              {gatewayTab === 'UPI' && <div>Enter UPI ID (e.g. name@upi) or scan Razorpay QR to pay {formatINR(grandTotalPaise)}.</div>}
               {gatewayTab === 'CARD' && <div>Visa / Mastercard / RuPay Debit &amp; Credit cards supported with 256-bit encryption.</div>}
               {gatewayTab === 'NETBANKING' && <div>All major Indian banks (SBI, HDFC, ICICI, Axis, Kotak) supported.</div>}
             </div>
@@ -882,7 +882,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md disabled:opacity-50"
               >
-                Pay {formatINR(grandTotal)} Now
+                Pay {formatINR(grandTotalPaise)} Now
               </button>
             </div>
           </div>
