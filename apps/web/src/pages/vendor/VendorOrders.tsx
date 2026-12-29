@@ -165,6 +165,14 @@ export const VendorOrders: React.FC = () => {
     loadOrders();
   };
 
+  const handleQuickDeliver = (orderId: string, orderCode: string) => {
+    updateVendorOrderStatus(orderId, 'DELIVERED', {
+      dispatchNote: 'Delivered at construction site. Signed by site engineer.',
+    });
+    success(`Sub-Order ${orderCode} marked as DELIVERED!`);
+    loadOrders();
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -346,7 +354,7 @@ export const VendorOrders: React.FC = () => {
                             </>
                           )}
 
-                          {!isDelivered && !isCancelled && !isNew && (
+                          {ord.fulfillmentStatus === 'PROCESSING' && (
                             <button
                               onClick={() => handleOpenStatusModal(ord)}
                               className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[11px] font-bold transition flex items-center gap-1"
@@ -354,6 +362,23 @@ export const VendorOrders: React.FC = () => {
                               <Truck className="w-3 h-3" />
                               <span>Dispatch</span>
                             </button>
+                          )}
+
+                          {(ord.fulfillmentStatus === 'DISPATCHED' || ord.fulfillmentStatus === 'OUT_FOR_DELIVERY') && (
+                            <button
+                              onClick={() => handleQuickDeliver(ord.id, ord.orderCode)}
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition flex items-center gap-1"
+                              title="Mark Order as Delivered"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>Mark Delivered</span>
+                            </button>
+                          )}
+
+                          {isDelivered && (
+                            <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold">
+                              Delivered
+                            </span>
                           )}
 
                           <button
