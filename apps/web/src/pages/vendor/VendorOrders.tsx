@@ -206,7 +206,7 @@ export const VendorOrders: React.FC = () => {
       <div className="bg-white p-4 rounded-2xl border border-blue-200/80/90 shadow-2xs space-y-3.5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 min-w-0">
             {statusTabs.map((tab) => (
               <button
                 key={tab.value}
@@ -233,6 +233,8 @@ export const VendorOrders: React.FC = () => {
           <div className="relative sm:w-72">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
+              id="vendor-order-search"
+              name="vendorOrderSearch"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
