@@ -319,8 +319,7 @@ export const getVendorOrders = (vendorPhoneOrId?: string): any[] => {
       if (rawTarget && o.vendorPhone && o.vendorPhone.replace(/\D/g, '').slice(-10) === rawTarget) {
         return true;
       }
-      // If order is unassigned, it is available to the approved vendor depot
-      return true;
+      return false;
     });
   } catch (e) {
     console.error('Error reading vendor orders', e);

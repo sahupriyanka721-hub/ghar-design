@@ -182,7 +182,7 @@ export const VendorOverview: React.FC = () => {
             <DollarSign className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-base sm:text-lg font-black font-mono text-emerald-700">
-            {formatINR(totalSalesPaise / 100)}
+            {formatINR(totalSalesPaise)}
           </div>
           <div className="text-[10px] text-slate-500">Gross Sales Volume</div>
         </div>
@@ -194,7 +194,7 @@ export const VendorOverview: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-base sm:text-lg font-black font-mono text-navy-950">
-            {formatINR(monthlySalesPaise / 100)}
+            {formatINR(monthlySalesPaise)}
           </div>
           <div className="text-[10px] text-slate-500 font-bold">{orders.length > 0 ? 'Live Monthly Revenue' : '0% MoM'}</div>
         </div>
@@ -206,7 +206,7 @@ export const VendorOverview: React.FC = () => {
             <CreditCard className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-base sm:text-lg font-black font-mono text-amber-900">
-            {formatINR(pendingSettlementPaise / 100)}
+            {formatINR(pendingSettlementPaise)}
           </div>
           <div className="text-[10px] text-amber-700 font-semibold">In Escrow Pipeline</div>
         </div>
@@ -371,7 +371,7 @@ export const VendorOverview: React.FC = () => {
                         <div className="text-[10px] text-slate-400">Qty: {firstItem?.quantity || 1} {firstItem?.unit || 'Units'}</div>
                       </td>
                       <td className="py-3 font-mono font-bold text-slate-900">
-                        {formatINR((ord.totalAmountPaise || 0) / 100)}
+                        {formatINR(ord.totalAmountPaise || 0)}
                       </td>
                       <td className="py-3">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
