@@ -499,7 +499,7 @@ export const VendorProducts: React.FC = () => {
 
       {/* ---------------- FULL-WINDOW: ADD NEW PRODUCT (SECTION 8A) ---------------- */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#FAF8F5] flex flex-col w-full h-full overflow-y-auto">
+        <div className="fixed inset-0 z-[9999] bg-[#FAF8F5] flex flex-col w-full h-full overflow-y-auto">
           <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button
@@ -543,7 +543,32 @@ export const VendorProducts: React.FC = () => {
                   <label className="font-bold text-slate-700 block mb-1">Product Category *</label>
                   <select
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    onChange={(e) => {
+                      const nextCat = e.target.value;
+                      const lower = nextCat.toLowerCase();
+                      const suggestedUnit = lower.includes('steel') || lower.includes('rebar')
+                        ? 'METRIC_TON'
+                        : lower.includes('cement')
+                        ? 'BAG'
+                        : lower.includes('sand')
+                        ? 'TON'
+                        : 'PIECE';
+                      const suggestedGst = lower.includes('cement')
+                        ? 28
+                        : lower.includes('sand')
+                        ? 5
+                        : lower.includes('brick') || lower.includes('aac')
+                        ? 12
+                        : 18;
+                      setFormData({
+                        ...formData,
+                        category: nextCat,
+                        brand: '',
+                        specifications: '',
+                        unit: suggestedUnit as any,
+                        gstRate: suggestedGst,
+                      });
+                    }}
                     className="w-full px-3 py-2 border border-blue-200/80 rounded-xl"
                   >
                     {PRODUCT_CATEGORIES.map((c) => (
