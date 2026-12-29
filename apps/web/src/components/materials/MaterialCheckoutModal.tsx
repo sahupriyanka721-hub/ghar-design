@@ -846,7 +846,7 @@ export const MaterialCheckoutModal: React.FC<MaterialCheckoutModalProps> = ({
 
       {/* Interactive Payment Gateway Modal */}
       {showGatewayModal && (
-        <div className="fixed inset-0 z-[120] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[300] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
