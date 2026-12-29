@@ -841,8 +841,8 @@ export const BuyMaterials: React.FC = () => {
                             >
                               ›
                             </button>
-                            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy-950/50 backdrop-blur-xs px-2 py-1 rounded-full">
-                              {uniqueImgs.map((_, idx) => (
+                            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy-950/60 backdrop-blur-xs px-2 py-1 rounded-full">
+                              {uniqueImgs.map((thumbUrl, idx) => (
                                 <button
                                   key={idx}
                                   type="button"
@@ -850,11 +850,13 @@ export const BuyMaterials: React.FC = () => {
                                     e.stopPropagation();
                                     setCardImageIndex((prev) => ({ ...prev, [product.id]: idx }));
                                   }}
-                                  className={`w-1.5 h-1.5 rounded-full transition ${
-                                    idx === activeIdx ? 'bg-white scale-125' : 'bg-white/50'
+                                  className={`w-7 h-7 rounded-md overflow-hidden border-2 transition ${
+                                    idx === activeIdx ? 'border-white scale-110 shadow' : 'border-white/40 opacity-80 hover:opacity-100'
                                   }`}
                                   title={`Image ${idx + 1}`}
-                                />
+                                >
+                                  <img src={thumbUrl} alt="" className="w-full h-full object-cover" />
+                                </button>
                               ))}
                             </div>
                           </>
