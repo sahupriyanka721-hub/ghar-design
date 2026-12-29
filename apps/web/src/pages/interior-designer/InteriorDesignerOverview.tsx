@@ -176,7 +176,7 @@ export const InteriorDesignerOverview: React.FC = () => {
   // 8. Projects On Hold
   const projectsOnHold = projects.filter((p) => (p as any).status === 'ON_HOLD').length;
   // 9. Pending Design Submissions
-  const pendingDesignSubmissions = quotations.filter((q) => q.status === 'REVISION_REQUESTED').length + 2;
+  const pendingDesignSubmissions = quotations.filter((q) => q.status === 'REVISION_REQUESTED').length;
   // 10. Revision Requests
   const revisionRequests = quotations.filter((q) => q.status === 'REVISION_REQUESTED').length;
   // 11. Pending Milestones
