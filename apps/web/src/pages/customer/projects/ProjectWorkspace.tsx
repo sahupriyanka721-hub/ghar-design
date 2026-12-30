@@ -653,13 +653,32 @@ export const ProjectWorkspace: React.FC = () => {
           {/* Stakeholder and Stage Progress Split */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-              <h2 className="text-sm font-bold text-navy-950 font-display flex items-center justify-between">
-                <span>IS 456 Construction Stages</span>
-                <span className="text-xs font-normal text-slate-500">10-Stage Milestone Blueprint</span>
-              </h2>
+              {(() => {
+                const isIntProj =
+                  String(project.id || '').toUpperCase().includes('INT') ||
+                  String(project.title || '').toLowerCase().includes('interior') ||
+                  String((project as any).quotationId || '').startsWith('quote-int-') ||
+                  String((project as any).category || '').toLowerCase().includes('interior');
+                const displayStages =
+                  isIntProj && (!project.stages || project.stages.length === 10)
+                    ? [
+                        { id: 'int-1', stageNumber: 1, name: 'Advance Booking & 2D Layout Approval', weightPercent: 25, verifiedProgress: 0, status: 'IN_PROGRESS' },
+                        { id: 'int-2', stageNumber: 2, name: 'Woodwork Carcass & Frame', weightPercent: 35, verifiedProgress: 0, status: 'NOT_STARTED' },
+                        { id: 'int-3', stageNumber: 3, name: 'Veneer/Laminate & Lighting', weightPercent: 25, verifiedProgress: 0, status: 'NOT_STARTED' },
+                        { id: 'int-4', stageNumber: 4, name: 'Snag Clearance & Final Handover', weightPercent: 15, verifiedProgress: 0, status: 'NOT_STARTED' },
+                      ]
+                    : project.stages || [];
+                return (
+                  <>
+                    <h2 className="text-sm font-bold text-navy-950 font-display flex items-center justify-between">
+                      <span>{isIntProj ? 'Interior Design & Execution Stages' : 'IS 456 Construction Stages'}</span>
+                      <span className="text-xs font-normal text-slate-500">
+                        {isIntProj ? '4-Stage Milestone Blueprint' : '10-Stage Milestone Blueprint'}
+                      </span>
+                    </h2>
 
-              <div className="space-y-3">
-                {(project.stages || []).map((stg) => (
+                    <div className="space-y-3">
+                      {displayStages.map((stg: any) => (
                   <div key={stg.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <div className="font-bold text-slate-800">
@@ -691,6 +710,9 @@ export const ProjectWorkspace: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </>
+          );
+        })()}
             </div>
 
             {/* Contractor Contact Card & Quick Info */}
