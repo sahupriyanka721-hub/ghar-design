@@ -90,15 +90,23 @@ export const InteriorDesignerOverview: React.FC = () => {
       item.professionalId,
       item.assignedDesignerId,
       item.assignedPartnerId,
+      item.assignedArchitectId,
+      item.assignedProfessionalId,
     ]
       .filter(Boolean)
       .map((v: any) => String(v).trim().toLowerCase());
     if (uid && ids.includes(uid)) return true;
-    const emails = [item.designerEmail, item.partnerEmail]
+    const emails = [item.designerEmail, item.partnerEmail, item.assignedPartnerEmail]
       .filter(Boolean)
       .map((v: any) => String(v).trim().toLowerCase());
     if (uEmail && emails.includes(uEmail)) return true;
-    const phones = [item.designerPhone, item.partnerPhone]
+    const phones = [
+      item.designerPhone,
+      item.partnerPhone,
+      item.assignedPartnerPhone,
+      item.assignedArchitectPhone,
+      item.assignedToPhone,
+    ]
       .filter(Boolean)
       .map((v: any) => String(v).replace(/\D/g, '').slice(-10));
     if (uPhone && phones.includes(uPhone)) return true;
