@@ -129,7 +129,10 @@ export const AdminPayments: React.FC = () => {
     try {
       const p = [...getCustomerPayments()];
       try {
-        const rawProj = localStorage.getItem('customer_projects');
+        const rawProj =
+          localStorage.getItem('customer_projects') ||
+          localStorage.getItem('gd_customer_projects_v1') ||
+          localStorage.getItem('ghardesign_projects');
         const projs = rawProj ? JSON.parse(rawProj) : [];
         if (Array.isArray(projs)) {
           for (const proj of projs) {
