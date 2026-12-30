@@ -295,36 +295,56 @@ export const AdminQuotationsReview: React.FC = () => {
         const parsedInterior = JSON.parse(storedInterior);
         if (Array.isArray(parsedInterior)) {
           let registeredDesigners: any[] = [];
+          let interiorAssignments: any[] = [];
           try {
             const rawDes = localStorage.getItem('gd_interior_designers_v1');
             if (rawDes) registeredDesigners = JSON.parse(rawDes);
+            const rawAsgn = localStorage.getItem('gd_interior_assignments_v1');
+            if (rawAsgn) interiorAssignments = JSON.parse(rawAsgn);
           } catch {}
           for (const iq of parsedInterior) {
+            const matchedAsgn = Array.isArray(interiorAssignments)
+              ? interiorAssignments.find(
+                  (a: any) =>
+                    (iq.assignmentId && (a.id === iq.assignmentId || a.assignmentCode === iq.assignmentId)) ||
+                    (iq.requestId && (a.requestId === iq.requestId || a.requestCode === iq.requestId || a.id === iq.requestId))
+                )
+              : null;
+            const resolvedDesId = iq.designerId || matchedAsgn?.designerId || matchedAsgn?.assignedPartnerId;
             const matchedDes = Array.isArray(registeredDesigners)
-              ? registeredDesigners.find((d: any) => d.id === iq.designerId || d.phone === iq.designerPhone)
+              ? registeredDesigners.find((d: any) => d.id === resolvedDesId || d.phone === iq.designerPhone)
               : null;
             const realFirm =
               matchedDes?.businessName ||
               matchedDes?.firmName ||
+              matchedAsgn?.designerFirm ||
+              matchedAsgn?.assignedPartnerFirm ||
               (iq.firmName && iq.firmName !== 'Ar. Pooja Mehra' && iq.firmName !== 'Interior Studio' ? iq.firmName : '') ||
               (iq.designerFirm && iq.designerFirm !== 'Ar. Pooja Mehra' && iq.designerFirm !== 'Interior Studio' ? iq.designerFirm : '') ||
               (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' && iq.designerName !== 'Interior Studio' ? iq.designerName : '') ||
+              matchedAsgn?.designerName ||
               matchedDes?.name ||
               '—';
             const realName =
               matchedDes?.name ||
+              matchedAsgn?.designerName ||
               (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' && iq.designerName !== 'Interior Studio' ? iq.designerName : '') ||
               realFirm;
+            const rawCode =
+              iq.quotationCode ||
+              iq.quotationNumber ||
+              iq.quoteCode ||
+              iq.code ||
+              iq.quotationNo ||
+              iq.quoteNumber ||
+              iq.id;
+            const formattedCode =
+              typeof rawCode === 'string' && rawCode.startsWith('BG-Q-INT-')
+                ? `BG/QUO/REQ/${rawCode.replace('BG-Q-INT-', '').padStart(4, '0')}`
+                : rawCode;
             const normalizedIq = {
               ...iq,
-              quotationCode:
-                iq.quotationCode ||
-                iq.quotationNumber ||
-                iq.quoteCode ||
-                iq.code ||
-                iq.quotationNo ||
-                iq.quoteNumber ||
-                iq.id,
+              quotationCode: formattedCode,
               firmName: realFirm,
               architectName: realName,
               finalAmountPaise:
