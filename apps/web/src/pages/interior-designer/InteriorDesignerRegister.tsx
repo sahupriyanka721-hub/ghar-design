@@ -20,10 +20,12 @@ import {
 import { BrandLogo } from '../../components/common/BrandLogo.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useToast } from '../../context/ToastContext.js';
+import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import { saveInteriorDesignerAccount, getInteriorDesignerByPhone } from '../../data/interiorDesignerStore.js';
 
 export const InteriorDesignerRegister: React.FC = () => {
-  const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
+  const [step, setStep] = useState<'DETAILS' | 'FEE' | 'OTP'>('DETAILS');
+  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -73,7 +75,7 @@ export const InteriorDesignerRegister: React.FC = () => {
       const generatedOtp = res.otp || '123456';
       setLiveOtp(generatedOtp);
       setOtp(generatedOtp); // Auto-fill OTP
-      setStep('OTP');
+      setStep('FEE');
       setTimer(30);
       success(`Verification code dispatched to +91 ${cleanPhone}`);
     } catch (err: any) {
@@ -246,7 +248,17 @@ export const InteriorDesignerRegister: React.FC = () => {
             </div>
           </div>
 
-          {step === 'DETAILS' ? (
+          {step === 'FEE' ? (
+            <OnboardingFeeStep
+              partnerRole="Interior Designer"
+              applicantName={formData.businessName || formData.name}
+              phone={formData.phone}
+              existingPayment={onboardingFee}
+              onPaymentSuccess={(data) => setOnboardingFee(data)}
+              onBack={() => setStep('DETAILS')}
+              onContinue={() => setStep('OTP')}
+            />
+          ) : step === 'DETAILS' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
                 <h3 className="text-xl font-black font-display text-navy-950">Interior Designer Sign Up</h3>

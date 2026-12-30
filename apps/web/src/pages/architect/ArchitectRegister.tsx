@@ -22,6 +22,7 @@ import {
 import { BrandLogo } from '../../components/common/BrandLogo.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useToast } from '../../context/ToastContext.js';
+import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import {
   saveArchitectAccount,
   getArchitectByPhone,
@@ -31,7 +32,8 @@ import {
 } from '../../data/architectStore.js';
 
 export const ArchitectRegister: React.FC = () => {
-  const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
+  const [step, setStep] = useState<'DETAILS' | 'FEE' | 'OTP'>('DETAILS');
+  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
   const [firmName, setFirmName] = useState('');
   const [architectName, setArchitectName] = useState('');
   const [phone, setPhone] = useState('');
@@ -87,7 +89,7 @@ export const ArchitectRegister: React.FC = () => {
       const generatedOtp = res.otp || '123456';
       setLiveOtp(generatedOtp);
       setOtp(generatedOtp); // Auto-fill OTP so user does not have to type manually
-      setStep('OTP');
+      setStep('FEE');
       setTimer(30);
       success(`Architect verification code sent to +91 ${cleanPhone}`);
     } catch (err: any) {
@@ -276,7 +278,17 @@ export const ArchitectRegister: React.FC = () => {
             </div>
           </div>
 
-          {step === 'DETAILS' ? (
+          {step === 'FEE' ? (
+            <OnboardingFeeStep
+              partnerRole="Architect"
+              applicantName={formData.firmName || formData.name}
+              phone={formData.phone}
+              existingPayment={onboardingFee}
+              onPaymentSuccess={(data) => setOnboardingFee(data)}
+              onBack={() => setStep('DETAILS')}
+              onContinue={() => setStep('OTP')}
+            />
+          ) : step === 'DETAILS' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
                 <h3 className="text-xl font-black font-display text-navy-950">Architect Partner Sign Up</h3>
