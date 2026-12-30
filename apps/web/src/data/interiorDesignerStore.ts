@@ -1048,7 +1048,43 @@ export const saveInteriorAssignment = (a: Partial<InteriorDesignerAssignment>): 
 
 export const acceptInteriorAssignment = (assignmentId: string, designerId = 'id-101'): InteriorDesignerAssignment => {
   const current = getInteriorAssignments();
-  const target = current.find((a) => a.id === assignmentId || a.assignmentCode === assignmentId);
+  let target = current.find(
+    (a) =>
+      a.id === assignmentId ||
+      a.assignmentCode === assignmentId ||
+      (a as any).requestId === assignmentId ||
+      (a as any).requestCode === assignmentId ||
+      (a as any).code === assignmentId
+  );
+
+  if (!target) {
+    try {
+      const rawReqs = localStorage.getItem('customer_project_requests');
+      const reqs = rawReqs ? JSON.parse(rawReqs) : [];
+      if (Array.isArray(reqs)) {
+        const reqIdx = reqs.findIndex(
+          (r: any) => r.id === assignmentId || r.requestCode === assignmentId || r.code === assignmentId
+        );
+        if (reqIdx !== -1) {
+          const req = reqs[reqIdx];
+          req.status = 'ACCEPTED_BY_DESIGNER';
+          req.partnerAcceptanceStatus = 'ACCEPTED';
+          req.respondedAt = new Date().toISOString();
+          reqs[reqIdx] = req;
+          localStorage.setItem('customer_project_requests', JSON.stringify(reqs));
+          target = {
+            ...req,
+            id: req.id || assignmentId,
+            assignmentCode: req.requestCode || req.code || assignmentId,
+            designerId: req.assignedPartnerId || req.designerId || designerId,
+            status: 'ACCEPTED_BY_DESIGNER',
+            respondedAt: req.respondedAt,
+          } as InteriorDesignerAssignment;
+        }
+      }
+    } catch {}
+  }
+
   if (!target) throw new Error('Assignment not found');
 
   target.status = 'ACCEPTED_BY_DESIGNER';
