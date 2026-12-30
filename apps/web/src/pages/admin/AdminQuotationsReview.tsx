@@ -294,12 +294,38 @@ export const AdminQuotationsReview: React.FC = () => {
       if (storedInterior) {
         const parsedInterior = JSON.parse(storedInterior);
         if (Array.isArray(parsedInterior)) {
+          let registeredDesigners: any[] = [];
+          try {
+            const rawDes = localStorage.getItem('gd_interior_designers_v1');
+            if (rawDes) registeredDesigners = JSON.parse(rawDes);
+          } catch {}
           for (const iq of parsedInterior) {
+            const matchedDes = Array.isArray(registeredDesigners)
+              ? registeredDesigners.find((d: any) => d.id === iq.designerId || d.phone === iq.designerPhone)
+              : null;
+            const realFirm =
+              matchedDes?.businessName ||
+              matchedDes?.firmName ||
+              (iq.firmName && iq.firmName !== 'Ar. Pooja Mehra' ? iq.firmName : '') ||
+              (iq.designerFirm && iq.designerFirm !== 'Ar. Pooja Mehra' ? iq.designerFirm : '') ||
+              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' ? iq.designerName : '') ||
+              matchedDes?.name ||
+              'Interior Studio';
+            const realName =
+              matchedDes?.name ||
+              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' ? iq.designerName : '') ||
+              realFirm;
             const normalizedIq = {
               ...iq,
-              quotationCode: iq.quotationCode || iq.quoteCode || iq.code || iq.id,
-              firmName: iq.firmName || iq.designerFirm || iq.designerName || 'Interior Studio',
-              architectName: iq.architectName || iq.designerName || 'Interior Designer',
+              quotationCode:
+                iq.quotationCode ||
+                iq.quoteCode ||
+                iq.code ||
+                iq.quotationNo ||
+                iq.quoteNumber ||
+                iq.id,
+              firmName: realFirm,
+              architectName: realName,
               finalAmountPaise:
                 iq.finalAmountPaise ||
                 iq.totalAmountPaise ||
