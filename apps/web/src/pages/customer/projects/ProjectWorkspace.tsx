@@ -632,7 +632,14 @@ export const ProjectWorkspace: React.FC = () => {
                 {formatINR(project.totalPaidPaise)}
               </div>
               <div className="text-[11px] text-slate-400 mt-1">
-                Due: {formatINR(project.amountDuePaise)}
+                Due:{' '}
+                {formatINR(
+                  (String(project.id || '').toUpperCase().includes('INT') ||
+                    String((project as any).quotationId || '').startsWith('quote-int-')) &&
+                    project.totalPaidPaise === 0
+                    ? Math.round((project.totalContractPaise || 0) * 0.25)
+                    : project.amountDuePaise
+                )}
               </div>
             </div>
 
@@ -642,7 +649,10 @@ export const ProjectWorkspace: React.FC = () => {
                 <Layers className="w-4 h-4 text-amber-600" />
               </div>
               <div className="text-sm font-bold text-navy-950 mt-2 line-clamp-1">
-                {project.currentStage}
+                {String(project.id || '').toUpperCase().includes('INT') ||
+                String((project as any).quotationId || '').startsWith('quote-int-')
+                  ? 'Stage 1: Advance Booking & 2D Layout'
+                  : project.currentStage}
               </div>
               <div className="text-[11px] text-slate-400 mt-1">
                 Target: {project.plannedEndDate}
@@ -723,11 +733,39 @@ export const ProjectWorkspace: React.FC = () => {
                   <div className="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-sm">
                     <HardHat className="w-6 h-6 text-amber-400" />
                   </div>
-                  <div className="text-xs">
-                    <div className="font-bold text-navy-950 text-sm">{project.contractorFirm}</div>
-                    <div className="text-slate-500">{project.contractorName}</div>
-                    <div className="text-slate-400 text-[11px]">{project.contractorRole}</div>
-                  </div>
+                  {(() => {
+                    const isIntProj =
+                      String(project.id || '').toUpperCase().includes('INT') ||
+                      String((project as any).quotationId || '').startsWith('quote-int-');
+                    let firm = project.contractorFirm;
+                    let name = project.contractorName;
+                    let role = project.contractorRole;
+                    let phone = project.contractorPhone;
+                    if (isIntProj && (firm === 'Ar. Pooja Mehra' || !firm)) {
+                      try {
+                        const iqs = JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]');
+                        const asgns = JSON.parse(localStorage.getItem('gd_interior_assignments_v1') || '[]');
+                        const desList = JSON.parse(localStorage.getItem('gd_interior_designers_v1') || '[]');
+                        const iq = iqs.find((q: any) => q.id === (project as any).quotationId);
+                        const asgn = asgns.find((a: any) => a.id === iq?.assignmentId || a.requestId === iq?.requestId);
+                        const desId = iq?.designerId || asgn?.designerId || asgn?.assignedPartnerId;
+                        const des = desList.find((d: any) => d.id === desId);
+                        firm = des?.businessName || des?.firmName || asgn?.designerFirm || iq?.firmName || 'Interior Partner';
+                        name = des?.name || asgn?.designerName || iq?.designerName || firm;
+                        role = 'Interior Designer';
+                        phone = des?.phone || iq?.designerPhone || phone;
+                      } catch {}
+                    }
+                    return (
+                      <>
+                        <div className="text-xs">
+                          <div className="font-bold text-navy-950 text-sm">{firm}</div>
+                          <div className="text-slate-500">{name}</div>
+                          <div className="text-slate-400 text-[11px]">{role}</div>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
