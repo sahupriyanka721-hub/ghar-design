@@ -1434,7 +1434,78 @@ export const ProjectWorkspace: React.FC = () => {
                           Correction
                         </button>
                         <button
-                          onClick={() => handleApproveMilestone(m.id)}
+                          onClick={() => {
+                            if (String(m.id).startsWith('int-tr-') && project) {
+                              const baseList = [
+                                {
+                                  id: 'int-tr-1',
+                                  milestoneNumber: 1,
+                                  title: 'Advance Booking & 2D Layout Approval',
+                                  description: 'Initial design kickoff, site measurement & 2D layout approval',
+                                  percentage: 25,
+                                  amountPaise: Math.round((project.contractValuePaise || 0) * 0.25),
+                                  status: 'PAYMENT_DUE',
+                                },
+                                {
+                                  id: 'int-tr-2',
+                                  milestoneNumber: 2,
+                                  title: 'Woodwork Carcass & Frame',
+                                  description: 'Modular kitchen, wardrobe carcass & carpentry frame installation',
+                                  percentage: 35,
+                                  amountPaise: Math.round((project.contractValuePaise || 0) * 0.35),
+                                  status: 'PLANNED',
+                                },
+                                {
+                                  id: 'int-tr-3',
+                                  milestoneNumber: 3,
+                                  title: 'Veneer/Laminate & Lighting',
+                                  description: 'Shutter finishes, false ceiling, ambient lighting & paint',
+                                  percentage: 25,
+                                  amountPaise: Math.round((project.contractValuePaise || 0) * 0.25),
+                                  status: 'PLANNED',
+                                },
+                                {
+                                  id: 'int-tr-4',
+                                  milestoneNumber: 4,
+                                  title: 'Snag Clearance & Final Handover',
+                                  description: 'Deep cleaning, snag rectification & final keys handover',
+                                  percentage: 15,
+                                  amountPaise: Math.round((project.contractValuePaise || 0) * 0.15),
+                                  status: 'PLANNED',
+                                },
+                              ];
+                              const idx = baseList.findIndex((x) => x.id === m.id);
+                              if (idx !== -1) {
+                                baseList[idx].status = 'PAID';
+                                if (baseList[idx + 1]) baseList[idx + 1].status = 'PAYMENT_DUE';
+                                const newPaid = (project.totalPaidPaise || 0) + (m.amountPaise || 0);
+                                const nextDue = baseList[idx + 1]?.amountPaise || 0;
+                                const updatedProj: any = {
+                                  ...project,
+                                  paymentMilestones: baseList,
+                                  totalPaidPaise: newPaid,
+                                  amountDuePaise: nextDue,
+                                };
+                                setProject(updatedProj);
+                                try {
+                                  const raw = localStorage.getItem('customer_projects');
+                                  if (raw) {
+                                    const arr = JSON.parse(raw);
+                                    if (Array.isArray(arr)) {
+                                      const pIdx = arr.findIndex((p: any) => p.id === project.id);
+                                      if (pIdx !== -1) {
+                                        arr[pIdx] = updatedProj;
+                                        localStorage.setItem('customer_projects', JSON.stringify(arr));
+                                      }
+                                    }
+                                  }
+                                } catch {}
+                                success(`Milestone approved! ${formatINR(m.amountPaise)} released via Escrow.`);
+                                return;
+                              }
+                            }
+                            handleApproveMilestone(m.id);
+                          }}
                           className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition"
                         >
                           Approve & Pay
