@@ -443,11 +443,19 @@ export const QuotationDetail: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(quotation.lineItems || []).map((item: any, idx) => {
-                  const rawRate = Number(item.rate ?? item.unitRate ?? 0);
+                  let rawItem = item;
+                  if (String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)) {
+                    try {
+                      const intQuotes = JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]');
+                      const foundIq = intQuotes.find((iq: any) => iq.id === (quotation as any).id);
+                      if (foundIq?.lineItems?.[idx]) rawItem = foundIq.lineItems[idx];
+                    } catch {}
+                  }
+                  const rawRate = Number(rawItem.rate ?? rawItem.unitRate ?? 0);
                   const unitRatePaise = rawRate > 0 ? Math.round(rawRate * 100) : Number(item.unitPricePaise || 0);
                   const rowAmountPaise =
-                    Number(item.amount ?? item.lineTotal ?? 0) > 0
-                      ? Math.round(Number(item.amount ?? item.lineTotal) * 100)
+                    Number(rawItem.amount ?? rawItem.lineTotal ?? 0) > 0
+                      ? Math.round(Number(rawItem.amount ?? rawItem.lineTotal) * 100)
                       : Number(item.quantity || 0) * unitRatePaise || Number(item.totalPaise || 0);
                   return (
                     <tr key={idx} className="hover:bg-slate-50">
@@ -504,7 +512,16 @@ export const QuotationDetail: React.FC = () => {
           <div className="space-y-2">
             <h4 className="font-bold text-emerald-800 uppercase tracking-wider">Included Deliverables</h4>
             <ul className="space-y-1.5 text-slate-600 text-[11px]">
-              {(quotation.includedDeliverables || []).map((del, i) => (
+              {(String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)
+                ? [
+                    '2D Furniture Layout & Electrical/Lighting Plans',
+                    '3D Photorealistic Interior Renders & Mood Boards',
+                    'Modular Kitchen, Wardrobe & Carpentry Execution',
+                    'False Ceiling, Ambient Lighting & Paint Finishes',
+                    'Milestone Escrow Site Supervision & Quality Checks',
+                  ]
+                : quotation.includedDeliverables || []
+              ).map((del, i) => (
                 <li key={i} className="flex items-start gap-1.5">
                   <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
                   <span>{del}</span>
@@ -516,7 +533,14 @@ export const QuotationDetail: React.FC = () => {
           <div className="space-y-2">
             <h4 className="font-bold text-rose-800 uppercase tracking-wider">Explicit Exclusions</h4>
             <ul className="space-y-1.5 text-slate-600 text-[11px]">
-              {(quotation.excludedWork || []).map((exc, i) => (
+              {(String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)
+                ? [
+                    'Structural Civil Demolition & RCC Alterations',
+                    'Loose Appliances, Electronics & White Goods',
+                    'Soft Furnishings (Curtains, Rugs, Decor) unless specified',
+                  ]
+                : quotation.excludedWork || []
+              ).map((exc, i) => (
                 <li key={i} className="flex items-start gap-1.5">
                   <X className="w-3.5 h-3.5 text-rose-500 flex-shrink-0 mt-0.5" />
                   <span>{exc}</span>
@@ -532,7 +556,35 @@ export const QuotationDetail: React.FC = () => {
             Milestone Escrow Schedule
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            {(quotation.milestones || []).map((m, i) => (
+            {(String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)
+              ? [
+                  {
+                    title: 'Tranche 1: Advance Booking & 2D Layout Approval',
+                    percentage: 25,
+                    amountPaise: Math.round((quotation.finalAmountPaise || 0) * 0.25),
+                    trigger: 'Phase 1',
+                  },
+                  {
+                    title: 'Tranche 2: Woodwork Carcass & Frame',
+                    percentage: 35,
+                    amountPaise: Math.round((quotation.finalAmountPaise || 0) * 0.35),
+                    trigger: 'Phase 2',
+                  },
+                  {
+                    title: 'Tranche 3: Veneer/Laminate & Lighting',
+                    percentage: 25,
+                    amountPaise: Math.round((quotation.finalAmountPaise || 0) * 0.25),
+                    trigger: 'Phase 3',
+                  },
+                  {
+                    title: 'Tranche 4: Snag Clearance & Final Handover',
+                    percentage: 15,
+                    amountPaise: Math.round((quotation.finalAmountPaise || 0) * 0.15),
+                    trigger: 'Phase 4',
+                  },
+                ]
+              : quotation.milestones || []
+            ).map((m, i) => (
               <div key={i} className="p-3 bg-slate-50 rounded-lg border border-slate-200/80 flex justify-between">
                 <div>
                   <div className="font-semibold text-slate-800">{m.title}</div>
