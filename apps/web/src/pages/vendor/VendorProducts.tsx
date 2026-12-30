@@ -129,6 +129,7 @@ export const VendorProducts: React.FC = () => {
     imageUrl: PRESET_IMAGES['cement'],
     images: [] as string[],
     specifications: 'IS 269:2015 certified 53 Grade Ordinary Portland Cement for structural concrete beams, RCC columns and slabs.',
+    features: [] as string[],
     hasVariants: false,
     variants: [
       { id: 'v1', sku: 'CEM-53-50', title: '50 KG Bag', variantType: 'PACKAGING' as const, variantValue: '50 KG HDPE Bag', pricePaise: 39500, mrpPaise: 42000, stockQuantity: 500 },
@@ -168,8 +169,9 @@ export const VendorProducts: React.FC = () => {
       imageUrl: formData.images[0] || formData.imageUrl,
       images: formData.images,
       specifications: formData.specifications,
-      hasVariants: formData.hasVariants,
-      variants: formData.hasVariants ? formData.variants : undefined,
+      features: formData.features.map((f) => f.trim()).filter(Boolean),
+      hasVariants: formData.variants.length > 0,
+      variants: formData.variants.length > 0 ? formData.variants : undefined,
       approvalStatus: 'PENDING_APPROVAL',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -854,6 +856,166 @@ export const VendorProducts: React.FC = () => {
                       );
                     })}
                   </div>
+                </div>
+
+                <div className="sm:col-span-2 lg:col-span-3 space-y-2 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <label className="font-bold text-slate-700 block">
+                      Product Variants (Size / Grade / Weight / Pack)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          hasVariants: true,
+                          variants: [
+                            ...prev.variants,
+                            {
+                              id: `v-${Date.now()}-${prev.variants.length}`,
+                              sku: '',
+                              title: '',
+                              variantType: 'PACKAGING' as const,
+                              variantValue: '',
+                              pricePaise: prev.priceRupees * 100,
+                              mrpPaise: prev.mrpRupees * 100,
+                              stockQuantity: prev.stockQuantity,
+                            },
+                          ],
+                        }))
+                      }
+                      className="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200"
+                    >
+                      + Add Variant
+                    </button>
+                  </div>
+                  {formData.variants.length === 0 ? (
+                    <p className="text-[11px] text-slate-400">No variants added. Click "+ Add Variant" to add sizes, grades, or packs.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {formData.variants.map((v, idx) => (
+                        <div key={v.id || idx} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                          <input
+                            type="text"
+                            placeholder="Label (e.g. 50 KG Bag)"
+                            value={v.title}
+                            onChange={(e) => {
+                              const next = [...formData.variants];
+                              next[idx] = { ...next[idx], title: e.target.value, variantValue: e.target.value };
+                              setFormData({ ...formData, variants: next });
+                            }}
+                            className="col-span-2 sm:col-span-2 px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="SKU (optional)"
+                            value={v.sku}
+                            onChange={(e) => {
+                              const next = [...formData.variants];
+                              next[idx] = { ...next[idx], sku: e.target.value };
+                              setFormData({ ...formData, variants: next });
+                            }}
+                            className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                          />
+                          <input
+                            type="number"
+                            placeholder="Price ₹"
+                            value={Math.round((v.pricePaise || 0) / 100)}
+                            onChange={(e) => {
+                              const next = [...formData.variants];
+                              next[idx] = { ...next[idx], pricePaise: Number(e.target.value) * 100 };
+                              setFormData({ ...formData, variants: next });
+                            }}
+                            className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                          />
+                          <input
+                            type="number"
+                            placeholder="MRP ₹"
+                            value={Math.round((v.mrpPaise || 0) / 100)}
+                            onChange={(e) => {
+                              const next = [...formData.variants];
+                              next[idx] = { ...next[idx], mrpPaise: Number(e.target.value) * 100 };
+                              setFormData({ ...formData, variants: next });
+                            }}
+                            className="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                          />
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              placeholder="Stock"
+                              value={v.stockQuantity}
+                              onChange={(e) => {
+                                const next = [...formData.variants];
+                                next[idx] = { ...next[idx], stockQuantity: Number(e.target.value) };
+                                setFormData({ ...formData, variants: next });
+                              }}
+                              className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormData({
+                                  ...formData,
+                                  variants: formData.variants.filter((_, i) => i !== idx),
+                                })
+                              }
+                              className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs shrink-0"
+                              title="Remove variant"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="sm:col-span-2 lg:col-span-3 space-y-2 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <label className="font-bold text-slate-700 block">Key Features &amp; Highlights</label>
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, features: [...prev.features, ''] }))}
+                      className="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200"
+                    >
+                      + Add Feature
+                    </button>
+                  </div>
+                  {formData.features.length === 0 ? (
+                    <p className="text-[11px] text-slate-400">No features added. Click "+ Add Feature" to add highlights (e.g. ISI Certified).</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {formData.features.map((feat, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            placeholder="e.g. ISI Certified, Weatherproof"
+                            value={feat}
+                            onChange={(e) => {
+                              const next = [...formData.features];
+                              next[idx] = e.target.value;
+                              setFormData({ ...formData, features: next });
+                            }}
+                            className="w-full px-3 py-1.5 text-xs border border-blue-200/80 rounded-xl bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData({
+                                ...formData,
+                                features: formData.features.filter((_, i) => i !== idx),
+                              })
+                            }
+                            className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs shrink-0"
+                            title="Remove feature"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2">
