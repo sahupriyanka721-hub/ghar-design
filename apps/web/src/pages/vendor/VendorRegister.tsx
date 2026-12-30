@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
 import { useToast } from '../../context/ToastContext.js';
@@ -77,7 +78,8 @@ export const VendorRegister: React.FC = () => {
   // 2: Multi-step Business Profile (A to G)
   // 3: Review & Submit
   // 4: Success / Pending Review
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
   const [profileSubStep, setProfileSubStep] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'>('A');
   const [showFullAccount, setShowFullAccount] = useState(false);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
@@ -307,7 +309,7 @@ export const VendorRegister: React.FC = () => {
       };
 
       saveRegisteredVendor(newVendor);
-      setStep(4);
+      setStep(5);
       success('Application submitted successfully! BuildGhar Operations Team will review your application.');
     } catch {
       error('Failed to submit application. Please retry.');
@@ -526,8 +528,9 @@ export const VendorRegister: React.FC = () => {
                 {[
                   { s: 1, label: '1. Mobile & OTP' },
                   { s: 2, label: '2. Business Profile' },
-                  { s: 3, label: '3. Review & Submit' },
-                  { s: 4, label: '4. Approval Status' },
+                  { s: 3, label: '3. Onboarding Fee (₹500)' },
+                  { s: 4, label: '4. Review & Submit' },
+                  { s: 5, label: '5. Approval Status' },
                 ].map((item) => (
                   <div
                     key={item.s}
@@ -1831,8 +1834,21 @@ export const VendorRegister: React.FC = () => {
               </div>
             )}
 
-            {/* STEP 3: REVIEW & SUBMIT APPLICATION */}
+            {/* STEP 3: ONBOARDING FEE (₹500) */}
             {step === 3 && (
+              <OnboardingFeeStep
+                partnerRole="Material Vendor"
+                applicantName={formData.businessName || formData.ownerName}
+                phone={formData.phone}
+                existingPayment={onboardingFee}
+                onPaymentSuccess={(data) => setOnboardingFee(data)}
+                onBack={() => setStep(2)}
+                onContinue={() => setStep(4)}
+              />
+            )}
+
+            {/* STEP 4: REVIEW & SUBMIT APPLICATION */}
+            {step === 4 && (
               <div className="bg-white rounded-3xl border border-blue-200/80 p-6 sm:p-8 shadow-sm space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
