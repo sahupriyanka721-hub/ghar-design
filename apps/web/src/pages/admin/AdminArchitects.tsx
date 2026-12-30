@@ -2999,6 +2999,15 @@ export const AdminArchitects: React.FC = () => {
                     <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
                       {selectedArchitect.accountStatus}
                     </span>
+                    {(selectedArchitect as any).onboardingFeeStatus === 'PAID' ? (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                        ₹500 Fee Paid
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40">
+                        Fee Pending
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-400 font-mono truncate">
                     {selectedArchitect.name} • {selectedArchitect.city} • COA: {selectedArchitect.coaNumber || (selectedArchitect.accountStatus === 'APPROVED' ? 'COA Verified' : 'Pending Verification')}
@@ -4423,6 +4432,51 @@ export const AdminArchitects: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* ---------------- ONBOARDING REGISTRATION FEE (₹500) ---------------- */}
+              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 className="text-sm font-black text-navy-950 flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-sky-600" />
+                    <span>Onboarding Registration Fee (₹500)</span>
+                  </h3>
+                  {(selectedArchitect as any).onboardingFeeStatus === 'PAID' ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200">
+                      PAID
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-200">
+                      PENDING
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Amount</span>
+                    <span className="font-bold text-navy-950">₹500 (GST Included)</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Transaction ID</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {(selectedArchitect as any).onboardingPaymentId || '—'}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Payment Method</span>
+                    <span className="font-bold text-slate-800">
+                      {(selectedArchitect as any).onboardingPaymentMethod || '—'}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Paid Date &amp; Time</span>
+                    <span className="font-semibold text-slate-800">
+                      {(selectedArchitect as any).onboardingPaidAt
+                        ? new Date((selectedArchitect as any).onboardingPaidAt).toLocaleString('en-IN')
+                        : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
 
               {/* ---------------- 5. STATUS LIFECYCLE ACTION FOOTER ---------------- */}
               <div className="p-6 border-t border-slate-200 bg-white rounded-3xl shadow-sm flex flex-wrap items-center justify-between gap-3">
