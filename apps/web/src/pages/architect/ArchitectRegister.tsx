@@ -32,8 +32,7 @@ import {
 } from '../../data/architectStore.js';
 
 export const ArchitectRegister: React.FC = () => {
-  const [step, setStep] = useState<'DETAILS' | 'FEE' | 'OTP'>('DETAILS');
-  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
+  const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
   const [firmName, setFirmName] = useState('');
   const [architectName, setArchitectName] = useState('');
   const [phone, setPhone] = useState('');
@@ -89,7 +88,7 @@ export const ArchitectRegister: React.FC = () => {
       const generatedOtp = res.otp || '123456';
       setLiveOtp(generatedOtp);
       setOtp(generatedOtp); // Auto-fill OTP so user does not have to type manually
-      setStep('FEE');
+      setStep('OTP');
       setTimer(30);
       success(`Architect verification code sent to +91 ${cleanPhone}`);
     } catch (err: any) {
@@ -104,12 +103,6 @@ export const ArchitectRegister: React.FC = () => {
     const cleanOtp = otp.trim();
     if (cleanOtp.length !== 6 || !/^\d{6}$/.test(cleanOtp)) {
       error('Please enter a valid 6-digit numeric OTP');
-      return;
-    }
-
-    if (onboardingFee.onboardingFeeStatus !== 'PAID') {
-      error('Please complete the ₹500 onboarding registration fee first.');
-      setStep('FEE');
       return;
     }
 
@@ -145,8 +138,7 @@ export const ArchitectRegister: React.FC = () => {
         accountStatus: 'PENDING_APPROVAL',
         isVerified: false,
         registeredAt: new Date().toISOString(),
-        ...onboardingFee,
-      } as any);
+      });
 
       // 3. Also register into platform professionals with distinct Architect Name and Firm Name
       savePlatformProfessional({
@@ -159,8 +151,7 @@ export const ArchitectRegister: React.FC = () => {
         email: email.trim(),
         isVerified: false,
         verificationStatus: 'PENDING',
-        ...onboardingFee,
-      } as any);
+      });
 
       // Dispatch global events for instant reactive sync in admin panel
       if (typeof window !== 'undefined') {
@@ -260,57 +251,33 @@ export const ArchitectRegister: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className={`w-full ${step === 'FEE' ? 'max-w-2xl' : 'max-w-md'} bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-100 shadow-xl relative`}
+          className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-100 shadow-xl relative"
         >
           {/* Step Progress Pill */}
-          <div className="flex items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100 flex-wrap">
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
                   step === 'DETAILS' ? 'bg-sky-600 text-white' : 'bg-emerald-500 text-white'
                 }`}
               >
-                {step !== 'DETAILS' ? <CheckCircle2 className="w-4 h-4" /> : '1'}
+                {step === 'OTP' ? <CheckCircle2 className="w-4 h-4" /> : '1'}
               </span>
-              <span className="text-[11px] font-bold text-slate-700">Identity</span>
+              <span className="text-xs font-bold text-slate-700">Phone & Identity</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
-                  step === 'FEE'
-                    ? 'bg-sky-600 text-white'
-                    : step === 'OTP'
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-slate-200 text-slate-500'
-                }`}
-              >
-                {step === 'OTP' ? <CheckCircle2 className="w-4 h-4" /> : '2'}
-              </span>
-              <span className={`text-[11px] font-bold ${step === 'FEE' ? 'text-sky-700' : 'text-slate-500'}`}>Fee (₹500)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
                   step === 'OTP' ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-500'
                 }`}
               >
-                3
+                2
               </span>
-              <span className={`text-[11px] font-bold ${step === 'OTP' ? 'text-sky-700' : 'text-slate-500'}`}>OTP Verify</span>
+              <span className="text-xs font-bold text-slate-500">OTP Verification</span>
             </div>
           </div>
 
-          {step === 'FEE' ? (
-            <OnboardingFeeStep
-              partnerRole="Architect"
-              applicantName={firmName || architectName}
-              phone={phone}
-              existingPayment={onboardingFee}
-              onPaymentSuccess={(data) => setOnboardingFee(data)}
-              onBack={() => setStep('DETAILS')}
-              onContinue={() => setStep('OTP')}
-            />
-          ) : step === 'DETAILS' ? (
+          {step === 'DETAILS' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
                 <h3 className="text-xl font-black font-display text-navy-950">Architect Partner Sign Up</h3>
