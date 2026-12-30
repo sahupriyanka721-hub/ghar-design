@@ -2095,7 +2095,9 @@ export const InteriorDesignerQuotations: React.FC = () => {
                 >
                   Close
                 </button>
-                {viewAssignmentModal.status === 'NEW' && (
+                {(viewAssignmentModal.status === 'NEW' ||
+                  viewAssignmentModal.status === 'PENDING_ACCEPTANCE' ||
+                  (viewAssignmentModal.status as string) === 'PENDING') && (
                   <button
                     onClick={() => {
                       handleAcceptAssignment(viewAssignmentModal);
