@@ -408,7 +408,7 @@ export const InteriorDesignerOverview: React.FC = () => {
               <span className="text-[10px] font-bold text-emerald-700 uppercase">Handover Done</span>
               <Building2 className="w-3.5 h-3.5 text-emerald-600" />
             </div>
-            <div className="text-xl font-black text-emerald-700 font-display">{completedProjects || 1}</div>
+            <div className="text-xl font-black text-emerald-700 font-display">{completedProjects}</div>
             <div className="text-[10px] text-slate-500 mt-0.5">Completed Projects</div>
           </div>
 
