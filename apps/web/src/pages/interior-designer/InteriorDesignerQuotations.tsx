@@ -1377,12 +1377,9 @@ export const InteriorDesignerQuotations: React.FC = () => {
               </div>
               <div>
                 <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Customer Phone</label>
-                <input
-                  type="text"
-                  value={builderData.customerPhone}
-                  onChange={(e) => setBuilderData({ ...builderData, customerPhone: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-navy-950 font-medium focus:border-blue-500"
-                />
+                <div className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center">
+                  <CustomerPhoneBadge phone={builderData.customerPhone} status="PENDING_ACCEPTANCE" />
+                </div>
               </div>
               <div>
                 <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Property Type</label>
