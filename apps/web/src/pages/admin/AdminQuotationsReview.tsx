@@ -122,13 +122,16 @@ export const getQuotationHistory = (quotations: any[] = []): QuotationHistoryEnt
       id: `qhist-${q.id || idx}`,
       timestamp: q.updatedAt || q.createdAt || new Date().toISOString(),
       quotationId: q.id || `quote-${idx}`,
-      quotationCode: q.quotationCode || `QT-${idx}`,
+      quotationCode: q.quotationCode || q.quoteCode || q.id || `QT-${idx}`,
       requestId: q.requestId || '',
       requestCode: q.requestCode || q.requestId || 'REQ',
       customerName: q.customerName || 'Homeowner',
-      architectName: q.architectName || q.professionalName || 'Lead Architect',
-      firmName: q.firmName || q.professional?.firmName || 'Practice Studio',
-      amountPaise: q.finalAmountPaise || q.totalAmountPaise || 15000000,
+      architectName: q.architectName || q.designerName || q.professionalName || 'Lead Partner',
+      firmName: q.firmName || q.designerFirm || q.designerName || q.professional?.firmName || '—',
+      amountPaise:
+        q.finalAmountPaise ||
+        q.totalAmountPaise ||
+        (q.grandTotal ? Math.round(Number(q.grandTotal) * 100) : 0),
       action:
         q.status === 'PUBLISHED_TO_CUSTOMER' || q.status === 'SENT_TO_CUSTOMER'
           ? 'PUBLISHED'
@@ -292,8 +295,19 @@ export const AdminQuotationsReview: React.FC = () => {
         const parsedInterior = JSON.parse(storedInterior);
         if (Array.isArray(parsedInterior)) {
           for (const iq of parsedInterior) {
-            if (!localQuotes.some((lq) => (lq.id && lq.id === iq.id) || (lq.quotationCode && lq.quotationCode === iq.quotationCode))) {
-              localQuotes.push(iq);
+            const normalizedIq = {
+              ...iq,
+              quotationCode: iq.quotationCode || iq.quoteCode || iq.id,
+              firmName: iq.firmName || iq.designerFirm || iq.designerName || 'Interior Studio',
+              architectName: iq.architectName || iq.designerName || 'Interior Designer',
+              finalAmountPaise:
+                iq.finalAmountPaise ||
+                iq.totalAmountPaise ||
+                (iq.grandTotal ? Math.round(Number(iq.grandTotal) * 100) : 0),
+              status: iq.status === 'UNDER_ADMIN_REVIEW' ? 'SUBMITTED' : iq.status,
+            };
+            if (!localQuotes.some((lq) => (lq.id && lq.id === normalizedIq.id) || (lq.quotationCode && lq.quotationCode === normalizedIq.quotationCode))) {
+              localQuotes.push(normalizedIq);
             }
           }
         }
@@ -304,7 +318,7 @@ export const AdminQuotationsReview: React.FC = () => {
     const isIntQuote = (q: any) =>
       String(q?.role || q?.partnerType || q?.category || '').toUpperCase().includes('INTERIOR') ||
       Boolean(q?.designerId);
-    setQuotations(localQuotes.filter((q: any) => (isInteriorMode ? isIntQuote(q) : !isIntQuote(q))));
+    setQuotations(isInteriorMode ? localQuotes.filter(isIntQuote) : localQuotes);
     setHistoryList(getQuotationHistory(localQuotes));
   };
 
