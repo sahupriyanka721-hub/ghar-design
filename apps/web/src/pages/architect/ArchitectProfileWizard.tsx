@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -194,6 +195,7 @@ export const ArchitectProfileWizard: React.FC = () => {
   const navigate = useNavigate();
 
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const totalSteps = 8;
 
@@ -1684,7 +1686,8 @@ export const ArchitectProfileWizard: React.FC = () => {
     { num: 5, label: 'KYC Docs', icon: FileCheck2 },
     { num: 6, label: 'Bank & Cheque', icon: CreditCard },
     { num: 7, label: 'Service Areas', icon: MapPin },
-    { num: 8, label: 'Final Review', icon: ShieldCheck },
+    { num: 8, label: 'Fee (₹500)', icon: CreditCard },
+    { num: 9, label: 'Final Review', icon: ShieldCheck },
   ];
 
   return (
@@ -3978,13 +3981,26 @@ export const ArchitectProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ---------------- STEP 8: FINAL REVIEW & SUBMIT ---------------- */}
+          {/* ---------------- STEP 8: ONBOARDING FEE (₹500) ---------------- */}
           {currentStep === 8 && (
+            <OnboardingFeeStep
+              partnerRole="Architect"
+              applicantName={user?.name || 'Architect Partner'}
+              phone={user?.phone || ''}
+              existingPayment={onboardingFee}
+              onPaymentSuccess={(data) => setOnboardingFee(data)}
+              onBack={() => setCurrentStep(7)}
+              onContinue={() => setCurrentStep(9)}
+            />
+          )}
+
+          {/* ---------------- STEP 9: FINAL REVIEW & SUBMIT ---------------- */}
+          {currentStep === 9 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-sky-600" />
-                  <span>Step 8: Final Review & Submit</span>
+                  <span>Step 9: Final Review & Submit</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
                   Review your complete profile summary below before dispatching your application for verification.
