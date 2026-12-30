@@ -127,9 +127,47 @@ export const AdminPayments: React.FC = () => {
 
   const loadData = () => {
     try {
-      const p = getCustomerPayments();
+      const p = [...getCustomerPayments()];
+      try {
+        const rawProj = localStorage.getItem('customer_projects');
+        const projs = rawProj ? JSON.parse(rawProj) : [];
+        if (Array.isArray(projs)) {
+          for (const proj of projs) {
+            const milestones = Array.isArray(proj.paymentMilestones) ? proj.paymentMilestones : [];
+            for (const m of milestones) {
+              if (m.status === 'PAID') {
+                const alreadyExists = p.some(
+                  (pay: any) => pay.projectId === proj.id && (pay.milestoneTitle === m.title || pay.milestone === m.title)
+                );
+                if (!alreadyExists) {
+                  const projNum = String(proj.id || '').replace(/\D/g, '').slice(-4) || '0001';
+                  const amt = m.amountPaise || 0;
+                  p.unshift({
+                    id: `pay-backfill-${proj.id}-${m.milestoneNumber || 1}`,
+                    paymentCode: `GHR-PAY-2026-${projNum}-T${m.milestoneNumber || 1}`,
+                    projectId: proj.id,
+                    projectTitle: proj.title || 'Project',
+                    customerName: proj.customerName || 'Customer',
+                    customerPhone: proj.customerPhone || '',
+                    purpose: 'MILESTONE_PAYMENT',
+                    milestoneTitle: m.title,
+                    method: 'ESCROW',
+                    gatewayRef: `escrow_${proj.id}_${m.milestoneNumber || 1}`,
+                    amountPaise: amt,
+                    baseAmountPaise: Math.round(amt / 1.18),
+                    gstAmountPaise: amt - Math.round(amt / 1.18),
+                    status: 'ESCROW_CREDITED',
+                    createdAt: proj.updatedAt || new Date().toISOString(),
+                  } as any);
+                }
+              }
+            }
+          }
+        }
+      } catch {}
+      p.sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
       const l = getFinancialLedger();
-      setPayments([...p]);
+      setPayments(p);
       setLedger([...l]);
     } catch (err) {
       console.error('Error loading financial payments:', err);
