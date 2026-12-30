@@ -192,18 +192,110 @@ export const RequestDetail: React.FC = () => {
     },
     {
       title: 'Quotations Prepared & Vetted',
-      desc: areQuotationsPublished
-        ? 'Itemized BOQ deliverables inspected for neutral rate standards'
-        : 'assigned professionals preparing engineering blueprints & rates',
-      done: areQuotationsPublished,
+      desc: (() => {
+        try {
+          const allQ = [
+            ...JSON.parse(localStorage.getItem('quotations') || '[]'),
+            ...JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]'),
+          ];
+          const linked = allQ.filter(
+            (q: any) =>
+              q.requestId === request.id ||
+              q.requestCode === request.requestCode ||
+              q.assignmentId === request.id
+          );
+          const vetted = linked.some((q: any) =>
+            ['APPROVED', 'PUBLISHED_TO_CUSTOMER', 'SENT_TO_CUSTOMER', 'CUSTOMER_ACCEPTED'].includes(
+              String(q.status || '').toUpperCase()
+            )
+          );
+          return areQuotationsPublished || vetted
+            ? 'Itemized BOQ deliverables inspected for neutral rate standards'
+            : 'Assigned professionals preparing engineering blueprints & rates';
+        } catch {
+          return areQuotationsPublished
+            ? 'Itemized BOQ deliverables inspected for neutral rate standards'
+            : 'Assigned professionals preparing engineering blueprints & rates';
+        }
+      })(),
+      done: (() => {
+        try {
+          const allQ = [
+            ...JSON.parse(localStorage.getItem('quotations') || '[]'),
+            ...JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]'),
+          ];
+          const linked = allQ.filter(
+            (q: any) =>
+              q.requestId === request.id ||
+              q.requestCode === request.requestCode ||
+              q.assignmentId === request.id
+          );
+          return (
+            areQuotationsPublished ||
+            linked.some((q: any) =>
+              ['APPROVED', 'PUBLISHED_TO_CUSTOMER', 'SENT_TO_CUSTOMER', 'CUSTOMER_ACCEPTED'].includes(
+                String(q.status || '').toUpperCase()
+              )
+            )
+          );
+        } catch {
+          return areQuotationsPublished;
+        }
+      })(),
       active: request.status === 'ASSIGNED',
     },
     {
       title: 'Quotations Published to Dashboard',
-      desc: areQuotationsPublished
-        ? 'Available now for side-by-side comparison & instant booking'
-        : 'Pending final review before publishing',
-      done: areQuotationsPublished,
+      desc: (() => {
+        try {
+          const allQ = [
+            ...JSON.parse(localStorage.getItem('quotations') || '[]'),
+            ...JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]'),
+          ];
+          const linked = allQ.filter(
+            (q: any) =>
+              q.requestId === request.id ||
+              q.requestCode === request.requestCode ||
+              q.assignmentId === request.id
+          );
+          const pub = linked.some((q: any) =>
+            ['PUBLISHED_TO_CUSTOMER', 'SENT_TO_CUSTOMER', 'CUSTOMER_ACCEPTED'].includes(
+              String(q.status || '').toUpperCase()
+            )
+          );
+          return areQuotationsPublished || pub
+            ? 'Available now for side-by-side comparison & instant booking'
+            : 'Pending final review before publishing';
+        } catch {
+          return areQuotationsPublished
+            ? 'Available now for side-by-side comparison & instant booking'
+            : 'Pending final review before publishing';
+        }
+      })(),
+      done: (() => {
+        try {
+          const allQ = [
+            ...JSON.parse(localStorage.getItem('quotations') || '[]'),
+            ...JSON.parse(localStorage.getItem('gd_interior_quotations_v1') || '[]'),
+          ];
+          const linked = allQ.filter(
+            (q: any) =>
+              q.requestId === request.id ||
+              q.requestCode === request.requestCode ||
+              q.assignmentId === request.id
+          );
+          return (
+            areQuotationsPublished ||
+            linked.some((q: any) =>
+              ['PUBLISHED_TO_CUSTOMER', 'SENT_TO_CUSTOMER', 'CUSTOMER_ACCEPTED'].includes(
+                String(q.status || '').toUpperCase()
+              )
+            )
+          );
+        } catch {
+          return areQuotationsPublished;
+        }
+      })(),
       active: request.status === 'QUOTATIONS_AVAILABLE',
     },
     {
