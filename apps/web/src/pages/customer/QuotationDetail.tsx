@@ -501,8 +501,11 @@ export const QuotationDetail: React.FC = () => {
               <span className="text-gold-700">{formatINR(quotation.finalAmountPaise)}</span>
             </div>
             <div className="pt-1 text-[11px] text-slate-500">
-              Advance Commitment: {quotation.advancePercentage}% (
-              {formatINR(Math.round((quotation.finalAmountPaise * quotation.advancePercentage) / 100))})
+              {(() => {
+                const isInt = String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId);
+                const advPct = isInt ? 25 : (quotation.advancePercentage || 15);
+                return `Advance Commitment: ${advPct}% (${formatINR(Math.round((quotation.finalAmountPaise * advPct) / 100))})`;
+              })()}
             </div>
           </div>
         </div>
@@ -776,18 +779,46 @@ export const QuotationDetail: React.FC = () => {
                   <span className="font-mono font-bold text-navy-950">{quotation.quotationCode}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Architect / Contractor:</span>
-                  <span className="font-semibold text-slate-800">{quotation.professional?.firmName || 'Certified Partner'}</span>
+                  <span className="text-slate-500 font-medium">
+                    {String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)
+                      ? 'Interior Designer:'
+                      : 'Architect / Contractor:'}
+                  </span>
+                  <span className="font-semibold text-slate-800">
+                    {(() => {
+                      const rawFirm = quotation.professional?.firmName || (quotation as any).firmName || '';
+                      if (rawFirm && rawFirm !== 'Ar. Pooja Mehra') return rawFirm;
+                      try {
+                        const asgns = JSON.parse(localStorage.getItem('gd_interior_assignments_v1') || '[]');
+                        const desList = JSON.parse(localStorage.getItem('gd_interior_designers_v1') || '[]');
+                        const qAny = quotation as any;
+                        const asgn = asgns.find((a: any) => a.id === qAny.assignmentId || a.requestId === qAny.requestId);
+                        const desId = qAny.designerId || asgn?.designerId || asgn?.assignedPartnerId;
+                        const des = desList.find((d: any) => d.id === desId);
+                        return des?.businessName || des?.firmName || asgn?.designerFirm || asgn?.designerName || des?.name || rawFirm || 'Certified Partner';
+                      } catch {
+                        return rawFirm || 'Certified Partner';
+                      }
+                    })()}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-slate-200/80 pt-2">
                   <span className="text-slate-500 font-medium">Total Contract Price:</span>
                   <span className="text-base font-bold font-mono text-navy-950">{formatINR(quotation.finalAmountPaise)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-medium">Advance Commitment ({quotation.advancePercentage || 15}%):</span>
-                  <span className="font-bold font-mono text-emerald-700">
-                    {formatINR(Math.round((quotation.finalAmountPaise * (quotation.advancePercentage || 15)) / 100))}
-                  </span>
+                  {(() => {
+                    const isInt = String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId);
+                    const advPct = isInt ? 25 : (quotation.advancePercentage || 15);
+                    return (
+                      <>
+                        <span className="text-slate-500 font-medium">Advance Commitment ({advPct}%):</span>
+                        <span className="font-bold font-mono text-emerald-700">
+                          {formatINR(Math.round((quotation.finalAmountPaise * advPct) / 100))}
+                        </span>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
