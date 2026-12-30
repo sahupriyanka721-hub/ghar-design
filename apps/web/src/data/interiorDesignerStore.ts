@@ -1669,7 +1669,7 @@ export const saveInteriorQuotation = (q: Partial<InteriorQuotation>): InteriorQu
 
     updated = {
       id: q.id || `quote-int-${Date.now()}`,
-      quotationNumber: q.quotationNumber || `BG-Q-INT-${Math.floor(1000 + Math.random() * 9000)}`,
+      quotationNumber: q.quotationNumber || `BG/QUO/REQ/${String(current.length + 1).padStart(4, '0')}`,
       version: q.version || '1.0',
       versionHistory: q.versionHistory || [],
       assignmentId: q.assignmentId,

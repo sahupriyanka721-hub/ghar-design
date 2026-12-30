@@ -306,14 +306,14 @@ export const AdminQuotationsReview: React.FC = () => {
             const realFirm =
               matchedDes?.businessName ||
               matchedDes?.firmName ||
-              (iq.firmName && iq.firmName !== 'Ar. Pooja Mehra' ? iq.firmName : '') ||
-              (iq.designerFirm && iq.designerFirm !== 'Ar. Pooja Mehra' ? iq.designerFirm : '') ||
-              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' ? iq.designerName : '') ||
+              (iq.firmName && iq.firmName !== 'Ar. Pooja Mehra' && iq.firmName !== 'Interior Studio' ? iq.firmName : '') ||
+              (iq.designerFirm && iq.designerFirm !== 'Ar. Pooja Mehra' && iq.designerFirm !== 'Interior Studio' ? iq.designerFirm : '') ||
+              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' && iq.designerName !== 'Interior Studio' ? iq.designerName : '') ||
               matchedDes?.name ||
-              'Interior Studio';
+              '—';
             const realName =
               matchedDes?.name ||
-              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' ? iq.designerName : '') ||
+              (iq.designerName && iq.designerName !== 'Ar. Pooja Mehra' && iq.designerName !== 'Interior Studio' ? iq.designerName : '') ||
               realFirm;
             const normalizedIq = {
               ...iq,
@@ -345,8 +345,16 @@ export const AdminQuotationsReview: React.FC = () => {
     const isIntQuote = (q: any) =>
       String(q?.role || q?.partnerType || q?.category || '').toUpperCase().includes('INTERIOR') ||
       Boolean(q?.designerId);
+    localQuotes.sort((a: any, b: any) => {
+      const ta = new Date(a.updatedAt || a.createdAt || a.submittedAt || 0).getTime();
+      const tb = new Date(b.updatedAt || b.createdAt || b.submittedAt || 0).getTime();
+      return tb - ta;
+    });
     setQuotations(isInteriorMode ? localQuotes.filter(isIntQuote) : localQuotes);
-    setHistoryList(getQuotationHistory(localQuotes));
+    const hist = getQuotationHistory(localQuotes).sort(
+      (a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime()
+    );
+    setHistoryList(hist);
   };
 
   const handleRefresh = (manual = false) => {
