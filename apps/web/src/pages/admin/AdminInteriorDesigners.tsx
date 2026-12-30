@@ -640,6 +640,35 @@ export const AdminInteriorDesigners: React.FC = () => {
                       <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-blue-500/20 text-blue-300 border-blue-500/40">
                         {selectedDesigner.accountStatus}
                       </span>
+                      {(() => {
+                        const d: any = selectedDesigner;
+                        let isFeePaid = d.onboardingFeeStatus === 'PAID';
+                        if (!isFeePaid) {
+                          try {
+                            const pays = JSON.parse(
+                              localStorage.getItem('ghardesign_customer_payments_v1') ||
+                                localStorage.getItem('gd_financial_payments_v1') ||
+                                '[]'
+                            );
+                            const cleanPh = String(d.phone || '').replace(/\D/g, '').slice(-10);
+                            isFeePaid = Array.isArray(pays) && pays.some(
+                              (p: any) =>
+                                p.purpose === 'ONBOARDING_FEE' &&
+                                ((cleanPh && String(p.customerPhone || '').replace(/\D/g, '').slice(-10) === cleanPh) ||
+                                  (d.name && String(p.customerName || '').toLowerCase() === String(d.name).toLowerCase()))
+                            );
+                          } catch {}
+                        }
+                        return isFeePaid ? (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                            ₹500 Fee Paid
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40">
+                            Fee Pending
+                          </span>
+                        );
+                      })()}
                       {selectedDesigner.isKycVerified && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                           KYC Verified
@@ -1134,6 +1163,78 @@ export const AdminInteriorDesigners: React.FC = () => {
                   })}
                 </div>
               </div>
+
+              {/* Onboarding Registration Fee (₹500) */}
+              {(() => {
+                const d: any = selectedDesigner;
+                let paid = d.onboardingFeeStatus === 'PAID';
+                let txnId = d.onboardingPaymentId || '';
+                let method = d.onboardingPaymentMethod || '';
+                let paidAt = d.onboardingPaidAt || '';
+                if (!paid) {
+                  try {
+                    const pays = JSON.parse(
+                      localStorage.getItem('ghardesign_customer_payments_v1') ||
+                        localStorage.getItem('gd_financial_payments_v1') ||
+                        '[]'
+                    );
+                    const cleanPh = String(d.phone || '').replace(/\D/g, '').slice(-10);
+                    const match = Array.isArray(pays)
+                      ? pays.find(
+                          (p: any) =>
+                            p.purpose === 'ONBOARDING_FEE' &&
+                            ((cleanPh && String(p.customerPhone || '').replace(/\D/g, '').slice(-10) === cleanPh) ||
+                              (d.name && String(p.customerName || '').toLowerCase() === String(d.name).toLowerCase()))
+                        )
+                      : null;
+                    if (match) {
+                      paid = true;
+                      txnId = match.paymentCode || match.gatewayRef || '';
+                      method = match.method || '';
+                      paidAt = match.createdAt || '';
+                    }
+                  } catch {}
+                }
+                return (
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <span className="font-black text-navy-950 flex items-center gap-2 uppercase tracking-wider text-xs">
+                        <CreditCard className="w-4 h-4 text-blue-600" />
+                        <span>Onboarding Registration Fee (₹500)</span>
+                      </span>
+                      {paid ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200">
+                          PAID
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-200">
+                          PENDING
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Amount</span>
+                        <span className="font-bold text-navy-950">₹500 (GST Included)</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Transaction ID</span>
+                        <span className="font-mono font-bold text-slate-800">{txnId || '—'}</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Payment Method</span>
+                        <span className="font-bold text-slate-800">{method || '—'}</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Paid Date &amp; Time</span>
+                        <span className="font-semibold text-slate-800">
+                          {paidAt ? new Date(paidAt).toLocaleString('en-IN') : '—'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* 9. Internal Notes & Audit History (Private to Admin) */}
               <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
