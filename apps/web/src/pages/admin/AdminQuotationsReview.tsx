@@ -198,6 +198,20 @@ export const AdminQuotationsReview: React.FC = () => {
   const [validityDays, setValidityDays] = useState('15');
   const [publishCoverNote, setPublishCoverNote] = useState('Your customized architectural plan and comprehensive BOQ quotation is ready for review.');
 
+  useEffect(() => {
+    if (!showPublishModal) return;
+    const q: any = showPublishModal;
+    const cat = String(q?.type || q?.role || q?.partnerType || q?.category || '').toLowerCase();
+    const idOrCode = String(q?.id || q?.quotationCode || q?.quotationNumber || '').toLowerCase();
+    if (cat.includes('interior') || idOrCode.startsWith('quote-int-') || idOrCode.startsWith('bg-q-int-') || Boolean(q?.designerId)) {
+      setPublishCoverNote('Your customized interior design plan and comprehensive BOQ quotation is ready for review.');
+    } else if (cat.includes('construction')) {
+      setPublishCoverNote('Your customized construction plan and comprehensive BOQ quotation is ready for review.');
+    } else {
+      setPublishCoverNote('Your customized architectural plan and comprehensive BOQ quotation is ready for review.');
+    }
+  }, [showPublishModal]);
+
   const [showExtendModal, setShowExtendModal] = useState<any | null>(null);
   const [extensionDays, setExtensionDays] = useState('15');
 
