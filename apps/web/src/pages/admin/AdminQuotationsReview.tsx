@@ -319,6 +319,7 @@ export const AdminQuotationsReview: React.FC = () => {
               ...iq,
               quotationCode:
                 iq.quotationCode ||
+                iq.quotationNumber ||
                 iq.quoteCode ||
                 iq.code ||
                 iq.quotationNo ||
