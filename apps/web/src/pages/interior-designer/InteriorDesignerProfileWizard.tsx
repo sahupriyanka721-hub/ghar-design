@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -58,6 +59,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
   const [activeUploadDocId, setActiveUploadDocId] = useState<string | null>(null);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [onboardingFee, setOnboardingFee] = useState<Partial<OnboardingFeePaymentData>>({});
   const totalSteps = 8;
 
   // ---------------- STEP A: PERSONAL INFORMATION ----------------
@@ -697,7 +699,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
     { num: 5, stepLetter: '5', label: 'KYC Docs', icon: FileCheck2 },
     { num: 6, stepLetter: '6', label: 'Bank & Cheque', icon: CreditCard },
     { num: 7, stepLetter: '7', label: 'Service Areas', icon: MapPin },
-    { num: 8, stepLetter: '8', label: 'Final Review', icon: ShieldCheck },
+    { num: 8, stepLetter: '8', label: 'Fee (₹500)', icon: CreditCard },
+    { num: 9, stepLetter: '9', label: 'Final Review', icon: ShieldCheck },
   ];
 
   const serviceCategories = [
@@ -3029,14 +3032,27 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ================= STEP 8: FINAL REVIEW & SUBMIT ================= */}
+          {/* ================= STEP 8: ONBOARDING FEE (₹500) ================= */}
           {currentStep === 8 && (
+            <OnboardingFeeStep
+              partnerRole="Interior Designer"
+              applicantName={user?.name || 'Interior Designer'}
+              phone={user?.phone || ''}
+              existingPayment={onboardingFee}
+              onPaymentSuccess={(data) => setOnboardingFee(data)}
+              onBack={() => setCurrentStep(7)}
+              onContinue={() => setCurrentStep(9)}
+            />
+          )}
+
+          {/* ================= STEP 9: FINAL REVIEW & SUBMIT ================= */}
+          {currentStep === 9 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-sky-600" />
-                    <span>Step 8: Final Review &amp; Submit</span>
+                    <span>Step 9: Final Review &amp; Submit</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
                     Review your complete profile summary below before dispatching your application for verification.
