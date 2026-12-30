@@ -430,15 +430,24 @@ export const InteriorDesignerQuotations: React.FC = () => {
       return;
     }
 
+    // Resolve logged-in designer session safely
+    let designerSession: any = null;
+    try {
+      const rawSession =
+        localStorage.getItem('buildghar_session_interior_designer') ||
+        localStorage.getItem('auth_user');
+      if (rawSession) designerSession = JSON.parse(rawSession);
+    } catch {}
+
     // Save quotation
     const saved = saveInteriorQuotation({
       id: editingQuotationId || undefined,
       version: currentVersion,
       assignmentId: linkedAssignmentId || undefined,
-      designerId: user?.id,
-      designerPhone: user?.phone,
-      designerName: user?.name,
-      firmName: (user as any)?.firmName || (user as any)?.businessName || user?.name,
+      designerId: designerSession?.id,
+      designerPhone: designerSession?.phone,
+      designerName: designerSession?.name,
+      firmName: designerSession?.firmName || designerSession?.businessName || designerSession?.name,
       customerName: builderData.customerName,
       customerPhone: builderData.customerPhone,
       projectAddress: builderData.projectAddress,

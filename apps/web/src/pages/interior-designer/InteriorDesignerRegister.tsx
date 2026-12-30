@@ -97,6 +97,12 @@ export const InteriorDesignerRegister: React.FC = () => {
       return;
     }
 
+    if (onboardingFee.onboardingFeeStatus !== 'PAID') {
+      error('Please complete the ₹500 onboarding registration fee first.');
+      setStep('FEE');
+      return;
+    }
+
     const cleanPhone = phone.replace(/\D/g, '').slice(-10);
     setLoading(true);
 
@@ -114,7 +120,13 @@ export const InteriorDesignerRegister: React.FC = () => {
           email: email.trim(),
           accountStatus: 'PROFILE_INCOMPLETE',
           registeredAt: new Date().toISOString(),
-        });
+          ...onboardingFee,
+        } as any);
+      } else {
+        saveInteriorDesignerAccount({
+          ...existing,
+          ...onboardingFee,
+        } as any);
       }
 
       success(`Phone verified! Please complete your Interior Design Center profile wizard.`);
@@ -222,37 +234,51 @@ export const InteriorDesignerRegister: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-xl relative"
+          className={`w-full ${step === 'FEE' ? 'max-w-2xl' : 'max-w-md'} bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-xl relative`}
         >
           {/* Step Progress Pill */}
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100 flex-wrap">
+            <div className="flex items-center gap-1.5">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
                   step === 'DETAILS' ? 'bg-blue-600 text-white' : 'bg-emerald-500 text-white'
                 }`}
               >
-                {step === 'OTP' ? <CheckCircle2 className="w-4 h-4" /> : '1'}
+                {step !== 'DETAILS' ? <CheckCircle2 className="w-4 h-4" /> : '1'}
               </span>
-              <span className="text-xs font-bold text-slate-700">Mobile & Identity</span>
+              <span className="text-[11px] font-bold text-slate-700">Identity</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
+                  step === 'FEE'
+                    ? 'bg-blue-600 text-white'
+                    : step === 'OTP'
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-slate-200 text-slate-500'
+                }`}
+              >
+                {step === 'OTP' ? <CheckCircle2 className="w-4 h-4" /> : '2'}
+              </span>
+              <span className={`text-[11px] font-bold ${step === 'FEE' ? 'text-blue-700' : 'text-slate-500'}`}>Fee (₹500)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
                   step === 'OTP' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-500'
                 }`}
               >
-                2
+                3
               </span>
-              <span className="text-xs font-bold text-slate-500">OTP Verification</span>
+              <span className={`text-[11px] font-bold ${step === 'OTP' ? 'text-blue-700' : 'text-slate-500'}`}>OTP Verify</span>
             </div>
           </div>
 
           {step === 'FEE' ? (
             <OnboardingFeeStep
               partnerRole="Interior Designer"
-              applicantName={formData.businessName || formData.name}
-              phone={formData.phone}
+              applicantName={name}
+              phone={phone}
               existingPayment={onboardingFee}
               onPaymentSuccess={(data) => setOnboardingFee(data)}
               onBack={() => setStep('DETAILS')}

@@ -195,14 +195,7 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
       if (method === 'GET') {
         const res = await fetch(`${RELAY_URL}?t=${Date.now()}`);
         if (res.status === 404) {
-          const initPayload = { initialized: true, updatedAt: new Date().toISOString() };
-          await fetch(RELAY_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(initPayload),
-          }).catch(() => {});
           try {
-            localStorage.setItem('ghardesign_kv_initialized', '1');
             sessionStorage.setItem('ghardesign_kv_disabled', '1');
           } catch {}
           return {};
@@ -220,6 +213,12 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (res.status === 404) {
+          try {
+            sessionStorage.setItem('ghardesign_kv_disabled', '1');
+          } catch {}
+          return null;
+        }
         if (res.ok) return { ok: true };
       }
     } catch (e) {

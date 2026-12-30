@@ -252,6 +252,12 @@ export const VendorRegister: React.FC = () => {
       return;
     }
 
+    if (onboardingFee.onboardingFeeStatus !== 'PAID') {
+      error('Please complete the ₹500 onboarding registration fee before submitting.');
+      setStep(3);
+      return;
+    }
+
     setLoading(true);
     try {
       const cleanPhone = formData.phone.replace(/\D/g, '').slice(-10);
@@ -306,7 +312,8 @@ export const VendorRegister: React.FC = () => {
         status: 'PENDING_APPROVAL',
         commissionRatePercent: 5,
         registeredAt: new Date().toISOString(),
-      };
+        ...onboardingFee,
+      } as Partial<RegisteredVendor>;
 
       saveRegisteredVendor(newVendor);
       setStep(5);
@@ -1850,6 +1857,25 @@ export const VendorRegister: React.FC = () => {
             {/* STEP 4: REVIEW & SUBMIT APPLICATION */}
             {step === 4 && (
               <div className="bg-white rounded-3xl border border-blue-200/80 p-6 sm:p-8 shadow-sm space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <div>
+                      <div className="font-black text-emerald-900 flex items-center gap-2">
+                        <span>Onboarding Registration Fee</span>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">
+                          ₹500 {onboardingFee.onboardingFeeStatus === 'PAID' ? 'PAID' : 'PENDING'}
+                        </span>
+                      </div>
+                      {onboardingFee.onboardingPaymentId && (
+                        <div className="text-[11px] font-mono text-emerald-800 mt-0.5">
+                          Txn ID: <strong>{onboardingFee.onboardingPaymentId}</strong> • Method:{' '}
+                          <strong>{onboardingFee.onboardingPaymentMethod}</strong>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-1.5">
                     <div className="flex items-center justify-between pb-1 border-b border-slate-200/70">
@@ -1982,8 +2008,8 @@ export const VendorRegister: React.FC = () => {
               </div>
             )}
 
-            {/* STEP 4: SUCCESS / SUBMITTED */}
-            {step === 4 && (
+            {/* STEP 5: SUCCESS / SUBMITTED */}
+            {step === 5 && (
               <div className="bg-white rounded-3xl border border-blue-200/80 p-8 sm:p-10 shadow-sm text-center space-y-5 max-w-lg mx-auto">
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-inner">
                   <CheckCircle2 className="w-8 h-8" />
