@@ -1577,31 +1577,159 @@ export const AdminVendors: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-5 space-y-6">
                 <div className="bg-white p-6 rounded-3xl border border-blue-200/80 shadow-xs space-y-4">
-                  {selectedProductForModal.imageUrl && (
-                    <img
-                      src={selectedProductForModal.imageUrl}
-                      alt={selectedProductForModal.name}
-                      className="w-full h-64 object-cover rounded-2xl border border-slate-200"
-                    />
-                  )}
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
-                      <span className="text-slate-500">Supplier Depot:</span>
-                      <span className="font-bold text-navy-950">{selectedProductForModal.vendorName}</span>
-                    </div>
-                    <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
-                      <span className="text-slate-500">Brand:</span>
-                      <span className="font-bold text-navy-950">{selectedProductForModal.brand}</span>
-                    </div>
-                    <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
-                      <span className="text-slate-500">Product SKU:</span>
-                      <span className="font-mono font-bold text-slate-800">{selectedProductForModal.sku}</span>
-                    </div>
-                  </div>
+                  {(() => {
+                    const p: any = selectedProductForModal;
+                    const rawImgs = [
+                      ...(Array.isArray(p.images) ? p.images : []),
+                      p.imageUrl,
+                      p.image_url,
+                      p.image,
+                    ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+                    const uniqueImgs = Array.from(new Set(rawImgs)).slice(0, 4);
+                    const activeIdx = Math.min(p._imgIdx || 0, Math.max(0, uniqueImgs.length - 1));
+                    const activeSrc = uniqueImgs[activeIdx] || '';
+                    return (
+                      <div className="space-y-3">
+                        {activeSrc ? (
+                          <img
+                            src={activeSrc}
+                            alt={p.name}
+                            className="w-full h-64 object-cover rounded-2xl border border-slate-200"
+                          />
+                        ) : (
+                          <div className="w-full h-48 rounded-2xl border border-dashed border-slate-200 bg-slate-50 flex items-center justify-center text-xs text-slate-400 font-semibold">
+                            No Product Image Uploaded
+                          </div>
+                        )}
+                        {uniqueImgs.length > 1 && (
+                          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                            {uniqueImgs.map((imgUrl, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setSelectedProductForModal({ ...p, _imgIdx: idx })}
+                                className={`w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition ${
+                                  idx === activeIdx ? 'border-navy-950 scale-105' : 'border-slate-200 opacity-75 hover:opacity-100'
+                                }`}
+                              >
+                                <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  {(() => {
+                    const p: any = selectedProductForModal;
+                    const matchedVendor = vendors.find(
+                      (v: any) =>
+                        (p.vendorId && (v.id === p.vendorId || v.vendorCode === p.vendorId)) ||
+                        (p.vendorPhone && v.phone === p.vendorPhone)
+                    );
+                    return (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                          <span className="text-slate-500">Supplier Firm:</span>
+                          <span className="font-bold text-navy-950">
+                            {matchedVendor?.businessName || p.vendorName || '—'}
+                          </span>
+                        </div>
+                        {matchedVendor && (
+                          <>
+                            <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                              <span className="text-slate-500">Vendor Code &amp; Owner:</span>
+                              <span className="font-semibold text-slate-800">
+                                {matchedVendor.vendorCode || matchedVendor.id} • {matchedVendor.ownerName || '—'}
+                              </span>
+                            </div>
+                            <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                              <span className="text-slate-500">Vendor Contact &amp; City:</span>
+                              <span className="font-semibold text-slate-800">
+                                {matchedVendor.phone || p.vendorPhone || '—'} • {matchedVendor.city || '—'}
+                              </span>
+                            </div>
+                          </>
+                        )}
+                        <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                          <span className="text-slate-500">Product Category:</span>
+                          <span className="font-bold text-navy-950">{p.category || '—'}</span>
+                        </div>
+                        <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                          <span className="text-slate-500">Brand &amp; SKU:</span>
+                          <span className="font-mono font-bold text-slate-800">
+                            {p.brand || '—'} • {p.sku || '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                          <span className="text-slate-500">Unit &amp; GST Rate:</span>
+                          <span className="font-bold text-slate-800">
+                            {p.unit || '—'} • {p.taxRatePercent ?? 18}% GST
+                          </span>
+                        </div>
+                        <div className="flex justify-between p-3 bg-slate-50 rounded-xl">
+                          <span className="text-slate-500">Submitted Date:</span>
+                          <span className="font-semibold text-slate-800">
+                            {p.createdAt ? formatDate(p.createdAt) : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
               <div className="lg:col-span-7 space-y-6">
+                {Array.isArray((selectedProductForModal as any).variants) &&
+                  (selectedProductForModal as any).variants.length > 0 && (
+                    <div className="bg-white p-6 rounded-3xl border border-blue-200/80 shadow-xs space-y-3">
+                      <h3 className="font-extrabold text-navy-950 text-sm font-display border-b border-slate-100 pb-3">
+                        Product Variants ({(selectedProductForModal as any).variants.length})
+                      </h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 text-slate-500 uppercase text-[10px]">
+                            <tr>
+                              <th className="p-2.5">Variant Label</th>
+                              <th className="p-2.5">SKU Code</th>
+                              <th className="p-2.5 text-right">Selling Price</th>
+                              <th className="p-2.5 text-right">MRP</th>
+                              <th className="p-2.5 text-right">Stock Qty</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {(selectedProductForModal as any).variants.map((v: any, idx: number) => (
+                              <tr key={v.id || idx}>
+                                <td className="p-2.5 font-bold text-navy-950">{v.title || v.variantValue || '—'}</td>
+                                <td className="p-2.5 font-mono text-slate-600">{v.sku || '—'}</td>
+                                <td className="p-2.5 text-right font-bold text-emerald-700">
+                                  {formatINR(v.pricePaise || 0)}
+                                </td>
+                                <td className="p-2.5 text-right text-slate-400 line-through">
+                                  {formatINR(v.mrpPaise || 0)}
+                                </td>
+                                <td className="p-2.5 text-right font-semibold text-slate-800">{v.stockQuantity ?? 0}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                {Array.isArray((selectedProductForModal as any).features) &&
+                  (selectedProductForModal as any).features.length > 0 && (
+                    <div className="bg-white p-6 rounded-3xl border border-blue-200/80 shadow-xs space-y-3">
+                      <h3 className="font-extrabold text-navy-950 text-sm font-display border-b border-slate-100 pb-3">
+                        Key Features &amp; Highlights
+                      </h3>
+                      <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
+                        {(selectedProductForModal as any).features.map((feat: string, idx: number) => (
+                          <li key={idx}>{feat}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 <div className="bg-white p-6 rounded-3xl border border-blue-200/80 shadow-xs space-y-4">
                   <h3 className="font-extrabold text-navy-950 text-sm font-display flex items-center gap-2 border-b border-slate-100 pb-3">
                     <FileText className="w-4 h-4 text-blue-600" />
