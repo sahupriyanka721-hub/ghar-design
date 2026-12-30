@@ -1291,7 +1291,15 @@ export const ProjectWorkspace: React.FC = () => {
               </div>
               <div className="text-xs text-slate-300 mt-1">
                 Paid: <span className="text-emerald-400 font-bold">{formatINR(project.totalPaidPaise)}</span> • Remaining Due:{' '}
-                <span className="text-amber-400 font-bold">{formatINR(project.amountDuePaise)}</span>
+                <span className="text-amber-400 font-bold">
+                  {formatINR(
+                    (String(project.id || '').toUpperCase().includes('INT') ||
+                      String((project as any).quotationId || '').startsWith('quote-int-')) &&
+                      project.totalPaidPaise === 0
+                      ? Math.round((project.contractValuePaise || 0) * 0.25)
+                      : project.amountDuePaise
+                  )}
+                </span>
               </div>
             </div>
 
@@ -1311,7 +1319,49 @@ export const ProjectWorkspace: React.FC = () => {
             <h3 className="text-base font-bold text-navy-950 font-display">Work-Linked Milestone Schedule</h3>
 
             <div className="space-y-3">
-              {(project.paymentMilestones || []).map((m) => (
+              {((String(project.id || '').toUpperCase().includes('INT') ||
+                String((project as any).quotationId || '').startsWith('quote-int-')) &&
+              (!project.paymentMilestones || project.paymentMilestones.length === 6)
+                ? [
+                    {
+                      id: 'int-tr-1',
+                      milestoneNumber: 1,
+                      title: 'Advance Booking & 2D Layout Approval',
+                      description: 'Initial design kickoff, site measurement & 2D layout approval',
+                      percentage: 25,
+                      amountPaise: Math.round((project.contractValuePaise || 0) * 0.25),
+                      status: project.totalPaidPaise > 0 ? 'PAID' : 'PAYMENT_DUE',
+                    },
+                    {
+                      id: 'int-tr-2',
+                      milestoneNumber: 2,
+                      title: 'Woodwork Carcass & Frame',
+                      description: 'Modular kitchen, wardrobe carcass & carpentry frame installation',
+                      percentage: 35,
+                      amountPaise: Math.round((project.contractValuePaise || 0) * 0.35),
+                      status: 'PLANNED',
+                    },
+                    {
+                      id: 'int-tr-3',
+                      milestoneNumber: 3,
+                      title: 'Veneer/Laminate & Lighting',
+                      description: 'Shutter finishes, false ceiling, ambient lighting & paint',
+                      percentage: 25,
+                      amountPaise: Math.round((project.contractValuePaise || 0) * 0.25),
+                      status: 'PLANNED',
+                    },
+                    {
+                      id: 'int-tr-4',
+                      milestoneNumber: 4,
+                      title: 'Snag Clearance & Final Handover',
+                      description: 'Deep cleaning, snag rectification & final keys handover',
+                      percentage: 15,
+                      amountPaise: Math.round((project.contractValuePaise || 0) * 0.15),
+                      status: 'PLANNED',
+                    },
+                  ]
+                : project.paymentMilestones || []
+              ).map((m: any) => (
                 <div
                   key={m.id}
                   className={`p-4 rounded-xl border transition flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${
