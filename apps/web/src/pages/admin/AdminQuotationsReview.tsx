@@ -122,7 +122,7 @@ export const getQuotationHistory = (quotations: any[] = []): QuotationHistoryEnt
       id: `qhist-${q.id || idx}`,
       timestamp: q.updatedAt || q.createdAt || new Date().toISOString(),
       quotationId: q.id || `quote-${idx}`,
-      quotationCode: q.quotationCode || q.quoteCode || q.id || `QT-${idx}`,
+      quotationCode: q.quotationCode || q.quoteCode || q.code || q.id || `QT-${idx}`,
       requestId: q.requestId || '',
       requestCode: q.requestCode || q.requestId || 'REQ',
       customerName: q.customerName || 'Homeowner',
@@ -297,7 +297,7 @@ export const AdminQuotationsReview: React.FC = () => {
           for (const iq of parsedInterior) {
             const normalizedIq = {
               ...iq,
-              quotationCode: iq.quotationCode || iq.quoteCode || iq.id,
+              quotationCode: iq.quotationCode || iq.quoteCode || iq.code || iq.id,
               firmName: iq.firmName || iq.designerFirm || iq.designerName || 'Interior Studio',
               architectName: iq.architectName || iq.designerName || 'Interior Designer',
               finalAmountPaise:
