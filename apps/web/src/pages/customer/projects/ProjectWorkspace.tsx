@@ -1500,6 +1500,31 @@ export const ProjectWorkspace: React.FC = () => {
                                     }
                                   }
                                 } catch {}
+                                try {
+                                  const rawPay = localStorage.getItem('ghardesign_customer_payments_v1') || localStorage.getItem('gd_financial_payments_v1');
+                                  const existingPays = rawPay ? JSON.parse(rawPay) : [];
+                                  const newPay = {
+                                    id: `pay-${Date.now()}`,
+                                    paymentCode: `GHR-PAY-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+                                    projectId: project.id,
+                                    projectTitle: project.title || 'Interior Design Project',
+                                    customerName: user?.name || (project as any).customerName || 'Customer',
+                                    customerPhone: user?.phone || (project as any).customerPhone || '',
+                                    purpose: 'MILESTONE_PAYMENT',
+                                    milestoneTitle: m.title,
+                                    method: 'ESCROW',
+                                    gatewayRef: `escrow_${Date.now()}`,
+                                    amountPaise: m.amountPaise || 0,
+                                    baseAmountPaise: Math.round((m.amountPaise || 0) / 1.18),
+                                    gstAmountPaise: (m.amountPaise || 0) - Math.round((m.amountPaise || 0) / 1.18),
+                                    status: 'ESCROW_CREDITED',
+                                    createdAt: new Date().toISOString(),
+                                  };
+                                  const nextPays = [newPay, ...(Array.isArray(existingPays) ? existingPays : [])];
+                                  localStorage.setItem('ghardesign_customer_payments_v1', JSON.stringify(nextPays));
+                                  localStorage.setItem('gd_financial_payments_v1', JSON.stringify(nextPays));
+                                  window.dispatchEvent(new Event('FINANCIAL_PAYMENTS_UPDATED'));
+                                } catch {}
                                 success(`Milestone approved! ${formatINR(m.amountPaise)} released via Escrow.`);
                                 return;
                               }
