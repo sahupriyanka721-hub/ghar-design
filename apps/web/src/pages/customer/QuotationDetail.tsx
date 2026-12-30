@@ -346,8 +346,28 @@ export const QuotationDetail: React.FC = () => {
         {/* Header Strip */}
         <div className="flex flex-col sm:flex-row justify-between gap-6 pb-6 border-b border-slate-200">
           <div>
-            <div className="text-xl font-bold font-display text-navy-950">{quotation.professional?.firmName}</div>
-            <div className="text-xs text-slate-500 mt-0.5">{quotation.professional?.qualifications}</div>
+            <div className="text-xl font-bold font-display text-navy-950">
+              {(() => {
+                const rawFirm = quotation.professional?.firmName || (quotation as any).firmName || '';
+                if (rawFirm && rawFirm !== 'Ar. Pooja Mehra') return rawFirm;
+                try {
+                  const asgns = JSON.parse(localStorage.getItem('gd_interior_assignments_v1') || '[]');
+                  const desList = JSON.parse(localStorage.getItem('gd_interior_designers_v1') || '[]');
+                  const qAny = quotation as any;
+                  const asgn = asgns.find((a: any) => a.id === qAny.assignmentId || a.requestId === qAny.requestId);
+                  const desId = qAny.designerId || asgn?.designerId || asgn?.assignedPartnerId;
+                  const des = desList.find((d: any) => d.id === desId);
+                  return des?.businessName || des?.firmName || asgn?.designerFirm || asgn?.designerName || des?.name || rawFirm || 'Design Partner';
+                } catch {
+                  return rawFirm || 'Design Partner';
+                }
+              })()}
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5">
+              {String((quotation as any).id || '').startsWith('quote-int-') || Boolean((quotation as any).designerId)
+                ? 'Interior Design Partner'
+                : quotation.professional?.qualifications}
+            </div>
             <div className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-2 font-semibold">
               <ShieldCheck className="w-3 h-3" /> Accredited GharDesign Associate
             </div>
@@ -384,7 +404,7 @@ export const QuotationDetail: React.FC = () => {
           <div className="flex items-center gap-2 self-start sm:self-center">
             <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
               <MapPin className="w-3.5 h-3.5 text-rose-500" />
-              <span>{(quotation as any).city || 'Indore, MP'}</span>
+              <span>{(quotation as any).projectAddress || (quotation as any).siteAddress || (quotation as any).city || '—'}</span>
             </span>
 
             <button
@@ -422,16 +442,20 @@ export const QuotationDetail: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(quotation.lineItems || []).map((item, idx) => {
+                {(quotation.lineItems || []).map((item: any, idx) => {
+                  const rawRate = Number(item.rate ?? item.unitRate ?? 0);
+                  const unitRatePaise = rawRate > 0 ? Math.round(rawRate * 100) : Number(item.unitPricePaise || 0);
                   const rowAmountPaise =
-                    Number(item.quantity || 0) * Number(item.unitPricePaise || 0) || Number(item.totalPaise || 0);
+                    Number(item.amount ?? item.lineTotal ?? 0) > 0
+                      ? Math.round(Number(item.amount ?? item.lineTotal) * 100)
+                      : Number(item.quantity || 0) * unitRatePaise || Number(item.totalPaise || 0);
                   return (
                     <tr key={idx} className="hover:bg-slate-50">
                       <td className="p-3 font-medium text-slate-800">{item.description}</td>
                       <td className="p-3 text-right text-slate-600">
                         {item.quantity} {item.unit}
                       </td>
-                      <td className="p-3 text-right text-slate-600">{formatINR(item.unitPricePaise)}</td>
+                      <td className="p-3 text-right text-slate-600">{formatINR(unitRatePaise)}</td>
                       <td className="p-3 text-right font-bold text-navy-950">{formatINR(rowAmountPaise)}</td>
                     </tr>
                   );
