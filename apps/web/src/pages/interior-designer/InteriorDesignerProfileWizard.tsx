@@ -590,8 +590,8 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
       return;
     }
     if (!bank.accountHolderName.trim() || !bank.accountNumber.trim() || !bank.ifscCode.trim()) {
-      error('Step H: Please provide complete bank details for escrow payouts');
-      setCurrentStep(8);
+      error('Step 6: Please provide complete bank details for escrow payouts');
+      setCurrentStep(6);
       return;
     }
     if (bank.confirmAccountNumber && bank.accountNumber !== bank.confirmAccountNumber) {
