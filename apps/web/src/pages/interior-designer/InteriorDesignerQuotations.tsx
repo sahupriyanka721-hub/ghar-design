@@ -52,6 +52,7 @@ import {
   getInteriorAssignments,
   getInteriorAssignmentById,
   acceptInteriorAssignment,
+  saveInteriorAssignment,
   declineInteriorAssignment,
   requestAssignmentClarification,
   InteriorDesignerAssignment,
@@ -484,7 +485,15 @@ export const InteriorDesignerQuotations: React.FC = () => {
   // Assignment Responses
   const handleAcceptAssignment = (asgn: InteriorDesignerAssignment) => {
     try {
-      acceptInteriorAssignment(asgn.id);
+      try {
+        acceptInteriorAssignment(asgn.id);
+      } catch {
+        saveInteriorAssignment({
+          ...asgn,
+          status: 'ACCEPTED_BY_DESIGNER',
+          respondedAt: new Date().toISOString(),
+        });
+      }
       success(`Assignment ${asgn.assignmentCode} accepted!`);
       loadData();
     } catch (e: any) {
