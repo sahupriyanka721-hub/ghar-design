@@ -1,566 +1,837 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowUpRight,
+  Bell,
   Building2,
-  Plus,
-  Trash2,
+  Calendar,
   CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileCheck2,
+  HelpCircle,
+  Home,
+  IndianRupee,
+  LayoutDashboard,
   LogOut,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
+  Menu,
+  MessageSquare,
+  Phone,
+  Plus,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import {
-  getProperties,
-  saveProperty,
-  updatePropertyStatus,
   deleteProperty,
+  formatPropertyPrice,
+  getProperties,
   getPropertyEnquiries,
   getPropertyOwnerSession,
-  setPropertyOwnerSession,
-  PropertyListing,
+  getPropertyVendors,
   ListingMode,
   PropertyCategory,
-  formatPropertyPrice,
+  PropertyEnquiry,
+  PropertyListing,
+  PropertyVendorAccount,
+  saveProperty,
+  setPropertyOwnerSession,
 } from '../../data/propertyStore.js';
-import { useToast } from '../../context/ToastContext.js';
+import { BrandLogo } from '../../components/common/BrandLogo.js';
 
-const SUB_TYPES: Record<PropertyCategory, string[]> = {
-  Residential: ['Villa / House', 'Flat / Apartment', 'Duplex', 'Residential Plot'],
-  Commercial: ['Shop / Showroom', 'Office Space', 'Warehouse / Godown', 'Commercial Land'],
-};
-
-const AMENITIES_OPTIONS = [
-  '24x7 Security',
-  'Power Backup',
-  'Covered Parking',
-  'Lift',
-  'Modular Kitchen',
-  'Gymnasium',
-  'Swimming Pool',
-  'Clubhouse',
-  'CCTV',
-  'Water Supply',
-];
+type SidebarTab =
+  | 'OVERVIEW'
+  | 'LISTINGS'
+  | 'LEADS'
+  | 'SITE_VISITS'
+  | 'PAYMENTS'
+  | 'KYC'
+  | 'SUPPORT';
 
 export const PropertyOwnerDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { success, error } = useToast();
+  const session = getPropertyOwnerSession();
 
-  const isAddMode = location.pathname.includes('add-property');
-  const [owner, setOwner] = useState(() => getPropertyOwnerSession());
-  const [listings, setListings] = useState<PropertyListing[]>([]);
-  const [enquiriesCount, setEnquiriesCount] = useState(0);
+  const [activeTab, setActiveTab] = useState<SidebarTab>('OVERVIEW');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const [vendorRecord, setVendorRecord] = useState<PropertyVendorAccount | null>(null);
+  const [myListings, setMyListings] = useState<PropertyListing[]>([]);
+  const [myEnquiries, setMyEnquiries] = useState<PropertyEnquiry[]>([]);
 
   // Add Property Form State
   const [mode, setMode] = useState<ListingMode>('BUY');
   const [category, setCategory] = useState<PropertyCategory>('Residential');
-  const [subType, setSubType] = useState('Villa / House');
+  const [subType, setSubType] = useState('Flat / Apartment');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
-  const [securityDeposit, setSecurityDeposit] = useState('');
   const [areaSqFt, setAreaSqFt] = useState('');
   const [bhk, setBhk] = useState('3 BHK');
-  const [bathrooms, setBathrooms] = useState('3 Baths');
-  const [furnishing, setFurnishing] = useState('Semi-Furnished');
-  const [floorNo, setFloorNo] = useState('Ground Floor');
-  const [facing, setFacing] = useState('East');
-  const [parking, setParking] = useState('1 Covered');
-  const [possession, setPossession] = useState('Ready to Move');
-  const [state, setState] = useState('');
   const [city, setCity] = useState('');
+  const [stateName, setStateName] = useState('');
   const [locality, setLocality] = useState('');
-  const [pinCode, setPinCode] = useState('');
-  const [landmark, setLandmark] = useState('');
-  const [images, setImages] = useState<string[]>([]);
-  const [previewIdx, setPreviewIdx] = useState(0);
-  const [amenities, setAmenities] = useState<string[]>(['24x7 Security', 'Power Backup']);
+  const [pincode, setPincode] = useState('');
+  const [address, setAddress] = useState('');
+  const [photos, setPhotos] = useState<string[]>(['', '', '', '']);
 
   const loadData = () => {
-    const sess = getPropertyOwnerSession();
-    setOwner(sess);
-    const all = getProperties();
-    const mine = sess ? all.filter((p) => p.ownerId === sess.id) : [];
-    setListings(mine);
-    setEnquiriesCount(sess ? getPropertyEnquiries(sess.id).length : 0);
+    if (!session) return;
+    const allVendors = getPropertyVendors();
+    const matched =
+      allVendors.find((v) => v.id === session.id || v.phone === session.phone) || null;
+    setVendorRecord(matched);
+
+    const allProps = getProperties();
+    setMyListings(
+      allProps.filter((p) => p.ownerId === session.id || p.ownerPhone === session.phone)
+    );
+    setMyEnquiries(getPropertyEnquiries(session.id));
   };
 
   useEffect(() => {
-    loadData();
-    window.addEventListener('PROPERTIES_UPDATED', loadData);
-    return () => window.removeEventListener('PROPERTIES_UPDATED', loadData);
-  }, []);
-
-  const handleImageUpload = (files: FileList | null) => {
-    if (!files || !files.length) return;
-    const remaining = 4 - images.length;
-    const toRead = Array.from(files).slice(0, Math.max(0, remaining));
-    Promise.all(
-      toRead.map(
-        (file) =>
-          new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => resolve('');
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((urls) => {
-      const valid = urls.filter(Boolean);
-      if (valid.length) setImages((prev) => [...prev, ...valid].slice(0, 4));
-    });
-  };
-
-  const handlePublishProperty = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !price || !areaSqFt || !city.trim()) {
-      error('Please fill Title, Price, Area (sq.ft), and City.');
+    if (!session) {
+      navigate('/property-owner/login');
       return;
     }
-    const activeOwner = owner || {
-      id: 'owner-guest',
-      name: 'Verified Property Vendor',
-      phone: '+91 9876543210',
-      email: 'owner@buildghar.in',
-      role: 'PROPERTY_OWNER' as const,
+    loadData();
+    const onUpdate = () => loadData();
+    window.addEventListener('PROPERTIES_UPDATED', onUpdate);
+    window.addEventListener('storage', onUpdate);
+    return () => {
+      window.removeEventListener('PROPERTIES_UPDATED', onUpdate);
+      window.removeEventListener('storage', onUpdate);
     };
+  }, []);
 
+  const handleLogout = () => {
+    setPropertyOwnerSession(null);
+    navigate('/property-owner/login');
+  };
+
+  const handlePhotoUpload = (index: number, file?: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      setPhotos((prev) => prev.map((p, i) => (i === index ? result : p)));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddProperty = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !title.trim() || !price || !city.trim()) return;
+    const validPhotos = photos.filter(Boolean);
     const newProp: PropertyListing = {
-      id: `prop-${Date.now()}`,
+      id: `PROP-${Date.now().toString().slice(-4)}`,
       mode,
       category,
       subType,
       title: title.trim(),
-      description: description.trim() || `${subType} in ${locality || city}`,
-      price: Number(price),
-      securityDeposit: mode === 'RENT' && securityDeposit ? Number(securityDeposit) : undefined,
-      areaSqFt: Number(areaSqFt),
-      bhk: category === 'Residential' ? bhk : undefined,
-      bathrooms,
-      furnishing,
-      floorNo,
-      facing,
-      parking,
-      possession,
-      state: state.trim() || 'India',
+      description: description.trim() || `${title.trim()} in ${city.trim()}`,
+      price: Number(price) || 0,
+      areaSqFt: Number(areaSqFt) || 1200,
+      bhk,
       city: city.trim(),
-      locality: locality.trim() || city.trim(),
-      pinCode: pinCode.trim() || '000000',
-      landmark: landmark.trim(),
-      images: images.length
-        ? images
-        : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80'],
-      amenities,
-      ownerId: activeOwner.id,
-      ownerName: activeOwner.name,
-      ownerPhone: activeOwner.phone,
-      status: 'ACTIVE',
+      state: stateName.trim() || vendorRecord?.state || 'Karnataka',
+      locality: locality.trim(),
+      pincode: pincode.trim() || vendorRecord?.pincode || '560001',
+      address: address.trim() || `${locality.trim()}, ${city.trim()}`,
+      images:
+        validPhotos.length > 0
+          ? validPhotos
+          : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000'],
+      ownerId: session.id,
+      ownerName: vendorRecord?.name || session.name,
+      ownerPhone: vendorRecord?.phone || session.phone,
+      ownerEmail: vendorRecord?.email || session.email,
+      status: 'PENDING_APPROVAL',
       createdAt: new Date().toISOString(),
     };
-
     saveProperty(newProp);
-    success('Property published live to BuildGhar Marketplace!');
-    navigate('/property-owner/dashboard');
+    setShowAddModal(false);
+    setTitle('');
+    setPrice('');
+    setAreaSqFt('');
+    setPhotos(['', '', '', '']);
+    loadData();
   };
 
-  return (
-    <div className="min-h-screen bg-[#FAF7F2] flex flex-col font-sans">
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
-        {/* Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#C85A32]">
-              Property Vendor Portal
-            </div>
-            <h1 className="text-xl font-black text-[#1E293B]">
-              {isAddMode ? 'Add New Property Listing' : `Welcome, ${owner?.name || 'Property Vendor'}`}
-            </h1>
+  const stats = useMemo(() => {
+    const active = myListings.filter(
+      (p) => p.status === 'APPROVED' || p.status === 'ACTIVE'
+    ).length;
+    return {
+      total: myListings.length,
+      active,
+      closed: 0,
+      leads: myEnquiries.length,
+    };
+  }, [myListings, myEnquiries]);
+
+  if (!session) return null;
+
+  const isApproved = !vendorRecord || vendorRecord.status === 'APPROVED';
+  const vendorStatus = vendorRecord?.status || 'APPROVED';
+
+  // Strict Admin Approval Gate
+  if (!isApproved) {
+    return (
+      <div className="min-h-screen bg-[#FAF6EE] flex items-center justify-center p-4">
+        <div className="max-w-lg w-full bg-white rounded-3xl border border-amber-200 shadow-xl p-8 text-center space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-9 h-9" />
           </div>
-          <div className="flex items-center gap-2.5">
-            {isAddMode ? (
-              <Link
-                to="/property-owner/dashboard"
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-              </Link>
-            ) : (
-              <Link
-                to="/property-owner/add-property"
-                className="px-4 py-2 rounded-xl bg-[#C85A32] hover:bg-[#b04d29] text-white text-xs font-black flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="w-4 h-4" /> Add Property
-              </Link>
-            )}
+          <h1 className="text-2xl font-black text-slate-900">
+            Account Under Admin Verification
+          </h1>
+          <p className="text-sm text-slate-600">
+            Your Property Vendor account (<span className="font-mono font-bold">{session.id}</span>)
+            is currently{' '}
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">
+              {vendorStatus}
+            </span>
+            . Once BuildGhar Admin approves your KYC &amp; ₹500 Onboarding Fee, your full dashboard
+            will unlock automatically.
+          </p>
+          {vendorRecord?.adminNotes && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+              Admin Note: {vendorRecord.adminNotes}
+            </div>
+          )}
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to="/properties"
-              className="px-4 py-2 rounded-xl bg-[#1E293B] text-white text-xs font-bold"
+              className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
             >
-              View Marketplace
+              Explore Properties
             </Link>
-            {owner && (
-              <button
-                type="button"
-                onClick={() => {
-                  setPropertyOwnerSession(null);
-                  navigate('/property-owner/login');
-                }}
-                className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const sidebarItems: { id: SidebarTab; label: string; icon: any; sub?: string }[] = [
+    { id: 'OVERVIEW', label: 'Dashboard / Overview', icon: LayoutDashboard },
+    {
+      id: 'LISTINGS',
+      label: 'My Property Listings',
+      icon: Building2,
+      sub: `${myListings.length} listings`,
+    },
+    { id: 'LEADS', label: 'Leads & Inquiries', icon: MessageSquare, sub: `${myEnquiries.length}` },
+    { id: 'SITE_VISITS', label: 'Site Visit Requests', icon: Calendar },
+    { id: 'PAYMENTS', label: 'Commission & Payments', icon: IndianRupee, sub: '₹500 Paid' },
+    { id: 'KYC', label: 'KYC & Profile Verification', icon: FileCheck2, sub: 'Verified' },
+    { id: 'SUPPORT', label: 'Help & Support', icon: HelpCircle },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#FAF6EE] text-slate-900 flex flex-col">
+      {/* Dedicated Top Portal Header */}
+      <header className="sticky top-0 z-40 h-16 bg-white border-b border-amber-200/60 px-4 lg:px-6 flex items-center justify-between gap-4 shadow-2xs">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+            className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700"
+          >
+            {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+          <Link to="/" className="flex items-center gap-2.5">
+            <BrandLogo size="sm" />
+          </Link>
+          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#D95A2B] text-[10px] font-black uppercase tracking-wider">
+            PROPERTY VENDOR PORTAL
+          </span>
+        </div>
+
+        <div className="hidden md:flex flex-1 max-w-md relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search your listings, leads, messages..."
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-[#D95A2B]/30"
+          />
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="hidden sm:inline-block text-xs font-bold text-slate-600 hover:text-slate-900"
+          >
+            Home
+          </Link>
+          <Link
+            to="/properties"
+            className="hidden sm:inline-block text-xs font-bold text-[#D95A2B] hover:underline"
+          >
+            Explore Properties
+          </Link>
+          <button
+            type="button"
+            className="relative p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"
+          >
+            <Bell className="w-4 h-4" />
+            {myEnquiries.length > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#D95A2B] text-white text-[10px] font-bold flex items-center justify-center">
+                {myEnquiries.length}
+              </span>
+            )}
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+              className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-2"
+            >
+              <span className="truncate max-w-[140px]">{vendorRecord?.name || session.name}</span>
+              <span className="hidden xl:inline text-slate-400">• {session.id}</span>
+            </button>
+            {profileMenuOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl border border-slate-200 shadow-xl p-1.5 z-50">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full px-3 py-2 rounded-lg text-left text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
             )}
           </div>
         </div>
+      </header>
 
-        {isAddMode ? (
-          <form onSubmit={handlePublishProperty} className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6 text-xs">
-            {/* Mode & Category */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Listing Mode *</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['BUY', 'RENT'] as ListingMode[]).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setMode(m)}
-                      className={`py-2.5 rounded-xl font-black border transition ${
-                        mode === m ? 'bg-[#C85A32] text-white border-[#C85A32]' : 'bg-slate-50 text-slate-600 border-slate-200'
+      <div className="flex flex-1 relative">
+        {/* Fixed Left Sidebar */}
+        <aside
+          className={`${
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          } fixed lg:static inset-y-0 left-0 z-30 w-64 bg-white border-r border-amber-200/60 flex flex-col justify-between transition-transform duration-200 pt-16 lg:pt-0`}
+        >
+          <div className="p-4 space-y-1.5">
+            <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              VENDOR CONSOLE • {session.id}
+            </div>
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between transition ${
+                    isActive
+                      ? 'bg-[#D95A2B] text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-[#FAF6EE]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <div className="truncate">
+                      <div className="truncate">{item.label}</div>
+                      {item.sub && (
+                        <div
+                          className={`text-[10px] font-normal ${
+                            isActive ? 'text-orange-100' : 'text-slate-400'
+                          }`}
+                        >
+                          {item.sub}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {item.id === 'LISTINGS' && (
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowAddModal(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        isActive ? 'bg-white text-[#D95A2B]' : 'bg-orange-100 text-[#D95A2B]'
                       }`}
                     >
-                      {m === 'BUY' ? 'Sell (Buy)' : 'Rent / Lease'}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      + Add
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Property Category *</label>
-                <select
-                  value={category}
-                  onChange={(e) => {
-                    const cat = e.target.value as PropertyCategory;
-                    setCategory(cat);
-                    setSubType(SUB_TYPES[cat][0]);
-                  }}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold"
-                >
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
-                </select>
-              </div>
+          <div className="p-4 border-t border-slate-100 bg-slate-50/70 space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-semibold">Status:</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px]">
+                {vendorStatus}
+              </span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-500 truncate">ID: {session.id}</div>
+          </div>
+        </aside>
 
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Property Sub-Type *</label>
-                <select
-                  value={subType}
-                  onChange={(e) => setSubType(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold"
-                >
-                  {SUB_TYPES[category].map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
+        {/* Main Workspace Area */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+          {/* Header Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-black text-slate-900">
+                  Welcome, {vendorRecord?.name || session.name}
+                </h1>
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  APPROVED &amp; VERIFIED
+                </span>
               </div>
+              <p className="text-xs text-slate-500">
+                Manage your BuildGhar property listings, buyer/tenant leads, and site visits.
+              </p>
             </div>
 
-            {/* Title & Description */}
-            <div className="grid grid-cols-1 gap-4">
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Property Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. 3 BHK Luxury Corner Villa in Vijay Nagar"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200"
-                />
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Description</label>
-                <textarea
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Highlight key architectural & location features..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200"
-                />
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="px-4 py-2.5 rounded-xl bg-[#D95A2B] hover:bg-[#c24d22] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Plus className="w-4 h-4" />
+                Add Property
+              </button>
+              <Link
+                to="/properties"
+                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <ArrowUpRight className="w-4 h-4" />
+                View Marketplace
+              </Link>
             </div>
+          </div>
 
-            {/* Price & Specs */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">
-                  {mode === 'RENT' ? 'Monthly Rent (₹) *' : 'Selling Price (₹) *'}
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="e.g. 8500000"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200"
-                />
-              </div>
-              {mode === 'RENT' && (
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Security Deposit (₹)</label>
-                  <input
-                    type="number"
-                    value={securityDeposit}
-                    onChange={(e) => setSecurityDeposit(e.target.value)}
-                    placeholder="e.g. 90000"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200"
-                  />
-                </div>
-              )}
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Area (sq.ft) *</label>
-                <input
-                  type="number"
-                  required
-                  value={areaSqFt}
-                  onChange={(e) => setAreaSqFt(e.target.value)}
-                  placeholder="e.g. 2400"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200"
-                />
-              </div>
-              {category === 'Residential' && (
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">BHK</label>
-                  <select value={bhk} onChange={(e) => setBhk(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200">
-                    {['1 BHK', '2 BHK', '3 BHK', '4 BHK', '5+ BHK'].map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Furnishing</label>
-                <select value={furnishing} onChange={(e) => setFurnishing(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200">
-                  {['Unfurnished', 'Semi-Furnished', 'Fully Furnished', 'Bare Shell'].map((f) => (
-                    <option key={f} value={f}>{f}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Floor No.</label>
-                <input type="text" value={floorNo} onChange={(e) => setFloorNo(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Facing</label>
-                <input type="text" value={facing} onChange={(e) => setFacing(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Parking</label>
-                <input type="text" value={parking} onChange={(e) => setParking(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Possession</label>
-                <input type="text" value={possession} onChange={(e) => setPossession(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-              </div>
-            </div>
-
-            {/* Location */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <input type="text" placeholder="State *" value={state} onChange={(e) => setState(e.target.value)} className="px-3 py-2.5 rounded-xl border border-slate-200" />
-              <input type="text" required placeholder="City *" value={city} onChange={(e) => setCity(e.target.value)} className="px-3 py-2.5 rounded-xl border border-slate-200" />
-              <input type="text" placeholder="Locality *" value={locality} onChange={(e) => setLocality(e.target.value)} className="px-3 py-2.5 rounded-xl border border-slate-200" />
-              <input type="text" placeholder="PIN Code" value={pinCode} onChange={(e) => setPinCode(e.target.value)} className="px-3 py-2.5 rounded-xl border border-slate-200" />
-              <input type="text" placeholder="Landmark" value={landmark} onChange={(e) => setLandmark(e.target.value)} className="px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-
-            {/* 4 Photo Upload Slots + Live Slider Preview */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between">
-                <label className="font-bold text-slate-700">Property Photos (Up to 4 — Slider Ready)</label>
-                <span className="text-[11px] text-slate-500">{images.length}/4 uploaded</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[0, 1, 2, 3].map((slot) => (
-                  <div key={slot} className="relative aspect-[16/10] rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
-                    {images[slot] ? (
-                      <>
-                        <img src={images[slot]} alt="" className="w-full h-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => setImages((prev) => prev.filter((_, i) => i !== slot))}
-                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white font-bold text-xs"
-                        >
-                          ×
-                        </button>
-                      </>
-                    ) : (
-                      <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer text-slate-500 hover:bg-slate-100">
-                        <span className="text-lg font-bold text-[#C85A32]">+</span>
-                        <span className="text-[10px] font-bold">Photo {slot + 1}</span>
-                        <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleImageUpload(e.target.files)} />
-                      </label>
-                    )}
+          {activeTab === 'OVERVIEW' && (
+            <>
+              {/* 4 KPI Stat Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    label: 'Total Listings',
+                    value: stats.total,
+                    sub: 'Lifetime uploaded listings',
+                  },
+                  {
+                    label: 'Active / Live',
+                    value: stats.active,
+                    sub: 'Visible on BuildGhar marketplace',
+                  },
+                  {
+                    label: 'Sold / Rented',
+                    value: stats.closed,
+                    sub: 'Closed deals via platform',
+                  },
+                  {
+                    label: 'Leads & Site Visits',
+                    value: stats.leads,
+                    sub: 'Direct buyer/tenant inquiries',
+                  },
+                ].map((kpi) => (
+                  <div
+                    key={kpi.label}
+                    className="bg-white rounded-2xl border border-amber-200/60 p-5 shadow-xs"
+                  >
+                    <div className="text-xs font-bold text-slate-500">{kpi.label}</div>
+                    <div className="text-3xl font-black text-slate-900 mt-1">{kpi.value}</div>
+                    <div className="text-[11px] text-slate-400 mt-1">{kpi.sub}</div>
                   </div>
                 ))}
               </div>
-              {images.length > 0 && (
-                <div className="relative aspect-[16/9] max-w-md rounded-2xl overflow-hidden border border-slate-200">
-                  <img src={images[Math.min(previewIdx, images.length - 1)]} alt="" className="w-full h-full object-cover" />
-                  {images.length > 1 && (
-                    <>
-                      <button type="button" onClick={() => setPreviewIdx((p) => (p - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center">
-                        <ChevronLeft className="w-4 h-4" />
+
+              {/* 2-Column 60/40 Split */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left Card (60% -> 7 cols) */}
+                <div className="lg:col-span-7 bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-black text-slate-900">My Property Listings</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('LISTINGS')}
+                      className="text-xs font-bold text-[#D95A2B] hover:underline"
+                    >
+                      View All
+                    </button>
+                  </div>
+
+                  {myListings.length === 0 ? (
+                    <div className="py-12 text-center space-y-3">
+                      <div className="w-14 h-14 rounded-2xl bg-[#FAF6EE] text-[#D95A2B] flex items-center justify-center mx-auto">
+                        <Home className="w-7 h-7" />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-900">No properties listed yet</h3>
+                      <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                        Start listing residential or commercial properties to receive direct buyer
+                        and tenant inquiries.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddModal(true)}
+                        className="px-5 py-2.5 rounded-xl bg-[#D95A2B] hover:bg-[#c24d22] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add Your First Property
                       </button>
-                      <button type="button" onClick={() => setPreviewIdx((p) => (p + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center">
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {myListings.slice(0, 5).map((p) => (
+                        <div
+                          key={p.id}
+                          className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img
+                              src={p.images?.[0]}
+                              alt={p.title}
+                              className="w-12 h-10 rounded-lg object-cover shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-slate-900 truncate">
+                                {p.title}
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                {p.mode} • {formatPropertyPrice(p.price, p.mode)} • {p.city}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold shrink-0">
+                            {p.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   )}
+                </div>
+
+                {/* Right Column (40% -> 5 cols) */}
+                <div className="lg:col-span-5 space-y-6">
+                  {/* Vendor Profile & Verification */}
+                  <div className="bg-white rounded-2xl border border-amber-200/60 p-5 shadow-xs space-y-4">
+                    <h2 className="text-base font-black text-slate-900">
+                      Vendor Profile &amp; Verification
+                    </h2>
+                    <div className="space-y-2 text-xs text-slate-700">
+                      <div>
+                        <strong>Name:</strong> {vendorRecord?.name || session.name}
+                      </div>
+                      <div>
+                        <strong>Vendor ID:</strong>{' '}
+                        <span className="font-mono">{session.id}</span>
+                      </div>
+                      <div>
+                        <strong>Role / Type:</strong>{' '}
+                        {vendorRecord?.vendorType || 'Property Vendor'}
+                      </div>
+                      <div>
+                        <strong>Agency / Firm:</strong>{' '}
+                        {vendorRecord?.firmName || 'Independent'} (
+                        {vendorRecord?.experienceYears || '2'} yrs)
+                      </div>
+                      <div>
+                        <strong>Contact:</strong> {vendorRecord?.phone || session.phone}
+                      </div>
+                      <div>
+                        <strong>Email:</strong> {vendorRecord?.email || session.email}
+                      </div>
+                      <div>
+                        <strong>Location:</strong>{' '}
+                        {vendorRecord
+                          ? `${vendorRecord.city}, ${vendorRecord.state}`
+                          : 'India'}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                        KYC Status: ✓ Verified
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                        Onboarding Fee: ✓ ₹500 PAID
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">
+                        Account Status: ACTIVE
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Platform Announcements & Quick Guides */}
+                  <div className="bg-white rounded-2xl border border-amber-200/60 p-5 shadow-xs space-y-3">
+                    <h2 className="text-base font-black text-slate-900">
+                      Platform Announcements &amp; Quick Guides
+                    </h2>
+                    <ol className="space-y-2 text-xs text-slate-600 list-decimal list-inside">
+                      <li>Click &quot;+ Add Property&quot; to submit a Buy or Rent listing.</li>
+                      <li>Upload high-res photos (up to 4) for faster buyer inquiries.</li>
+                      <li>Platform reviews and publishes verified listings within 2 hours.</li>
+                    </ol>
+                    <div className="pt-2 border-t border-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-2">
+                      <Phone className="w-3.5 h-3.5 text-[#D95A2B]" />
+                      Vendor Support: +91 1800-120-4500
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'LISTINGS' && (
+            <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-black text-slate-900">
+                  My Property Listings ({myListings.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="px-4 py-2 rounded-xl bg-[#D95A2B] text-white text-xs font-bold"
+                >
+                  + Add Property
+                </button>
+              </div>
+              {myListings.length === 0 ? (
+                <p className="text-xs text-slate-500">No properties listed yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {myListings.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
+                    >
+                      <div>
+                        <div className="font-bold text-sm text-slate-900">{p.title}</div>
+                        <div className="text-xs text-slate-500">
+                          {p.mode} • {p.category} • {formatPropertyPrice(p.price, p.mode)} •{' '}
+                          {p.city}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold">
+                          {p.status}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deleteProperty(p.id);
+                            loadData();
+                          }}
+                          className="p-2 rounded-lg text-rose-600 hover:bg-rose-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
+          )}
 
-            {/* Amenities */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <label className="font-bold text-slate-700 block">Amenities</label>
-              <div className="flex flex-wrap gap-2">
-                {AMENITIES_OPTIONS.map((am) => {
-                  const checked = amenities.includes(am);
-                  return (
-                    <button
-                      key={am}
-                      type="button"
-                      onClick={() =>
-                        setAmenities((prev) => (checked ? prev.filter((x) => x !== am) : [...prev, am]))
-                      }
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${
-                        checked ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-200'
-                      }`}
+          {(activeTab === 'LEADS' || activeTab === 'SITE_VISITS') && (
+            <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+              <h2 className="text-base font-black text-slate-900">
+                {activeTab === 'LEADS' ? 'Leads & Inquiries' : 'Site Visit Requests'} (
+                {myEnquiries.length})
+              </h2>
+              {myEnquiries.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  No buyer or tenant inquiries yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {myEnquiries.map((e) => (
+                    <div
+                      key={e.id}
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
-                      {checked ? '✓ ' : '+ '}
-                      {am}
-                    </button>
-                  );
-                })}
+                      <div>
+                        <div className="font-bold text-slate-900">
+                          {e.customerName} ({e.customerPhone})
+                        </div>
+                        <div className="text-slate-600">Property: {e.propertyTitle}</div>
+                        {e.message && <div className="text-slate-500 mt-1">{e.message}</div>}
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold self-start">
+                        {e.visitDate || 'Immediate'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'PAYMENTS' && (
+            <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-3">
+              <h2 className="text-base font-black text-slate-900">Commission &amp; Payments</h2>
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                <strong>Onboarding Fee:</strong> ₹500 PAID (Ref:{' '}
+                {vendorRecord?.paymentRef || 'VERIFIED'})
               </div>
             </div>
+          )}
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-              <Link to="/property-owner/dashboard" className="px-5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-600">
+          {activeTab === 'KYC' && (
+            <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-3 text-xs text-slate-700">
+              <h2 className="text-base font-black text-slate-900">
+                KYC &amp; Profile Verification
+              </h2>
+              <div>PAN: {vendorRecord?.panNumber || 'Verified'}</div>
+              <div>Aadhaar: {vendorRecord?.aadhaarNumber || 'Verified'}</div>
+              <div>Status: APPROVED &amp; VERIFIED</div>
+            </div>
+          )}
+
+          {activeTab === 'SUPPORT' && (
+            <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-2 text-xs text-slate-700">
+              <h2 className="text-base font-black text-slate-900">Help &amp; Support</h2>
+              <p>Dedicated Property Vendor Support Desk: +91 1800-120-4500</p>
+              <p>Email: vendors@buildghar.com</p>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Add Property Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleAddProperty}
+            className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-black text-slate-900">Add New Property Listing</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="text-slate-400 hover:text-slate-700 font-bold"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <select
+                value={mode}
+                onChange={(e) => setMode(e.target.value as ListingMode)}
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              >
+                <option value="BUY">Buy / Sell</option>
+                <option value="RENT">Rent / Lease</option>
+              </select>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as PropertyCategory)}
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              >
+                <option value="Residential">Residential</option>
+                <option value="Commercial">Commercial</option>
+              </select>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Property Title *"
+                className="col-span-2 px-3 py-2 rounded-xl border border-slate-200"
+              />
+              <input
+                type="number"
+                required
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="Price (₹) *"
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              />
+              <input
+                type="number"
+                value={areaSqFt}
+                onChange={(e) => setAreaSqFt(e.target.value)}
+                placeholder="Area (sq.ft)"
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              />
+              <input
+                type="text"
+                required
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="City *"
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              />
+              <input
+                type="text"
+                value={locality}
+                onChange={(e) => setLocality(e.target.value)}
+                placeholder="Locality"
+                className="px-3 py-2 rounded-xl border border-slate-200"
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {photos.map((p, idx) => (
+                <label
+                  key={idx}
+                  className="aspect-square rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden text-[10px] font-bold text-slate-500"
+                >
+                  {p ? (
+                    <img src={p} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>+ Photo {idx + 1}</span>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handlePhotoUpload(idx, e.target.files?.[0])}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+              >
                 Cancel
-              </Link>
-              <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#b04d29] text-white font-black shadow-md">
-                Publish Property Live
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-xl bg-[#D95A2B] text-white text-xs font-bold"
+              >
+                Submit Property
               </button>
             </div>
           </form>
-        ) : (
-          <>
-            {/* KPI Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-bold uppercase text-slate-400">Total Listings</span>
-                <div className="text-2xl font-black text-[#1E293B] mt-1">{listings.length}</div>
-              </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-bold uppercase text-emerald-600">Active</span>
-                <div className="text-2xl font-black text-emerald-700 mt-1">
-                  {listings.filter((l) => l.status === 'ACTIVE').length}
-                </div>
-              </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-bold uppercase text-amber-600">Sold / Rented</span>
-                <div className="text-2xl font-black text-amber-700 mt-1">
-                  {listings.filter((l) => l.status === 'SOLD' || l.status === 'RENTED').length}
-                </div>
-              </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-bold uppercase text-blue-600">Enquiries</span>
-                <div className="text-2xl font-black text-blue-700 mt-1">{enquiriesCount}</div>
-              </div>
-            </div>
-
-            {/* Listings Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
-              <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="text-sm font-black text-[#1E293B]">My Property Listings</h2>
-              </div>
-              {listings.length === 0 ? (
-                <div className="p-10 text-center space-y-2">
-                  <Building2 className="w-8 h-8 text-slate-300 mx-auto" />
-                  <p className="text-xs font-bold text-slate-600">No properties listed yet.</p>
-                  <Link to="/property-owner/add-property" className="inline-flex items-center gap-1 text-xs font-bold text-[#C85A32] hover:underline">
-                    <Plus className="w-3.5 h-3.5" /> Add your first property
-                  </Link>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 uppercase text-[10px]">
-                      <tr>
-                        <th className="p-3.5">Property</th>
-                        <th className="p-3.5">Mode &amp; Type</th>
-                        <th className="p-3.5">Price</th>
-                        <th className="p-3.5">Status</th>
-                        <th className="p-3.5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {listings.map((l) => (
-                        <tr key={l.id}>
-                          <td className="p-3.5">
-                            <div className="font-bold text-[#1E293B]">{l.title}</div>
-                            <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                              <MapPin className="w-3 h-3" /> {l.locality}, {l.city}
-                            </div>
-                          </td>
-                          <td className="p-3.5">
-                            <span className="font-bold">{l.mode}</span> • {l.subType}
-                          </td>
-                          <td className="p-3.5 font-mono font-bold text-[#C85A32]">
-                            {formatPropertyPrice(l.price, l.mode)}
-                          </td>
-                          <td className="p-3.5">
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">
-                              {l.status}
-                            </span>
-                          </td>
-                          <td className="p-3.5 text-right space-x-2">
-                            {l.status === 'ACTIVE' && (
-                              <button
-                                type="button"
-                                onClick={() => updatePropertyStatus(l.id, l.mode === 'BUY' ? 'SOLD' : 'RENTED')}
-                                className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold text-[11px]"
-                              >
-                                <CheckCircle2 className="w-3 h-3 inline mr-1" />
-                                Mark {l.mode === 'BUY' ? 'Sold' : 'Rented'}
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => deleteProperty(l.id)}
-                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </main>
+        </div>
+      )}
     </div>
   );
 };

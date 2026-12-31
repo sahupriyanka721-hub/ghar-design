@@ -260,13 +260,15 @@ export const App: React.FC = () => {
           <Route path="/property-owner/login" element={<PropertyOwnerAuth initialMode="LOGIN" />} />
           <Route path="/property-owner/register" element={<PropertyOwnerAuth initialMode="REGISTER" />} />
           <Route path="/property-vendor/register" element={<PropertyOwnerAuth initialMode="REGISTER" />} />
-          <Route path="/property-owner/dashboard" element={<PropertyOwnerDashboard />} />
-          <Route path="/property-owner/add-property" element={<PropertyOwnerDashboard />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/cancellation-refund" element={<RefundPolicy />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
         </Route>
+
+        <Route path="/property-owner/dashboard" element={<PropertyOwnerDashboard />} />
+        <Route path="/property-owner/add-property" element={<PropertyOwnerDashboard />} />
+        <Route path="/property-vendor/dashboard" element={<PropertyOwnerDashboard />} />
 
         {/* Customer Panel Dashboard (Sections 3 to 12) */}
         <Route path="/dashboard" element={<DashboardLayout />}>
