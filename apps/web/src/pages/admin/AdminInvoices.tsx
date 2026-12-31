@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { PropertyCommissionTransactionsCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { formatINR, formatDate } from '../../lib/utils.js';
 import { useToast } from '../../context/ToastContext.js';
 import { Badge } from '../../components/common/Badge.js';
@@ -1488,6 +1489,7 @@ export const AdminInvoices: React.FC = () => {
           </div>
         </div>
       )}
+      <PropertyCommissionTransactionsCard title="Property Commission & Listing Fee Invoices" />
     </div>
   );
 };

@@ -23,7 +23,9 @@ import {
   deleteProperty,
   formatPropertyPrice,
   getProperties,
+  getPropertyCommissionRules,
   PropertyListing,
+  pushPropertyNotification,
   updatePropertyStatus,
 } from '../../data/propertyStore.js';
 import { appendAuditTrailEntry } from '../../data/auditTrailStore.js';
@@ -80,10 +82,11 @@ export const AdminPropertyReview: React.FC = () => {
       ? property.images
       : ['https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000'];
 
+  const rules = getPropertyCommissionRules();
   const estimatedCommission =
     property.mode === 'RENT'
-      ? Math.round(property.price * 0.5)
-      : Math.round(property.price * 0.01);
+      ? Math.round(property.price * rules.rentCommissionMonths)
+      : Math.round((property.price * rules.buyCommissionPercent) / 100);
 
   const handleStatusUpdate = (
     status: 'APPROVED' | 'CHANGES_REQUESTED' | 'REJECTED',
@@ -149,6 +152,13 @@ export const AdminPropertyReview: React.FC = () => {
         details: `Estimated platform commission ₹${estimatedCommission.toLocaleString('en-IN')} recorded as PENDING for ${property.title}.`,
       });
     }
+
+    pushPropertyNotification({
+      audience: 'PROPERTY_OWNER',
+      title: `Property Listing ${status === 'APPROVED' ? 'Approved' : status === 'REJECTED' ? 'Rejected' : 'Changes Requested'}`,
+      message: `Your listing "${property.title}" (#${property.id}) status is now ${status}.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
+      propertyId: property.id,
+    });
 
     showToast(label);
   };

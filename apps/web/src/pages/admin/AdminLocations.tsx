@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { PropertyTerritoryCountsCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -592,6 +593,7 @@ export const AdminLocations: React.FC = () => {
         </div>
       )}
       </AnimatePresence>
+      <PropertyTerritoryCountsCard />
     </div>
   );
 };

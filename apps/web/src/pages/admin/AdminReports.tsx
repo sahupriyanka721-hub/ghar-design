@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { PropertyMarketplaceAnalyticsCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -1692,6 +1693,7 @@ export const AdminReports: React.FC = () => {
           </div>
         </div>
       )}
+      <PropertyMarketplaceAnalyticsCard />
     </div>
   );
 };

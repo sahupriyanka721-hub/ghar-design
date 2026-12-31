@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PropertyCommissionRulesCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import {
   Sliders,
@@ -1104,6 +1105,7 @@ export const AdminPlatformSettings: React.FC = () => {
           </button>
         </div>
       </form>
+      <PropertyCommissionRulesCard />
     </div>
   );
 };

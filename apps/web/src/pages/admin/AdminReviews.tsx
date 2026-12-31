@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { PropertyReviewsModerationCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -629,6 +630,7 @@ export const AdminReviews: React.FC = () => {
           </motion.div>
         </div>
       )}
+      <PropertyReviewsModerationCard />
     </div>
   );
 };

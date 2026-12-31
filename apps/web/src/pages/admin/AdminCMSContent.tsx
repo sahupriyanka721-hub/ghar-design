@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { PropertyCmsEditorCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1252,6 +1253,7 @@ export const AdminCMSContent: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      <PropertyCmsEditorCard />
     </div>
   );
 };

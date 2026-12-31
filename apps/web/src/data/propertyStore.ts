@@ -222,6 +222,12 @@ export const saveProperty = (prop: PropertyListing): PropertyListing[] => {
         status: 'SUCCESS',
         details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
       });
+      pushPropertyNotification({
+        audience: 'ADMIN',
+        title: 'New Property Listing Submitted',
+        message: `${prop.ownerName} submitted "${prop.title}" (${prop.mode}) in ${prop.city} for approval.`,
+        propertyId: prop.id,
+      });
     }
   } catch {}
   return updated;
@@ -248,6 +254,12 @@ export const updatePropertyStatus = (id: string, status: PropertyListing['status
         status: 'SUCCESS',
         details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
       });
+      pushPropertyNotification({
+        audience: 'ADMIN',
+        title: 'New Property Listing Submitted',
+        message: `${prop.ownerName} submitted "${prop.title}" (${prop.mode}) in ${prop.city} for approval.`,
+        propertyId: prop.id,
+      });
     }
   } catch {}
   return updated;
@@ -259,22 +271,6 @@ export const deleteProperty = (id: string): PropertyListing[] => {
   try {
     localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
-    if (idx < 0) {
-      appendAuditTrailEntry({
-        category: 'CUSTOMER_ACTIVITY',
-        actorName: prop.ownerName || 'Property Owner',
-        actorRole: 'PROPERTY_OWNER',
-        actorEmail: prop.ownerEmail,
-        actionCode: 'SUBMIT_PROPERTY_LISTING',
-        targetEntity: 'PROPERTY_LISTING',
-        targetId: prop.id,
-        newState: prop.status,
-        ipAddress: '103.21.244.18',
-        deviceOrChannel: 'Property Owner Portal',
-        status: 'SUCCESS',
-        details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
-      });
-    }
   } catch {}
   return updated;
 };
@@ -309,6 +305,12 @@ export const savePropertyEnquiry = (enq: PropertyEnquiry): void => {
       status: 'SUCCESS',
       details: `${enq.customerName} (${enq.customerPhone}) requested a site visit for ${enq.propertyTitle}.`,
     });
+    pushPropertyNotification({
+      audience: 'BOTH',
+      title: 'New Property Site Visit Request',
+      message: `${enq.customerName} (${enq.customerPhone}) requested a site visit for "${enq.propertyTitle}".`,
+      propertyId: enq.propertyId,
+    });
   } catch {}
 };
 
@@ -341,4 +343,179 @@ export const formatPropertyPrice = (price: number, mode: ListingMode): string =>
   if (price >= 10000000) return `₹${(price / 10000000).toFixed(2).replace(/\.00$/, '')} Cr${suffix}`;
   if (price >= 100000) return `₹${(price / 100000).toFixed(2).replace(/\.00$/, '')} Lakh${suffix}`;
   return `₹${Number(price || 0).toLocaleString('en-IN')}${suffix}`;
+};
+
+// --- Property Commission Rules ---
+export interface PropertyCommissionRules {
+  buyCommissionPercent: number;
+  rentCommissionMonths: number;
+  featuredListingFee: number;
+}
+
+const PROPERTY_COMMISSION_RULES_KEY = 'buildghar_property_commission_rules_v1';
+
+export const DEFAULT_PROPERTY_COMMISSION_RULES: PropertyCommissionRules = {
+  buyCommissionPercent: 1,
+  rentCommissionMonths: 0.5,
+  featuredListingFee: 499,
+};
+
+export const getPropertyCommissionRules = (): PropertyCommissionRules => {
+  try {
+    const raw = localStorage.getItem(PROPERTY_COMMISSION_RULES_KEY);
+    if (!raw) return DEFAULT_PROPERTY_COMMISSION_RULES;
+    return { ...DEFAULT_PROPERTY_COMMISSION_RULES, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_PROPERTY_COMMISSION_RULES;
+  }
+};
+
+export const savePropertyCommissionRules = (
+  rules: PropertyCommissionRules
+): PropertyCommissionRules => {
+  try {
+    localStorage.setItem(PROPERTY_COMMISSION_RULES_KEY, JSON.stringify(rules));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return rules;
+};
+
+// --- Property Commission & Featured Listing Transactions ---
+export interface PropertyCommissionTxn {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  ownerName: string;
+  mode: ListingMode;
+  category: 'PROPERTY_COMMISSION' | 'FEATURED_LISTING';
+  amount: number;
+  status: 'PENDING' | 'COLLECTED';
+  createdAt: string;
+  collectedAt?: string;
+}
+
+const PROPERTY_COMMISSIONS_KEY = 'buildghar_property_commissions_v1';
+
+export const getPropertyCommissions = (): PropertyCommissionTxn[] => {
+  try {
+    const raw = localStorage.getItem(PROPERTY_COMMISSIONS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+    const rules = getPropertyCommissionRules();
+    const props = getProperties();
+    const generated: PropertyCommissionTxn[] = props
+      .filter((p) => p.status === 'APPROVED' || p.status === 'ACTIVE')
+      .map((p, idx) => ({
+        id: `TXN-PROP-${p.id}`,
+        propertyId: p.id,
+        propertyTitle: p.title,
+        ownerName: p.ownerName,
+        mode: p.mode,
+        category: idx % 3 === 2 ? 'FEATURED_LISTING' : 'PROPERTY_COMMISSION',
+        amount:
+          idx % 3 === 2
+            ? rules.featuredListingFee
+            : p.mode === 'RENT'
+            ? Math.round(p.price * rules.rentCommissionMonths)
+            : Math.round((p.price * rules.buyCommissionPercent) / 100),
+        status: idx === 0 ? 'COLLECTED' : 'PENDING',
+        createdAt: p.createdAt,
+        collectedAt: idx === 0 ? p.createdAt : undefined,
+      }));
+    localStorage.setItem(PROPERTY_COMMISSIONS_KEY, JSON.stringify(generated));
+    return generated;
+  } catch {
+    return [];
+  }
+};
+
+export const markPropertyCommissionCollected = (id: string): PropertyCommissionTxn[] => {
+  const list = getPropertyCommissions();
+  const updated = list.map((t) =>
+    t.id === id ? { ...t, status: 'COLLECTED' as const, collectedAt: new Date().toISOString() } : t
+  );
+  try {
+    localStorage.setItem(PROPERTY_COMMISSIONS_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return updated;
+};
+
+// --- Property Marketplace CMS Content ---
+export interface PropertyCmsContent {
+  heroHeadline: string;
+  subheadline: string;
+  bottomCtaTitle: string;
+  ownerLoginLabel: string;
+  addPropertyLabel: string;
+}
+
+const PROPERTY_CMS_KEY = 'buildghar_property_cms_v1';
+
+export const DEFAULT_PROPERTY_CMS_CONTENT: PropertyCmsContent = {
+  heroHeadline: 'Find Your Dream Property to Buy or Rent',
+  subheadline:
+    'Verified residential & commercial properties directly from owners — zero hidden brokerage.',
+  bottomCtaTitle: 'Are you a Property Owner?',
+  ownerLoginLabel: 'Owner Login',
+  addPropertyLabel: 'Add Property',
+};
+
+export const getPropertyCmsContent = (): PropertyCmsContent => {
+  try {
+    const raw = localStorage.getItem(PROPERTY_CMS_KEY);
+    if (!raw) return DEFAULT_PROPERTY_CMS_CONTENT;
+    return { ...DEFAULT_PROPERTY_CMS_CONTENT, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_PROPERTY_CMS_CONTENT;
+  }
+};
+
+export const savePropertyCmsContent = (cms: PropertyCmsContent): PropertyCmsContent => {
+  try {
+    localStorage.setItem(PROPERTY_CMS_KEY, JSON.stringify(cms));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return cms;
+};
+
+// --- Property Notifications ---
+export interface PropertyNotification {
+  id: string;
+  audience: 'ADMIN' | 'PROPERTY_OWNER' | 'BOTH';
+  title: string;
+  message: string;
+  propertyId: string;
+  createdAt: string;
+  read: boolean;
+}
+
+const PROPERTY_NOTIFICATIONS_KEY = 'buildghar_property_notifications_v1';
+
+export const getPropertyNotifications = (): PropertyNotification[] => {
+  try {
+    const raw = localStorage.getItem(PROPERTY_NOTIFICATIONS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const pushPropertyNotification = (
+  notif: Omit<PropertyNotification, 'id' | 'createdAt' | 'read'>
+): PropertyNotification => {
+  const current = getPropertyNotifications();
+  const entry: PropertyNotification = {
+    ...notif,
+    id: `PNTF-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    createdAt: new Date().toISOString(),
+    read: false,
+  };
+  try {
+    localStorage.setItem(PROPERTY_NOTIFICATIONS_KEY, JSON.stringify([entry, ...current]));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return entry;
 };

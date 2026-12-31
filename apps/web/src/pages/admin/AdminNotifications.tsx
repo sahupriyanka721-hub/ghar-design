@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { PropertyNotificationsCard } from '../../components/admin/PropertyAdminIntegrations.js';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1715,6 +1716,7 @@ export const AdminNotifications: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      <PropertyNotificationsCard />
     </div>
   );
 };
