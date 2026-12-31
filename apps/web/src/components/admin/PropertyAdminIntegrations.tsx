@@ -51,10 +51,10 @@ export const PropertyCommissionRulesCard: React.FC = () => {
         <div>
           <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#C85A32]" />
-            Property Commission Rules
+            Property Marketplace &amp; Onboarding Rules
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure Buy/Rent commission rates and Featured Listing fee used across Property Review &amp; Billing.
+            Configure Vendor Onboarding Fee, Buy/Rent commission rates, and Featured Listing fee.
           </p>
         </div>
         {saved && (
@@ -64,7 +64,20 @@ export const PropertyCommissionRulesCard: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label className="block text-xs font-bold text-slate-600 mb-1">
+            Property Vendor Onboarding Fee (₹)
+          </label>
+          <input
+            type="number"
+            value={rules.vendorOnboardingFee}
+            onChange={(e) =>
+              setRules((prev) => ({ ...prev, vendorOnboardingFee: Number(e.target.value) || 0 }))
+            }
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold"
+          />
+        </div>
         <div>
           <label className="block text-xs font-bold text-slate-600 mb-1">
             Buy Property Commission (%)
@@ -144,8 +157,8 @@ export const PropertyCommissionTransactionsCard: React.FC<{ title?: string }> = 
             <IndianRupee className="w-5 h-5 text-[#C85A32]" />
             {title}
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Tracks PROPERTY_COMMISSION (Buy/Rent) and FEATURED_LISTING (₹499) transactions.
+          <p className="text-xs text-slate-500">
+            Tracks VENDOR_ONBOARDING_FEE (₹500), PROPERTY_COMMISSION (Buy/Rent), and FEATURED_LISTING (₹499).
           </p>
         </div>
         <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">

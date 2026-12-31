@@ -347,6 +347,7 @@ export const formatPropertyPrice = (price: number, mode: ListingMode): string =>
 
 // --- Property Commission Rules ---
 export interface PropertyCommissionRules {
+  vendorOnboardingFee: number;
   buyCommissionPercent: number;
   rentCommissionMonths: number;
   featuredListingFee: number;
@@ -355,6 +356,7 @@ export interface PropertyCommissionRules {
 const PROPERTY_COMMISSION_RULES_KEY = 'buildghar_property_commission_rules_v1';
 
 export const DEFAULT_PROPERTY_COMMISSION_RULES: PropertyCommissionRules = {
+  vendorOnboardingFee: 500,
   buyCommissionPercent: 1,
   rentCommissionMonths: 0.5,
   featuredListingFee: 499,
@@ -386,10 +388,12 @@ export interface PropertyCommissionTxn {
   propertyId: string;
   propertyTitle: string;
   ownerName: string;
-  mode: ListingMode;
-  category: 'PROPERTY_COMMISSION' | 'FEATURED_LISTING';
+  mode: ListingMode | 'ONBOARDING';
+  category: 'PROPERTY_COMMISSION' | 'FEATURED_LISTING' | 'VENDOR_ONBOARDING_FEE';
   amount: number;
   status: 'PENDING' | 'COLLECTED';
+  paymentMethod?: string;
+  paymentRef?: string;
   createdAt: string;
   collectedAt?: string;
 }
@@ -398,10 +402,30 @@ const PROPERTY_COMMISSIONS_KEY = 'buildghar_property_commissions_v1';
 
 export const getPropertyCommissions = (): PropertyCommissionTxn[] => {
   try {
+    const vendors = getPropertyVendors();
+    const vendorFeeTxns: PropertyCommissionTxn[] = vendors
+      .filter((v) => v.onboardingFeeStatus === 'PAID')
+      .map((v) => ({
+        id: `TXN-ONB-${v.id}`,
+        propertyId: v.id,
+        propertyTitle: `Vendor Onboarding Fee (${v.vendorType})`,
+        ownerName: `${v.id} • ${v.name}`,
+        mode: 'ONBOARDING',
+        category: 'VENDOR_ONBOARDING_FEE',
+        amount: v.onboardingFeeAmount || 500,
+        status: 'COLLECTED',
+        paymentMethod: v.paymentMethod || 'UPI / QR Code',
+        paymentRef: v.paymentRef || 'N/A',
+        createdAt: v.createdAt,
+        collectedAt: v.createdAt,
+      }));
+
     const raw = localStorage.getItem(PROPERTY_COMMISSIONS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return [...vendorFeeTxns, ...parsed];
+      }
     }
     const rules = getPropertyCommissionRules();
     const props = getProperties();
