@@ -1,0 +1,281 @@
+export type ListingMode = 'BUY' | 'RENT';
+export type PropertyCategory = 'Residential' | 'Commercial';
+
+export interface PropertyListing {
+  id: string;
+  mode: ListingMode;
+  category: PropertyCategory;
+  subType: string;
+  title: string;
+  description: string;
+  price: number; // In INR (total for BUY, monthly rent for RENT)
+  securityDeposit?: number;
+  areaSqFt: number;
+  bhk?: string;
+  bathrooms?: string;
+  furnishing?: string;
+  floorNo?: string;
+  facing?: string;
+  parking?: string;
+  possession?: string;
+  state: string;
+  city: string;
+  locality: string;
+  pinCode: string;
+  landmark?: string;
+  images: string[];
+  amenities: string[];
+  ownerId: string;
+  ownerName: string;
+  ownerPhone: string;
+  status: 'ACTIVE' | 'PENDING' | 'SOLD' | 'RENTED';
+  createdAt: string;
+}
+
+export interface PropertyEnquiry {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  ownerId: string;
+  customerName: string;
+  customerPhone: string;
+  message: string;
+  createdAt: string;
+}
+
+const PROPERTIES_KEY = 'gd_properties_v1';
+const ENQUIRIES_KEY = 'gd_property_enquiries_v1';
+const OWNER_SESSION_KEY = 'gd_property_owner_session_v1';
+
+const SEED_PROPERTIES: PropertyListing[] = [
+  {
+    id: 'prop-101',
+    mode: 'BUY',
+    category: 'Residential',
+    subType: 'Villa / House',
+    title: '4 BHK Luxury Contemporary Villa with Private Lawn',
+    description: 'Spacious architectural villa with Italian marble flooring, modular kitchen, home theatre, and landscaped garden.',
+    price: 12500000,
+    areaSqFt: 3200,
+    bhk: '4 BHK',
+    bathrooms: '4 Baths',
+    furnishing: 'Semi-Furnished',
+    floorNo: 'G+1',
+    facing: 'East',
+    parking: '2 Covered',
+    possession: 'Ready to Move',
+    state: 'Madhya Pradesh',
+    city: 'Indore',
+    locality: 'Vijay Nagar',
+    pinCode: '452010',
+    landmark: 'Near C21 Mall',
+    images: [
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=900&q=80',
+    ],
+    amenities: ['24x7 Security', 'Power Backup', 'Modular Kitchen', 'Private Garden', 'Covered Parking'],
+    ownerId: 'owner-seed-1',
+    ownerName: 'BuildGhar Verified Estates',
+    ownerPhone: '+91 9826012345',
+    status: 'ACTIVE',
+    createdAt: '2026-12-20T10:00:00.000Z',
+  },
+  {
+    id: 'prop-102',
+    mode: 'RENT',
+    category: 'Residential',
+    subType: 'Flat / Apartment',
+    title: '3 BHK Sky-View Apartment in Gated Township',
+    description: 'Fully furnished modern apartment with clubhouse access, gym, swimming pool, and 24/7 power backup.',
+    price: 45000,
+    securityDeposit: 90000,
+    areaSqFt: 1850,
+    bhk: '3 BHK',
+    bathrooms: '3 Baths',
+    furnishing: 'Fully Furnished',
+    floorNo: '8th of 14',
+    facing: 'North-East',
+    parking: '1 Covered',
+    possession: 'Immediate',
+    state: 'Karnataka',
+    city: 'Bengaluru',
+    locality: 'Whitefield',
+    pinCode: '560066',
+    landmark: 'Near ITPL Main Road',
+    images: [
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80',
+    ],
+    amenities: ['Lift', 'Gymnasium', 'Swimming Pool', 'Clubhouse', '24x7 Security'],
+    ownerId: 'owner-seed-1',
+    ownerName: 'BuildGhar Verified Estates',
+    ownerPhone: '+91 9826012345',
+    status: 'ACTIVE',
+    createdAt: '2026-12-22T10:00:00.000Z',
+  },
+  {
+    id: 'prop-103',
+    mode: 'BUY',
+    category: 'Commercial',
+    subType: 'Office Space',
+    title: 'Grade-A IT & Corporate Office Floor',
+    description: 'Plug-and-play commercial office space with 40 workstations, 2 conference rooms, and reception.',
+    price: 8500000,
+    areaSqFt: 2400,
+    furnishing: 'Fully Furnished',
+    floorNo: '5th Floor',
+    facing: 'Main Road',
+    parking: '4 Reserved',
+    possession: 'Ready to Move',
+    state: 'Delhi NCR',
+    city: 'Gurugram',
+    locality: 'Cyber City Phase 2',
+    pinCode: '122002',
+    landmark: 'Near Rapid Metro',
+    images: [
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80',
+    ],
+    amenities: ['Central AC', 'High-Speed Lift', 'Power Backup', 'Conference Room', 'CCTV'],
+    ownerId: 'owner-seed-1',
+    ownerName: 'BuildGhar Commercial Desk',
+    ownerPhone: '+91 9826012345',
+    status: 'ACTIVE',
+    createdAt: '2026-12-24T10:00:00.000Z',
+  },
+  {
+    id: 'prop-104',
+    mode: 'RENT',
+    category: 'Commercial',
+    subType: 'Shop / Showroom',
+    title: 'Main Road Corner Retail Showroom',
+    description: 'High-visibility ground floor glass-facade showroom ideal for electronics, furniture, or flagship retail.',
+    price: 120000,
+    securityDeposit: 360000,
+    areaSqFt: 1600,
+    furnishing: 'Bare Shell',
+    floorNo: 'Ground Floor',
+    facing: 'Main Road',
+    parking: 'Open Visitor Parking',
+    possession: 'Immediate',
+    state: 'Maharashtra',
+    city: 'Pune',
+    locality: 'Baner High Street',
+    pinCode: '411045',
+    landmark: 'Opposite Balewadi High Street',
+    images: [
+      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=900&q=80',
+    ],
+    amenities: ['Glass Facade', '3-Phase Power', 'Washroom', 'Visitor Parking'],
+    ownerId: 'owner-seed-1',
+    ownerName: 'BuildGhar Commercial Desk',
+    ownerPhone: '+91 9826012345',
+    status: 'ACTIVE',
+    createdAt: '2026-12-26T10:00:00.000Z',
+  },
+];
+
+export const getProperties = (): PropertyListing[] => {
+  try {
+    const raw = localStorage.getItem(PROPERTIES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+    localStorage.setItem(PROPERTIES_KEY, JSON.stringify(SEED_PROPERTIES));
+    return SEED_PROPERTIES;
+  } catch {
+    return SEED_PROPERTIES;
+  }
+};
+
+export const saveProperty = (prop: PropertyListing): PropertyListing[] => {
+  const current = getProperties();
+  const idx = current.findIndex((p) => p.id === prop.id);
+  const updated = idx >= 0 ? current.map((p, i) => (i === idx ? prop : p)) : [prop, ...current];
+  try {
+    localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return updated;
+};
+
+export const updatePropertyStatus = (id: string, status: PropertyListing['status']): PropertyListing[] => {
+  const current = getProperties();
+  const updated = current.map((p) => (p.id === id ? { ...p, status } : p));
+  try {
+    localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return updated;
+};
+
+export const deleteProperty = (id: string): PropertyListing[] => {
+  const current = getProperties();
+  const updated = current.filter((p) => p.id !== id);
+  try {
+    localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return updated;
+};
+
+export const getPropertyEnquiries = (ownerId?: string): PropertyEnquiry[] => {
+  try {
+    const raw = localStorage.getItem(ENQUIRIES_KEY);
+    const list: PropertyEnquiry[] = raw ? JSON.parse(raw) : [];
+    if (!ownerId) return list;
+    return list.filter((e) => e.ownerId === ownerId);
+  } catch {
+    return [];
+  }
+};
+
+export const savePropertyEnquiry = (enq: PropertyEnquiry): void => {
+  const list = getPropertyEnquiries();
+  const updated = [enq, ...list];
+  try {
+    localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+};
+
+export interface PropertyOwnerSession {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  role: 'PROPERTY_OWNER';
+}
+
+export const getPropertyOwnerSession = (): PropertyOwnerSession | null => {
+  try {
+    const raw = localStorage.getItem(OWNER_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setPropertyOwnerSession = (session: PropertyOwnerSession | null): void => {
+  try {
+    if (session) localStorage.setItem(OWNER_SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(OWNER_SESSION_KEY);
+  } catch {}
+};
+
+export const formatPropertyPrice = (price: number, mode: ListingMode): string => {
+  const suffix = mode === 'RENT' ? '/mo' : '';
+  if (price >= 10000000) return `₹${(price / 10000000).toFixed(2).replace(/\.00$/, '')} Cr${suffix}`;
+  if (price >= 100000) return `₹${(price / 100000).toFixed(2).replace(/\.00$/, '')} Lakh${suffix}`;
+  return `₹${Number(price || 0).toLocaleString('en-IN')}${suffix}`;
+};
