@@ -517,6 +517,14 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
+      label: 'Property Listings & Owners',
+      path: '/admin/properties',
+      icon: Building2,
+      subItems: [
+        { label: 'All Property Listings', path: '/admin/properties', view: 'ALL' },
+      ],
+    },
+    {
       label: 'Quotation Request Management',
       path: '/admin/requests',
       icon: FileText,
