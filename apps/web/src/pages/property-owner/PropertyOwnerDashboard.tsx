@@ -122,7 +122,7 @@ export const PropertyOwnerDashboard: React.FC = () => {
     }
     const activeOwner = owner || {
       id: 'owner-guest',
-      name: 'Verified Property Owner',
+      name: 'Verified Property Vendor',
       phone: '+91 9876543210',
       email: 'owner@buildghar.in',
       role: 'PROPERTY_OWNER' as const,
@@ -173,10 +173,10 @@ export const PropertyOwnerDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#C85A32]">
-              Property Owner Portal
+              Property Vendor Portal
             </div>
             <h1 className="text-xl font-black text-[#1E293B]">
-              {isAddMode ? 'Add New Property Listing' : `Welcome, ${owner?.name || 'Property Owner'}`}
+              {isAddMode ? 'Add New Property Listing' : `Welcome, ${owner?.name || 'Property Vendor'}`}
             </h1>
           </div>
           <div className="flex items-center gap-2.5">

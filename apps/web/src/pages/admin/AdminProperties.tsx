@@ -90,7 +90,7 @@ export const AdminProperties: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
             <Building2 className="w-6 h-6 text-[#C85A32]" />
-            Property Listings &amp; Owners
+            Property Listings &amp; Vendors
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Review, verify, and publish residential &amp; commercial properties submitted by owners.
@@ -154,7 +154,7 @@ export const AdminProperties: React.FC = () => {
               <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-500">
                 <th className="py-3.5 px-4">Property</th>
                 <th className="py-3.5 px-4">Mode &amp; Type</th>
-                <th className="py-3.5 px-4">Owner</th>
+                <th className="py-3.5 px-4">Vendor</th>
                 <th className="py-3.5 px-4">Price</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4 text-right">Action</th>

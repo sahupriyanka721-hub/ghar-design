@@ -30,12 +30,12 @@ export const PropertyOwnerAuth: React.FC<PropertyOwnerAuthProps> = ({ initialMod
     }
     setPropertyOwnerSession({
       id: `owner-${cleanPhone}`,
-      name: name.trim() || `Property Owner (${cleanPhone.slice(-4)})`,
+      name: name.trim() || `Property Vendor (${cleanPhone.slice(-4)})`,
       phone: `+91 ${cleanPhone}`,
       email: email.trim() || `${cleanPhone}@buildghar.in`,
       role: 'PROPERTY_OWNER',
     });
-    success(mode === 'LOGIN' ? 'Signed in to Property Owner Desk!' : 'Property Owner account created!');
+    success(mode === 'LOGIN' ? 'Signed in to Property Vendor Desk!' : 'Property Vendor account created!');
     navigate('/property-owner/dashboard');
   };
 
@@ -48,7 +48,7 @@ export const PropertyOwnerAuth: React.FC<PropertyOwnerAuthProps> = ({ initialMod
               <Building2 className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-black text-[#1E293B]">
-              {mode === 'LOGIN' ? 'Property Owner Sign In' : 'Register as Property Owner'}
+              {mode === 'LOGIN' ? 'Property Vendor Sign In' : 'Register as Property Vendor'}
             </h1>
             <p className="text-xs text-slate-500">
               List Residential or Commercial properties for Sale &amp; Rent on BuildGhar.

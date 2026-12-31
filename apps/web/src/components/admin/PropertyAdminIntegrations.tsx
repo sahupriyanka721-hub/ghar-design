@@ -158,7 +158,7 @@ export const PropertyCommissionTransactionsCard: React.FC<{ title?: string }> = 
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-500">
               <th className="py-2.5 px-3">Property ID</th>
-              <th className="py-2.5 px-3">Owner</th>
+              <th className="py-2.5 px-3">Vendor</th>
               <th className="py-2.5 px-3">Category &amp; Mode</th>
               <th className="py-2.5 px-3">Amount</th>
               <th className="py-2.5 px-3">Status</th>
@@ -233,7 +233,7 @@ export const PropertyNotificationsCard: React.FC = () => {
       <div className="flex items-center justify-between">
         <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
           <Bell className="w-5 h-5 text-[#C85A32]" />
-          Property Marketplace Alerts &amp; Owner Notifications
+          Property Marketplace Alerts &amp; Vendor Notifications
         </h3>
         <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">
           {notifs.length} Events
@@ -353,7 +353,7 @@ export const PropertyComplaintsCard: React.FC = () => {
     {
       id: 'TKT-PROP-102',
       propertyId: 'PROP-4401',
-      category: 'Property Listing • Owner Issue',
+      category: 'Property Listing • Vendor Issue',
       reporter: 'Sneha Nair',
       status: 'RESOLVED',
     },
@@ -444,7 +444,7 @@ export const PropertyCmsEditorCard: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1">Owner Login Label</label>
+            <label className="block text-xs font-bold text-slate-600 mb-1">Vendor Login Label</label>
             <input
               type="text"
               value={cms.ownerLoginLabel}
@@ -477,7 +477,7 @@ export const PropertyCmsEditorCard: React.FC = () => {
   );
 };
 
-// 8. Reviews: Property & Owner Reviews Moderation
+// 8. Reviews: Property & Vendor Reviews Moderation
 export const PropertyReviewsModerationCard: React.FC = () => {
   const [reviews, setReviews] = useState([
     {
@@ -502,7 +502,7 @@ export const PropertyReviewsModerationCard: React.FC = () => {
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
       <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
         <Star className="w-5 h-5 text-amber-500" />
-        Property &amp; Owner Reviews
+        Property &amp; Vendor Reviews
       </h3>
       <div className="space-y-2.5">
         {reviews.map((r) => (
@@ -512,7 +512,7 @@ export const PropertyReviewsModerationCard: React.FC = () => {
           >
             <div>
               <div className="text-xs font-bold text-slate-900">
-                {r.customerName} → Owner: {r.ownerName} ({r.rating}★)
+                {r.customerName} → Vendor: {r.ownerName} ({r.rating}★)
               </div>
               <div className="text-xs text-slate-600 mt-0.5">{r.comment}</div>
             </div>

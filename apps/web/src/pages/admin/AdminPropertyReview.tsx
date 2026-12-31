@@ -424,7 +424,7 @@ export const AdminPropertyReview: React.FC = () => {
             {property.description && (
               <div className="pt-2 border-t border-slate-100">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                  Owner Description
+                  Vendor Description
                 </div>
                 <p className="text-sm text-slate-700 leading-relaxed">{property.description}</p>
               </div>
@@ -450,9 +450,9 @@ export const AdminPropertyReview: React.FC = () => {
 
         {/* Right Column (40% -> 5 cols) */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Card 4: Owner & Contact Details */}
+          {/* Card 4: Vendor & Contact Details */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-            <h2 className="text-base font-black text-slate-900">Owner &amp; Contact Details</h2>
+            <h2 className="text-base font-black text-slate-900">Vendor &amp; Contact Details</h2>
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="flex items-center gap-2.5">
@@ -522,7 +522,7 @@ export const AdminPropertyReview: React.FC = () => {
             </h2>
             <div className="space-y-2.5 text-sm">
               {[
-                { key: 'ownerVerified', label: 'Owner identity & contact verified' },
+                { key: 'ownerVerified', label: 'Vendor identity & contact verified' },
                 { key: 'imagesMatch', label: 'Images match property specs' },
                 { key: 'locationVerified', label: 'Location verified' },
               ].map((item) => (

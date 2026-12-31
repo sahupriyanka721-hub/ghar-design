@@ -116,7 +116,7 @@ export const PropertiesMarketplace: React.FC = () => {
       message: enquiryMsg.trim(),
       createdAt: new Date().toISOString(),
     });
-    success('Site visit & callback request sent to Property Owner!');
+    success('Site visit & callback request sent to Property Vendor!');
     setEnquiryName('');
     setEnquiryPhone('');
   };
@@ -427,7 +427,7 @@ export const PropertiesMarketplace: React.FC = () => {
         {/* Dark Bottom Banner CTA */}
         <div className="bg-[#1E293B] text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-1.5 text-center md:text-left">
-            <h3 className="text-xl font-black">Are you a Property Owner?</h3>
+            <h3 className="text-xl font-black">Are you a Property Vendor?</h3>
             <p className="text-xs text-slate-300 max-w-xl">
               List your residential or commercial property for Sale or Rent on BuildGhar and connect directly with verified buyers and tenants.
             </p>
@@ -438,7 +438,7 @@ export const PropertiesMarketplace: React.FC = () => {
               className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 border border-white/20 transition"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>Owner Login</span>
+              <span>Vendor Login</span>
             </Link>
             <Link
               to="/property-owner/add-property"
@@ -552,10 +552,10 @@ export const PropertiesMarketplace: React.FC = () => {
                 )}
               </div>
 
-              {/* Contact Owner / Request Site Visit */}
+              {/* Contact Vendor / Request Site Visit */}
               <div className="md:col-span-5">
                 <form onSubmit={handleEnquirySubmit} className="bg-[#FAF7F2] p-5 rounded-2xl border border-slate-200 space-y-3">
-                  <h4 className="text-sm font-black text-[#1E293B]">Contact Owner / Request Site Visit</h4>
+                  <h4 className="text-sm font-black text-[#1E293B]">Contact Vendor / Request Site Visit</h4>
                   <p className="text-[11px] text-slate-500">
                     Listed by <strong>{detailProp.ownerName}</strong> ({detailProp.ownerPhone})
                   </p>

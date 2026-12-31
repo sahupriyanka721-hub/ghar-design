@@ -518,7 +518,7 @@ export const AdminLayout: React.FC = () => {
       ],
     },
     {
-      label: 'Property Listings & Owners',
+      label: 'Property Listings & Vendors',
       path: '/admin/properties',
       icon: Building2,
       subItems: [

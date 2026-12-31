@@ -329,7 +329,7 @@ export const Header: React.FC = () => {
                       </p>
                     </div>
                   </Link>
-                  {/* 3. Property Owner */}
+                  {/* 3. Property Vendor */}
                   <Link
                     to="/property-owner/login"
                     onClick={() => setPartnersDropdownOpen(false)}
@@ -340,7 +340,7 @@ export const Header: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-bold text-xs text-slate-900 group-hover:text-amber-700 flex items-center justify-between">
-                        <span>Property Owner</span>
+                        <span>Property Vendor</span>
                         <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-700 group-hover:translate-x-0.5 transition" />
                       </div>
                       <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">

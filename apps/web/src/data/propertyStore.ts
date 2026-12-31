@@ -210,7 +210,7 @@ export const saveProperty = (prop: PropertyListing): PropertyListing[] => {
     if (idx < 0) {
       appendAuditTrailEntry({
         category: 'CUSTOMER_ACTIVITY',
-        actorName: prop.ownerName || 'Property Owner',
+        actorName: prop.ownerName || 'Property Vendor',
         actorRole: 'PROPERTY_OWNER',
         actorEmail: prop.ownerEmail,
         actionCode: 'SUBMIT_PROPERTY_LISTING',
@@ -218,7 +218,7 @@ export const saveProperty = (prop: PropertyListing): PropertyListing[] => {
         targetId: prop.id,
         newState: prop.status,
         ipAddress: '103.21.244.18',
-        deviceOrChannel: 'Property Owner Portal',
+        deviceOrChannel: 'Property Vendor Portal',
         status: 'SUCCESS',
         details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
       });
@@ -242,7 +242,7 @@ export const updatePropertyStatus = (id: string, status: PropertyListing['status
     if (idx < 0) {
       appendAuditTrailEntry({
         category: 'CUSTOMER_ACTIVITY',
-        actorName: prop.ownerName || 'Property Owner',
+        actorName: prop.ownerName || 'Property Vendor',
         actorRole: 'PROPERTY_OWNER',
         actorEmail: prop.ownerEmail,
         actionCode: 'SUBMIT_PROPERTY_LISTING',
@@ -250,7 +250,7 @@ export const updatePropertyStatus = (id: string, status: PropertyListing['status
         targetId: prop.id,
         newState: prop.status,
         ipAddress: '103.21.244.18',
-        deviceOrChannel: 'Property Owner Portal',
+        deviceOrChannel: 'Property Vendor Portal',
         status: 'SUCCESS',
         details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
       });
@@ -458,8 +458,8 @@ export const DEFAULT_PROPERTY_CMS_CONTENT: PropertyCmsContent = {
   heroHeadline: 'Find Your Dream Property to Buy or Rent',
   subheadline:
     'Verified residential & commercial properties directly from owners — zero hidden brokerage.',
-  bottomCtaTitle: 'Are you a Property Owner?',
-  ownerLoginLabel: 'Owner Login',
+  bottomCtaTitle: 'Are you a Property Vendor?',
+  ownerLoginLabel: 'Vendor Login',
   addPropertyLabel: 'Add Property',
 };
 
