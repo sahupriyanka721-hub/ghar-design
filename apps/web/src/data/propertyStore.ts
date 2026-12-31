@@ -545,7 +545,8 @@ export interface PropertyVendorAccount {
   onboardingFeeAmount: number;
   paymentRef?: string;
   paymentMethod?: string;
-  status: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+  status: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+  adminNotes?: string;
   createdAt: string;
 }
 
@@ -610,13 +611,55 @@ export const savePropertyVendor = (vendor: PropertyVendorAccount): PropertyVendo
 
 export const updatePropertyVendorStatus = (
   id: string,
-  status: 'APPROVED' | 'REJECTED'
+  status: 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED',
+  adminNotes?: string
 ): PropertyVendorAccount[] => {
   const current = getPropertyVendors();
-  const updated = current.map((v) => (v.id === id ? { ...v, status } : v));
+  const target = current.find((v) => v.id === id);
+  const prevStatus = target?.status || 'PENDING_APPROVAL';
+  const updated = current.map((v) =>
+    v.id === id ? { ...v, status, adminNotes: adminNotes ?? v.adminNotes } : v
+  );
   try {
     localStorage.setItem(PROPERTY_VENDORS_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    if (target) {
+      const actionCode =
+        status === 'APPROVED'
+          ? 'APPROVE_PROPERTY_VENDOR'
+          : status === 'REJECTED'
+          ? 'REJECT_PROPERTY_VENDOR'
+          : 'REQUEST_PROPERTY_VENDOR_CHANGES';
+      appendAuditTrailEntry({
+        category: 'ADMIN_ACTIVITY',
+        actorName: 'Platform Super Admin',
+        actorRole: 'SUPER_ADMIN',
+        actorEmail: 'admin@buildghar.com',
+        actionCode,
+        targetEntity: 'PROPERTY_VENDOR',
+        targetId: id,
+        previousState: prevStatus,
+        newState: status,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Admin Console',
+        status: status === 'REJECTED' ? 'WARNING' : 'SUCCESS',
+        details: `${actionCode} for "${target.name}" (${id}).${adminNotes ? ` Note: ${adminNotes}` : ''}`,
+      });
+      appendAuditTrailEntry({
+        category: 'STATUS_HISTORY',
+        actorName: 'Platform Super Admin',
+        actorRole: 'SUPER_ADMIN',
+        actionCode: 'PROPERTY_VENDOR_STATUS_CHANGED',
+        targetEntity: 'PROPERTY_VENDOR',
+        targetId: id,
+        previousState: prevStatus,
+        newState: status,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Admin Console',
+        status: 'SUCCESS',
+        details: `Property Vendor #${id} transitioned from ${prevStatus} to ${status}.`,
+      });
+    }
   } catch {}
   return updated;
 };
