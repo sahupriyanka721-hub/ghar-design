@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowUpRight,
   Bell,
   Building2,
@@ -45,6 +46,7 @@ import { BrandLogo } from '../../components/common/BrandLogo.js';
 type SidebarTab =
   | 'OVERVIEW'
   | 'LISTINGS'
+  | 'ADD_PROPERTY'
   | 'LEADS'
   | 'SITE_VISITS'
   | 'PAYMENTS'
@@ -53,13 +55,15 @@ type SidebarTab =
 
 export const PropertyOwnerDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const session = getPropertyOwnerSession();
 
-  const [activeTab, setActiveTab] = useState<SidebarTab>('OVERVIEW');
+  const [activeTab, setActiveTab] = useState<SidebarTab>(
+    location.pathname.includes('add-property') ? 'ADD_PROPERTY' : 'OVERVIEW'
+  );
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [showAddModal, setShowAddModal] = useState(false);
 
   const [vendorRecord, setVendorRecord] = useState<PropertyVendorAccount | null>(null);
   const [myListings, setMyListings] = useState<PropertyListing[]>([]);
@@ -156,12 +160,13 @@ export const PropertyOwnerDashboard: React.FC = () => {
       createdAt: new Date().toISOString(),
     };
     saveProperty(newProp);
-    setShowAddModal(false);
     setTitle('');
     setPrice('');
     setAreaSqFt('');
     setPhotos(['', '', '', '']);
     loadData();
+    setActiveTab('LISTINGS');
+    navigate('/property-owner/dashboard');
   };
 
   const stats = useMemo(() => {
@@ -369,7 +374,8 @@ export const PropertyOwnerDashboard: React.FC = () => {
                     <span
                       onClick={(e) => {
                         e.stopPropagation();
-                        setShowAddModal(true);
+                        setActiveTab('ADD_PROPERTY');
+                        navigate('/property-owner/add-property');
                       }}
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                         isActive ? 'bg-white text-[#D95A2B]' : 'bg-orange-100 text-[#D95A2B]'
@@ -416,7 +422,10 @@ export const PropertyOwnerDashboard: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowAddModal(true)}
+                onClick={() => {
+                  setActiveTab('ADD_PROPERTY');
+                  navigate('/property-owner/add-property');
+                }}
                 className="px-4 py-2.5 rounded-xl bg-[#D95A2B] hover:bg-[#c24d22] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
               >
                 <Plus className="w-4 h-4" />
@@ -496,7 +505,10 @@ export const PropertyOwnerDashboard: React.FC = () => {
                       </p>
                       <button
                         type="button"
-                        onClick={() => setShowAddModal(true)}
+                        onClick={() => {
+                          setActiveTab('ADD_PROPERTY');
+                          navigate('/property-owner/add-property');
+                        }}
                         className="px-5 py-2.5 rounded-xl bg-[#D95A2B] hover:bg-[#c24d22] text-white text-xs font-bold inline-flex items-center gap-1.5"
                       >
                         <Plus className="w-4 h-4" />
@@ -612,7 +624,10 @@ export const PropertyOwnerDashboard: React.FC = () => {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(true)}
+                  onClick={() => {
+                    setActiveTab('ADD_PROPERTY');
+                    navigate('/property-owner/add-property');
+                  }}
                   className="px-4 py-2 rounded-xl bg-[#D95A2B] text-white text-xs font-bold"
                 >
                   + Add Property
@@ -718,120 +733,251 @@ export const PropertyOwnerDashboard: React.FC = () => {
               <p>Email: vendors@buildghar.com</p>
             </div>
           )}
+          {activeTab === 'ADD_PROPERTY' && (
+            <form onSubmit={handleAddProperty} className="space-y-6 pb-20">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('LISTINGS');
+                    navigate('/property-owner/dashboard');
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#D95A2B]"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to My Property Listings
+                </button>
+              </div>
+
+              {/* Section 1: Basic Details */}
+              <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+                <h2 className="text-base font-black text-slate-900">1. Basic Details</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Listing Type
+                    </label>
+                    <select
+                      value={mode}
+                      onChange={(e) => setMode(e.target.value as ListingMode)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                    >
+                      <option value="BUY">Buy / Sell</option>
+                      <option value="RENT">Rent / Lease</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Category</label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as PropertyCategory)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white"
+                    >
+                      <option value="Residential">Residential</option>
+                      <option value="Commercial">Commercial</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Property Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g., 3 BHK Sky-View Apartment in Gated Township"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Describe highlights, nearby landmarks, and amenities..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 2: Pricing & Dimensions */}
+              <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+                <h2 className="text-base font-black text-slate-900">2. Pricing &amp; Dimensions</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      {mode === 'RENT' ? 'Monthly Rent (₹) *' : 'Selling Price (₹) *'}
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder="e.g., 45000"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Area (sq. ft.)
+                    </label>
+                    <input
+                      type="number"
+                      value={areaSqFt}
+                      onChange={(e) => setAreaSqFt(e.target.value)}
+                      placeholder="1650"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  {category === 'Residential' && (
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 mb-1">
+                        Configuration
+                      </label>
+                      <input
+                        type="text"
+                        value={bhk}
+                        onChange={(e) => setBhk(e.target.value)}
+                        placeholder="3 BHK"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Section 3: Location Details */}
+              <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+                <h2 className="text-base font-black text-slate-900">3. Location Details</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">City *</label>
+                    <input
+                      type="text"
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Bengaluru"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">State</label>
+                    <input
+                      type="text"
+                      value={stateName}
+                      onChange={(e) => setStateName(e.target.value)}
+                      placeholder="Karnataka"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Locality</label>
+                    <input
+                      type="text"
+                      value={locality}
+                      onChange={(e) => setLocality(e.target.value)}
+                      placeholder="Whitefield"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">PIN Code</label>
+                    <input
+                      type="text"
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value)}
+                      placeholder="560066"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">
+                      Full Address
+                    </label>
+                    <input
+                      type="text"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Building, Street, Landmark"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 4: Property Photos */}
+              <div className="bg-white rounded-2xl border border-amber-200/60 p-6 shadow-xs space-y-4">
+                <h2 className="text-base font-black text-slate-900">
+                  4. Property Photos (Up to 4)
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {photos.map((p, idx) => (
+                    <div key={idx} className="relative aspect-[4/3]">
+                      <label className="w-full h-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center cursor-pointer overflow-hidden text-xs font-bold text-slate-500 hover:border-[#D95A2B]">
+                        {p ? (
+                          <img
+                            src={p}
+                            alt={`Photo ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <>
+                            <Upload className="w-5 h-5 text-[#D95A2B] mb-1" />
+                            <span>+ Photo {idx + 1}</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => handlePhotoUpload(idx, e.target.files?.[0])}
+                        />
+                      </label>
+                      {p && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPhotos((prev) => prev.map((item, i) => (i === idx ? '' : item)))
+                          }
+                          className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sticky Bottom Action Bar */}
+              <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-md border border-amber-200/70 rounded-2xl p-4 shadow-lg flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('LISTINGS');
+                    navigate('/property-owner/dashboard');
+                  }}
+                  className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-[#D95A2B] hover:bg-[#c24d22] text-white text-xs font-bold shadow-sm"
+                >
+                  Submit Property
+                </button>
+              </div>
+            </form>
+          )}
         </main>
       </div>
-
-      {/* Add Property Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleAddProperty}
-            className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-slate-900">Add New Property Listing</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-700 font-bold"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value as ListingMode)}
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              >
-                <option value="BUY">Buy / Sell</option>
-                <option value="RENT">Rent / Lease</option>
-              </select>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as PropertyCategory)}
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              >
-                <option value="Residential">Residential</option>
-                <option value="Commercial">Commercial</option>
-              </select>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Property Title *"
-                className="col-span-2 px-3 py-2 rounded-xl border border-slate-200"
-              />
-              <input
-                type="number"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="Price (₹) *"
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              />
-              <input
-                type="number"
-                value={areaSqFt}
-                onChange={(e) => setAreaSqFt(e.target.value)}
-                placeholder="Area (sq.ft)"
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              />
-              <input
-                type="text"
-                required
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="City *"
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              />
-              <input
-                type="text"
-                value={locality}
-                onChange={(e) => setLocality(e.target.value)}
-                placeholder="Locality"
-                className="px-3 py-2 rounded-xl border border-slate-200"
-              />
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {photos.map((p, idx) => (
-                <label
-                  key={idx}
-                  className="aspect-square rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden text-[10px] font-bold text-slate-500"
-                >
-                  {p ? (
-                    <img src={p} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
-                  ) : (
-                    <span>+ Photo {idx + 1}</span>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handlePhotoUpload(idx, e.target.files?.[0])}
-                  />
-                </label>
-              ))}
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-2 rounded-xl bg-[#D95A2B] text-white text-xs font-bold"
-              >
-                Submit Property
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
     </div>
   );
 };

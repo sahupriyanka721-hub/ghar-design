@@ -269,6 +269,7 @@ export const App: React.FC = () => {
         <Route path="/property-owner/dashboard" element={<PropertyOwnerDashboard />} />
         <Route path="/property-owner/add-property" element={<PropertyOwnerDashboard />} />
         <Route path="/property-vendor/dashboard" element={<PropertyOwnerDashboard />} />
+        <Route path="/property-vendor/add-property" element={<PropertyOwnerDashboard />} />
 
         {/* Customer Panel Dashboard (Sections 3 to 12) */}
         <Route path="/dashboard" element={<DashboardLayout />}>
