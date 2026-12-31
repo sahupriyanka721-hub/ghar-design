@@ -457,89 +457,84 @@ export const AdminProperties: React.FC = () => {
                     </tr>
                   ) : (
                     filteredVendors.map((v) => (
-                      <tr key={v.id} className="hover:bg-slate-50/80">
-                        <td className="py-3.5 px-4">
+                      <tr
+                        key={v.id}
+                        onClick={() => navigate(`/admin/properties/vendors/${v.id}`)}
+                        className="hover:bg-slate-50/80 cursor-pointer"
+                      >
+                        <td className="py-3 px-3">
                           <div className="font-bold text-slate-900">{v.name}</div>
                           <div className="text-xs font-mono text-slate-500">{v.id}</div>
                           <div className="text-xs text-slate-600 mt-0.5">
                             {v.phone} • {v.email}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3 px-3">
                           <div className="font-semibold text-slate-900">{v.vendorType}</div>
                           <div className="text-xs text-slate-500">
                             {v.firmName || 'Independent'} • {v.experienceYears} yrs
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-700">
+                        <td className="py-3 px-3 text-xs text-slate-700">
                           <div className="font-semibold">
                             {v.city}, {v.state} - {v.pincode}
                           </div>
-                          <div className="text-slate-500 truncate max-w-[180px]">{v.address}</div>
+                          <div className="text-slate-500 truncate max-w-[150px]">{v.address}</div>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3 px-3">
                           <div className="text-xs text-slate-700">PAN: {v.panNumber}</div>
                           <button
                             type="button"
-                            onClick={() => setKycModalVendor(v)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/admin/properties/vendors/${v.id}`);
+                            }}
                             className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold"
                           >
                             <FileCheck2 className="w-3 h-3" />
                             View KYC
                           </button>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                        <td className="py-3 px-3">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
                             ₹{v.onboardingFeeAmount} {v.onboardingFeeStatus}
                           </span>
                           <div className="text-[11px] font-mono text-slate-500 mt-1">
                             {v.paymentRef || 'N/A'}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3 px-3">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge(
                               v.status
                             )}`}
                           >
                             {v.status}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
-                          {v.status === 'PENDING_APPROVAL' || v.status === 'CHANGES_REQUESTED' ? (
-                            <>
+                        <td
+                          className="py-3 px-3 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex flex-col items-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/admin/properties/vendors/${v.id}`)}
+                              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-[#C85A32] text-white text-xs font-bold"
+                            >
+                              Review Vendor
+                            </button>
+                            {(v.status === 'PENDING_APPROVAL' ||
+                              v.status === 'CHANGES_REQUESTED') && (
                               <button
                                 type="button"
                                 onClick={() => handleVendorAction(v.id, 'APPROVED')}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
                               >
-                                ✓ Approve Vendor
+                                ✓ Approve
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => handleVendorAction(v.id, 'CHANGES_REQUESTED')}
-                                className="px-2.5 py-1.5 rounded-lg border border-amber-400 text-amber-800 hover:bg-amber-50 text-xs font-bold inline-flex items-center gap-1"
-                              >
-                                <AlertTriangle className="w-3 h-3" />
-                                Request Changes
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleVendorAction(v.id, 'REJECTED')}
-                                className="px-2.5 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold"
-                              >
-                                ⊗ Reject
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setKycModalVendor(v)}
-                              className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold"
-                            >
-                              Manage
-                            </button>
-                          )}
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))

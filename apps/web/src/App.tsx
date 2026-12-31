@@ -4,6 +4,7 @@ import { HomeLoanApply } from './pages/public/HomeLoanApply.js';
 import { HomeLoanEnquiry } from './pages/public/HomeLoanEnquiry.js';
 import { AdminProperties } from './pages/admin/AdminProperties.js';
 import { AdminPropertyReview } from './pages/admin/AdminPropertyReview.js';
+import { AdminPropertyVendorReview } from './pages/admin/AdminPropertyVendorReview.js';
 import { PropertiesMarketplace } from './pages/properties/PropertiesMarketplace.js';
 import { PropertyOwnerAuth } from './pages/property-owner/PropertyOwnerAuth.js';
 import { PropertyOwnerDashboard } from './pages/property-owner/PropertyOwnerDashboard.js';
@@ -467,6 +468,7 @@ export const App: React.FC = () => {
           <Route path="vendors" element={<AdminVendors />} />
           <Route path="properties" element={<AdminProperties />} />
           <Route path="properties/review/:id" element={<AdminPropertyReview />} />
+          <Route path="properties/vendors/:id" element={<AdminPropertyVendorReview />} />
           <Route path="materials" element={<AdminMaterialOrders />} />
           <Route path="calculator" element={<AdminCostCalculator />} />
           <Route path="cost-calculator" element={<AdminCostCalculator />} />
