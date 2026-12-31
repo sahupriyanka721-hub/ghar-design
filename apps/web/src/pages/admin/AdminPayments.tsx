@@ -75,6 +75,7 @@ export const SUB_VIEWS: Array<{ key: PaymentSubView; label: string; icon: any; c
   { key: 'CUSTOMER_HISTORY', label: '6. Customer Payment History', icon: Briefcase, countKey: 'customers' },
   { key: 'RECONCILIATION', label: '7. Payment Reconciliation', icon: ShieldCheck, countKey: 'reconciled' },
   { key: 'GATEWAY_TRANSACTIONS', label: '8. Payment Gateway Transactions', icon: Layers, countKey: 'gateways' },
+  { key: 'PROPERTY_LEDGER' as any, label: '9. Property & Vendor Ledger', icon: CreditCard, countKey: 'all' },
 ];
 
 export const AdminPayments: React.FC = () => {
@@ -711,7 +712,7 @@ export const AdminPayments: React.FC = () => {
                 : `Showing ${viewFilteredPayments.length} transaction records`}
             </span>
           </div>
-          <h2 className="text-base sm:text-lg font-black mt-1">
+          <h2 className="text-base sm:text-lg font-black mt-1 text-white">
             {selectedView === 'ALL' && 'Master Customer Payments & Platform Escrow Registry'}
             {selectedView === 'PENDING_VERIFICATION' && 'Direct Bank NEFT/RTGS & Offline Deposit Verification Queue'}
             {selectedView === 'SUCCESSFUL' && 'Verified & Cleared Platform Deposits Held in Escrow'}
@@ -720,6 +721,7 @@ export const AdminPayments: React.FC = () => {
             {selectedView === 'CUSTOMER_HISTORY' && 'Customer-Centric Lifetime Financial Ledger & Statements'}
             {selectedView === 'RECONCILIATION' && 'Automated Bank Reconciliation & UTR Matching (BRS)'}
             {selectedView === 'GATEWAY_TRANSACTIONS' && 'Payment Gateway Webhook Audit & Net Settlement Breakdown'}
+            {(selectedView as string) === 'PROPERTY_LEDGER' && 'Property Vendor Onboarding Fees & Marketplace Commissions'}
           </h2>
           <p className="text-xs text-slate-300 mt-1 max-w-2xl">
             {selectedView === 'ALL' && 'Unified transaction registry across Razorpay, Net Banking, and Bank Wires with escrow allocation and invoice references.'}
