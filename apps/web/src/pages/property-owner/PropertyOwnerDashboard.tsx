@@ -11,7 +11,6 @@ import {
   ChevronRight,
   MapPin,
 } from 'lucide-react';
-import { Header } from '../../components/common/Header.js';
 import {
   getProperties,
   saveProperty,
@@ -169,7 +168,6 @@ export const PropertyOwnerDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] flex flex-col font-sans">
-      <Header />
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
         {/* Top Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">

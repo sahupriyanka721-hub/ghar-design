@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Building2, Phone, Mail, Lock, User, ArrowRight } from 'lucide-react';
-import { Header } from '../../components/common/Header.js';
 import { setPropertyOwnerSession } from '../../data/propertyStore.js';
 import { useToast } from '../../context/ToastContext.js';
 
@@ -42,7 +41,6 @@ export const PropertyOwnerAuth: React.FC<PropertyOwnerAuthProps> = ({ initialMod
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] flex flex-col font-sans">
-      <Header />
       <main className="flex-1 flex items-center justify-center p-4 py-12">
         <div className="bg-white rounded-3xl border border-slate-200 shadow-xl max-w-md w-full p-6 sm:p-8 space-y-6">
           <div className="text-center space-y-1.5">
