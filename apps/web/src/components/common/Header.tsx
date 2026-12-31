@@ -120,14 +120,14 @@ export const Header: React.FC = () => {
           <BrandLogo size="md" />
         </Link>
         {/* Desktop Navigation Links - Modern Minimalist SaaS Style with Floating Pill */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 p-1 rounded-full bg-slate-50/80 border border-slate-200/70 shadow-2xs backdrop-blur-md">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 p-1 rounded-full bg-slate-50/80 border border-slate-200/70 shadow-2xs backdrop-blur-md">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.path;
             return (
               <React.Fragment key={link.path}>
                 <Link
                   to={link.path}
-                  className={`relative py-2 px-3 xl:px-3.5 rounded-full text-[13px] xl:text-[13.5px] font-semibold transition-colors duration-200 ${
+                  className={`relative whitespace-nowrap py-2 px-2.5 xl:px-3 rounded-full text-[12.5px] xl:text-[13px] font-semibold transition-colors duration-200 ${
                     isActive
                       ? 'text-navy-950 font-bold'
                       : 'text-slate-600 hover:text-navy-950 hover:bg-white/80'
@@ -151,7 +151,7 @@ export const Header: React.FC = () => {
                       type="button"
                       onClick={() => setPropertyDropdownOpen(!propertyDropdownOpen)}
                       onMouseEnter={() => setPropertyDropdownOpen(true)}
-                      className={`py-2 px-3 xl:px-3.5 rounded-full text-[13px] xl:text-[13.5px] font-semibold transition-colors duration-200 flex items-center gap-1 ${
+                      className={`whitespace-nowrap py-2 px-2.5 xl:px-3 rounded-full text-[12.5px] xl:text-[13px] font-semibold transition-colors duration-200 flex items-center gap-1 ${
                         location.pathname.startsWith('/properties')
                           ? 'text-navy-950 font-bold bg-white border border-slate-200/90 shadow-xs'
                           : 'text-slate-700 hover:text-navy-950 hover:bg-white/80'
@@ -199,7 +199,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => setExploreDropdownOpen(!exploreDropdownOpen)}
               onMouseEnter={() => setExploreDropdownOpen(true)}
-              className="py-2 px-3 xl:px-3.5 rounded-full text-[13px] xl:text-[13.5px] font-semibold text-slate-700 hover:text-navy-950 transition-colors duration-200 flex items-center gap-1"
+              className="whitespace-nowrap py-2 px-2.5 xl:px-3 rounded-full text-[12.5px] xl:text-[13px] font-semibold text-slate-700 hover:text-navy-950 transition-colors duration-200 flex items-center gap-1"
             >
               <span>Explore</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${exploreDropdownOpen ? 'rotate-180' : ''}`} />
@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => setPartnersDropdownOpen(!partnersDropdownOpen)}
               onMouseEnter={() => setPartnersDropdownOpen(true)}
-              className={`py-2 px-3 xl:px-3.5 rounded-full text-[13px] xl:text-[13.5px] font-semibold transition-colors duration-200 flex items-center gap-1.5 ${
+              className={`whitespace-nowrap py-2 px-2.5 xl:px-3 rounded-full text-[12.5px] xl:text-[13px] font-semibold transition-colors duration-200 flex items-center gap-1.5 ${
                 partnersDropdownOpen ||
                 location.pathname.startsWith('/vendor') ||
                 location.pathname.startsWith('/architect') ||

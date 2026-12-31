@@ -17,7 +17,6 @@ import {
   KeyRound,
   Sparkles,
 } from 'lucide-react';
-import { Header } from '../../components/common/Header.js';
 import { Footer } from '../../components/common/Footer.js';
 import {
   getProperties,
@@ -124,7 +123,6 @@ export const PropertiesMarketplace: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-slate-800 flex flex-col font-sans">
-      <Header />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-b from-[#F5EFE6] to-[#FAF7F2] border-b border-amber-200/50 py-10 px-4">
