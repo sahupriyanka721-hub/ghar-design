@@ -17,6 +17,7 @@ import {
 } from '../../data/adminRbacStore.js';
 import {
   LayoutDashboard,
+  Building2,
   Users,
   Layers,
   FileText,

@@ -187,9 +187,7 @@ async function syncFetch(method: 'GET' | 'POST', payload?: any): Promise<any> {
   const RELAY_URL = 'https://kvdb.io/5bWkP9mZ1xQ4vN7rT2yJ8d/ghardesign_cloud_sync_v2';
   void ARCHITECTS_RELAY_URL;
   void INTERIOR_RELAY_URL;
-  const kvDisabled = (() => {
-    try { return sessionStorage.getItem('ghardesign_kv_disabled') === '1'; } catch { return false; }
-  })();
+  const kvDisabled = true; // Disabled dead kvdb.io relay to prevent 404 console spam
   if (!kvDisabled) {
     try {
       if (method === 'GET') {
