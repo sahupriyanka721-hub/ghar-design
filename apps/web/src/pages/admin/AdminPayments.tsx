@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PropertyCommissionTransactionsCard } from '../../components/admin/PropertyAdminIntegrations.js';
+import { getPropertyCommissions } from '../../data/propertyStore.js';
 import { formatINR, formatDate } from '../../lib/utils.js';
 import { useToast } from '../../context/ToastContext.js';
 import { Badge } from '../../components/common/Badge.js';
@@ -743,13 +744,19 @@ export const AdminPayments: React.FC = () => {
             <span className="text-lg font-mono font-black text-amber-300">
               {selectedView === 'CUSTOMER_HISTORY'
                 ? formatINR(customerHistoryList.reduce((sum, c) => sum + c.totalPaidPaise, 0))
+                : (selectedView as string) === 'PROPERTY_LEDGER'
+                ? formatINR(
+                    getPropertyCommissions().reduce((sum, t) => sum + (Number(t.amount) || 0) * 100, 0)
+                  )
                 : formatINR(viewFilteredPayments.reduce((sum, p) => sum + p.grossAmountPaise, 0))}
             </span>
           </div>
         </div>
       </div>
 
-      {selectedView !== 'ESCROW_LEDGER' ? (
+      {(selectedView as string) === 'PROPERTY_LEDGER' ? (
+        <PropertyCommissionTransactionsCard />
+      ) : selectedView !== 'ESCROW_LEDGER' ? (
         <>
           {/* Secondary Purpose & Method Filter Bar (for tabular views) */}
           {selectedView !== 'CUSTOMER_HISTORY' && (
@@ -1927,7 +1934,6 @@ export const AdminPayments: React.FC = () => {
           </div>
         </div>
       )}
-      <PropertyCommissionTransactionsCard />
     </div>
   );
 };
