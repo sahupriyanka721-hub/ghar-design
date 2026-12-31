@@ -258,6 +258,7 @@ export const App: React.FC = () => {
           <Route path="/properties" element={<PropertiesMarketplace />} />
           <Route path="/property-owner/login" element={<PropertyOwnerAuth initialMode="LOGIN" />} />
           <Route path="/property-owner/register" element={<PropertyOwnerAuth initialMode="REGISTER" />} />
+          <Route path="/property-vendor/register" element={<PropertyOwnerAuth initialMode="REGISTER" />} />
           <Route path="/property-owner/dashboard" element={<PropertyOwnerDashboard />} />
           <Route path="/property-owner/add-property" element={<PropertyOwnerDashboard />} />
           <Route path="/terms" element={<Terms />} />

@@ -12,18 +12,23 @@ import {
 import {
   formatPropertyPrice,
   getProperties,
+  getPropertyVendors,
   PropertyListing,
   PropertyStatus,
+  PropertyVendorAccount,
+  updatePropertyVendorStatus,
 } from '../../data/propertyStore.js';
 
 export const AdminProperties: React.FC = () => {
   const navigate = useNavigate();
   const [properties, setProperties] = useState<PropertyListing[]>([]);
+  const [vendors, setVendors] = useState<PropertyVendorAccount[]>([]);
   const [statusFilter, setStatusFilter] = useState<'ALL' | PropertyStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   const loadProperties = () => {
     setProperties(getProperties());
+    setVendors(getPropertyVendors());
   };
 
   useEffect(() => {
@@ -241,6 +246,72 @@ export const AdminProperties: React.FC = () => {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Registered Property Vendors (5-Step Onboarding) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-black text-slate-900">
+              Registered Property Vendors (5-Step Onboarding)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Verify KYC documents and ₹500 Onboarding Fee status before approving Property Vendors.
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+            {vendors.length} Vendors
+          </span>
+        </div>
+        {vendors.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            No new Property Vendor registrations yet.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {vendors.map((v) => (
+              <div
+                key={v.id}
+                className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              >
+                <div>
+                  <div className="font-bold text-slate-900">
+                    {v.name} ({v.vendorType}) • <span className="font-mono">{v.id}</span>
+                  </div>
+                  <div className="text-slate-600 mt-0.5">
+                    {v.phone} • {v.city}, {v.state} • PAN: {v.panNumber} •{' '}
+                    <span className="text-emerald-700 font-bold">
+                      ₹{v.onboardingFeeAmount} {v.onboardingFeeStatus}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-bold">
+                    {v.status}
+                  </span>
+                  {v.status !== 'APPROVED' && (
+                    <button
+                      type="button"
+                      onClick={() => setVendors(updatePropertyVendorStatus(v.id, 'APPROVED'))}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold"
+                    >
+                      Approve
+                    </button>
+                  )}
+                  {v.status !== 'REJECTED' && (
+                    <button
+                      type="button"
+                      onClick={() => setVendors(updatePropertyVendorStatus(v.id, 'REJECTED'))}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
+                    >
+                      Reject
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

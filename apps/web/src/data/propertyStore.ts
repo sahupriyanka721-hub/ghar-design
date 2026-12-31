@@ -519,3 +519,104 @@ export const pushPropertyNotification = (
   } catch {}
   return entry;
 };
+
+// --- Property Vendor Accounts (5-Step Onboarding) ---
+export interface PropertyVendorAccount {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  password?: string;
+  vendorType: 'Individual Owner' | 'Real Estate Broker' | 'Builder / Developer';
+  firmName?: string;
+  city: string;
+  state: string;
+  locality: string;
+  pincode: string;
+  address: string;
+  experienceYears: string;
+  panNumber: string;
+  panFileName?: string;
+  aadhaarNumber: string;
+  aadhaarFileName?: string;
+  reraNumber?: string;
+  bankOrUpi?: string;
+  onboardingFeeStatus: 'PAID' | 'PENDING';
+  onboardingFeeAmount: number;
+  paymentRef?: string;
+  paymentMethod?: string;
+  status: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+}
+
+const PROPERTY_VENDORS_KEY = 'buildghar_property_vendors_v1';
+
+export const getPropertyVendors = (): PropertyVendorAccount[] => {
+  try {
+    const raw = localStorage.getItem(PROPERTY_VENDORS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const savePropertyVendor = (vendor: PropertyVendorAccount): PropertyVendorAccount[] => {
+  const current = getPropertyVendors();
+  const updated = [vendor, ...current.filter((v) => v.id !== vendor.id)];
+  try {
+    localStorage.setItem(PROPERTY_VENDORS_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    appendAuditTrailEntry({
+      category: 'CUSTOMER_ACTIVITY',
+      actorName: vendor.name,
+      actorRole: 'PROPERTY_VENDOR',
+      actorEmail: vendor.email,
+      actionCode: 'REGISTER_PROPERTY_VENDOR',
+      targetEntity: 'PROPERTY_VENDOR',
+      targetId: vendor.id,
+      newState: vendor.status,
+      ipAddress: '103.21.244.18',
+      deviceOrChannel: 'Property Vendor Onboarding',
+      status: 'SUCCESS',
+      details: `Registered Property Vendor "${vendor.name}" (${vendor.vendorType}) in ${vendor.city}.`,
+    });
+    if (vendor.onboardingFeeStatus === 'PAID') {
+      appendAuditTrailEntry({
+        category: 'PAYMENT_ACTIVITY',
+        actorName: vendor.name,
+        actorRole: 'PROPERTY_VENDOR',
+        actorEmail: vendor.email,
+        actionCode: 'PROPERTY_VENDOR_ONBOARDING_FEE',
+        targetEntity: 'ONBOARDING_FEE',
+        targetId: vendor.id,
+        newState: 'COLLECTED',
+        amountRupees: vendor.onboardingFeeAmount,
+        utrOrTxnId: vendor.paymentRef,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: vendor.paymentMethod || 'UPI',
+        status: 'SUCCESS',
+        details: `Collected ₹${vendor.onboardingFeeAmount} Property Vendor Onboarding Fee (Ref: ${vendor.paymentRef || 'N/A'}).`,
+      });
+    }
+    pushPropertyNotification({
+      audience: 'ADMIN',
+      title: 'New Property Vendor Registered',
+      message: `${vendor.name} (${vendor.vendorType}) completed 5-step onboarding & paid ₹${vendor.onboardingFeeAmount}.`,
+      propertyId: vendor.id,
+    });
+  } catch {}
+  return updated;
+};
+
+export const updatePropertyVendorStatus = (
+  id: string,
+  status: 'APPROVED' | 'REJECTED'
+): PropertyVendorAccount[] => {
+  const current = getPropertyVendors();
+  const updated = current.map((v) => (v.id === id ? { ...v, status } : v));
+  try {
+    localStorage.setItem(PROPERTY_VENDORS_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+  } catch {}
+  return updated;
+};
