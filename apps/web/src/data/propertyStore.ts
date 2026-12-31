@@ -1,3 +1,5 @@
+import { appendAuditTrailEntry } from './auditTrailStore.js';
+
 export type ListingMode = 'BUY' | 'RENT';
 export type PropertyCategory = 'Residential' | 'Commercial';
 
@@ -205,6 +207,22 @@ export const saveProperty = (prop: PropertyListing): PropertyListing[] => {
   try {
     localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    if (idx < 0) {
+      appendAuditTrailEntry({
+        category: 'CUSTOMER_ACTIVITY',
+        actorName: prop.ownerName || 'Property Owner',
+        actorRole: 'PROPERTY_OWNER',
+        actorEmail: prop.ownerEmail,
+        actionCode: 'SUBMIT_PROPERTY_LISTING',
+        targetEntity: 'PROPERTY_LISTING',
+        targetId: prop.id,
+        newState: prop.status,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Property Owner Portal',
+        status: 'SUCCESS',
+        details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
+      });
+    }
   } catch {}
   return updated;
 };
@@ -215,6 +233,22 @@ export const updatePropertyStatus = (id: string, status: PropertyListing['status
   try {
     localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    if (idx < 0) {
+      appendAuditTrailEntry({
+        category: 'CUSTOMER_ACTIVITY',
+        actorName: prop.ownerName || 'Property Owner',
+        actorRole: 'PROPERTY_OWNER',
+        actorEmail: prop.ownerEmail,
+        actionCode: 'SUBMIT_PROPERTY_LISTING',
+        targetEntity: 'PROPERTY_LISTING',
+        targetId: prop.id,
+        newState: prop.status,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Property Owner Portal',
+        status: 'SUCCESS',
+        details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
+      });
+    }
   } catch {}
   return updated;
 };
@@ -225,6 +259,22 @@ export const deleteProperty = (id: string): PropertyListing[] => {
   try {
     localStorage.setItem(PROPERTIES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    if (idx < 0) {
+      appendAuditTrailEntry({
+        category: 'CUSTOMER_ACTIVITY',
+        actorName: prop.ownerName || 'Property Owner',
+        actorRole: 'PROPERTY_OWNER',
+        actorEmail: prop.ownerEmail,
+        actionCode: 'SUBMIT_PROPERTY_LISTING',
+        targetEntity: 'PROPERTY_LISTING',
+        targetId: prop.id,
+        newState: prop.status,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Property Owner Portal',
+        status: 'SUCCESS',
+        details: `Submitted ${prop.mode} listing "${prop.title}" in ${prop.city}.`,
+      });
+    }
   } catch {}
   return updated;
 };
@@ -246,6 +296,19 @@ export const savePropertyEnquiry = (enq: PropertyEnquiry): void => {
   try {
     localStorage.setItem(ENQUIRIES_KEY, JSON.stringify(updated));
     window.dispatchEvent(new Event('PROPERTIES_UPDATED'));
+    appendAuditTrailEntry({
+      category: 'CUSTOMER_ACTIVITY',
+      actorName: enq.customerName || 'Customer',
+      actorRole: 'CUSTOMER',
+      actionCode: 'PROPERTY_SITE_VISIT_REQUEST',
+      targetEntity: 'PROPERTY_ENQUIRY',
+      targetId: enq.propertyId,
+      newState: 'REQUESTED',
+      ipAddress: '103.21.244.18',
+      deviceOrChannel: 'Property Marketplace',
+      status: 'SUCCESS',
+      details: `${enq.customerName} (${enq.customerPhone}) requested a site visit for ${enq.propertyTitle}.`,
+    });
   } catch {}
 };
 

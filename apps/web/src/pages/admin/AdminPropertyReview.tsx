@@ -26,6 +26,7 @@ import {
   PropertyListing,
   updatePropertyStatus,
 } from '../../data/propertyStore.js';
+import { appendAuditTrailEntry } from '../../data/auditTrailStore.js';
 
 export const AdminPropertyReview: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -88,9 +89,67 @@ export const AdminPropertyReview: React.FC = () => {
     status: 'APPROVED' | 'CHANGES_REQUESTED' | 'REJECTED',
     label: string
   ) => {
+    const prevStatus = property.status;
     updatePropertyStatus(property.id, status, adminNotes);
     setProperty({ ...property, status, adminNotes });
     window.dispatchEvent(new Event('buildghar_properties_updated'));
+
+    const actionCode =
+      status === 'APPROVED'
+        ? 'APPROVE_PROPERTY'
+        : status === 'REJECTED'
+        ? 'REJECT_PROPERTY'
+        : 'REQUEST_PROPERTY_CHANGES';
+
+    appendAuditTrailEntry({
+      category: 'ADMIN_ACTIVITY',
+      actorName: 'Platform Super Admin',
+      actorRole: 'SUPER_ADMIN',
+      actorEmail: 'admin@buildghar.com',
+      actionCode,
+      targetEntity: 'PROPERTY_LISTING',
+      targetId: property.id,
+      previousState: prevStatus,
+      newState: status,
+      ipAddress: '103.21.244.18',
+      deviceOrChannel: 'Admin Console',
+      status: status === 'REJECTED' ? 'WARNING' : 'SUCCESS',
+      details: `${actionCode} for "${property.title}" (${property.city}). ${adminNotes ? `Notes: ${adminNotes}` : ''}`,
+    });
+
+    appendAuditTrailEntry({
+      category: 'STATUS_HISTORY',
+      actorName: 'Platform Super Admin',
+      actorRole: 'SUPER_ADMIN',
+      actionCode: 'PROPERTY_STATUS_CHANGED',
+      targetEntity: 'PROPERTY_LISTING',
+      targetId: property.id,
+      previousState: prevStatus,
+      newState: status,
+      ipAddress: '103.21.244.18',
+      deviceOrChannel: 'Admin Console',
+      status: 'SUCCESS',
+      details: `Property listing #${property.id} transitioned from ${prevStatus} to ${status}.`,
+    });
+
+    if (status === 'APPROVED') {
+      appendAuditTrailEntry({
+        category: 'PAYMENT_ACTIVITY',
+        actorName: property.ownerName,
+        actorRole: 'PROPERTY_OWNER',
+        actionCode: 'PROPERTY_COMMISSION_PENDING',
+        targetEntity: 'PROPERTY_COMMISSION',
+        targetId: property.id,
+        previousState: 'UNLISTED',
+        newState: 'PENDING',
+        amountRupees: estimatedCommission,
+        ipAddress: '103.21.244.18',
+        deviceOrChannel: 'Property Marketplace',
+        status: 'SUCCESS',
+        details: `Estimated platform commission ₹${estimatedCommission.toLocaleString('en-IN')} recorded as PENDING for ${property.title}.`,
+      });
+    }
+
     showToast(label);
   };
 
@@ -102,6 +161,21 @@ export const AdminPropertyReview: React.FC = () => {
   };
 
   const handleDelete = () => {
+    appendAuditTrailEntry({
+      category: 'ADMIN_ACTIVITY',
+      actorName: 'Platform Super Admin',
+      actorRole: 'SUPER_ADMIN',
+      actorEmail: 'admin@buildghar.com',
+      actionCode: 'DELETE_PROPERTY',
+      targetEntity: 'PROPERTY_LISTING',
+      targetId: property.id,
+      previousState: property.status,
+      newState: 'DELETED',
+      ipAddress: '103.21.244.18',
+      deviceOrChannel: 'Admin Console',
+      status: 'WARNING',
+      details: `Deleted property listing "${property.title}" (#${property.id}).`,
+    });
     deleteProperty(property.id);
     window.dispatchEvent(new Event('buildghar_properties_updated'));
     navigate('/admin/properties');
