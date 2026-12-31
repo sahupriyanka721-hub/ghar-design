@@ -37,11 +37,14 @@ export const AdminProperties: React.FC = () => {
     };
   }, []);
 
+  const isApprovedOrActive = (status: string) =>
+    status === 'APPROVED' || status === 'ACTIVE';
+
   const counts = useMemo(() => {
     return {
       ALL: properties.length,
       PENDING_APPROVAL: properties.filter((p) => p.status === 'PENDING_APPROVAL').length,
-      APPROVED: properties.filter((p) => p.status === 'APPROVED').length,
+      APPROVED: properties.filter((p) => isApprovedOrActive(p.status)).length,
       CHANGES_REQUESTED: properties.filter((p) => p.status === 'CHANGES_REQUESTED').length,
       REJECTED: properties.filter((p) => p.status === 'REJECTED').length,
     };
@@ -49,7 +52,11 @@ export const AdminProperties: React.FC = () => {
 
   const filtered = useMemo(() => {
     return properties
-      .filter((p) => (statusFilter === 'ALL' ? true : p.status === statusFilter))
+      .filter((p) => {
+        if (statusFilter === 'ALL') return true;
+        if (statusFilter === 'APPROVED') return isApprovedOrActive(p.status);
+        return p.status === statusFilter;
+      })
       .filter((p) => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return true;
