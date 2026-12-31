@@ -76,7 +76,7 @@ export const SUB_VIEWS: Array<{ key: PaymentSubView; label: string; icon: any; c
   { key: 'CUSTOMER_HISTORY', label: '6. Customer Payment History', icon: Briefcase, countKey: 'customers' },
   { key: 'RECONCILIATION', label: '7. Payment Reconciliation', icon: ShieldCheck, countKey: 'reconciled' },
   { key: 'GATEWAY_TRANSACTIONS', label: '8. Payment Gateway Transactions', icon: Layers, countKey: 'gateways' },
-  { key: 'PROPERTY_LEDGER' as any, label: '9. Property & Vendor Ledger', icon: CreditCard, countKey: 'all' },
+  { key: 'PROPERTY_LEDGER' as any, label: '9. Property & Vendor Ledger', icon: CreditCard, countKey: 'propertyLedger' },
 ];
 
 export const AdminPayments: React.FC = () => {
@@ -204,6 +204,7 @@ export const AdminPayments: React.FC = () => {
       customers: new Set(payments.map((p) => p.customerId || p.customerPhone)).size,
       reconciled: payments.filter((p) => p.reconciliationStatus === 'MATCHED').length,
       gateways: payments.filter((p) => Boolean(p.gatewayPaymentId || p.gatewayOrderId)).length,
+      propertyLedger: getPropertyCommissions().length,
     };
   }, [payments]);
 
@@ -710,6 +711,8 @@ export const AdminPayments: React.FC = () => {
             <span className="text-xs text-slate-300">
               {selectedView === 'CUSTOMER_HISTORY'
                 ? `Showing ${customerHistoryList.length} customer accounts`
+                : (selectedView as string) === 'PROPERTY_LEDGER'
+                ? `Showing ${getPropertyCommissions().length} transaction records`
                 : `Showing ${viewFilteredPayments.length} transaction records`}
             </span>
           </div>
