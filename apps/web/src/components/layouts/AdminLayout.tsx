@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext.js';
 import { BrandLogo } from '../common/BrandLogo.js';
 import { SectionErrorBoundary } from '../common/SectionErrorBoundary.js';
 import { getAdminByPhone } from '../../data/customerStore.js';
+import { getProperties } from '../../data/propertyStore.js';
 import { pullFromCloud, pushToCloud } from '../../data/cloudSync.js';
 import {
   MasterAdminRole,
@@ -1180,7 +1181,23 @@ export const AdminLayout: React.FC = () => {
                     {isExpanded && (
                       <div className="pl-4 pr-1 py-1 space-y-0.5 border-l-2 border-blue-200 ml-4 animate-in fade-in duration-150">
                         {item.subItems.map((sub: any) => {
-                          const currentViewParam = new URLSearchParams(location.search).get('view');
+                          const searchParams = new URLSearchParams(location.search);
+                          const currentViewParam =
+                            searchParams.get('view') ||
+                            searchParams.get('status') ||
+                            (searchParams.get('tab') === 'vendors' ? 'VENDORS' : null);
+                          const propCount =
+                            item.path === '/admin/properties' && sub.view !== 'VENDORS'
+                              ? (() => {
+                                  const all = getProperties();
+                                  if (sub.view === 'ALL') return all.length;
+                                  if (sub.view === 'APPROVED')
+                                    return all.filter(
+                                      (p) => p.status === 'APPROVED' || p.status === 'ACTIVE'
+                                    ).length;
+                                  return all.filter((p) => p.status === sub.view).length;
+                                })()
+                              : null;
                           const isSubActive =
                             location.pathname.startsWith(item.path) &&
                             (currentViewParam === sub.view ||
@@ -1210,18 +1227,32 @@ export const AdminLayout: React.FC = () => {
                               key={sub.path}
                               to={sub.path}
                               onClick={() => setSidebarOpen(false)}
-                              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] transition font-medium ${
+                              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] transition font-medium ${
                                 isSubActive
                                   ? 'bg-blue-600 text-white font-bold shadow-xs'
-                                  : 'text-slate-600 hover:text-navy-950 hover:bg-blue-50'
+                                  : 'text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  isSubActive ? 'bg-amber-300' : 'bg-slate-300'
-                                }`}
-                              />
                               <span className="truncate">{sub.label}</span>
+                              {propCount !== null && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                    isSubActive
+                                      ? 'bg-white/20 text-white'
+                                      : sub.view === 'PENDING_APPROVAL'
+                                      ? 'bg-amber-100 text-amber-800'
+                                      : sub.view === 'APPROVED'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : sub.view === 'CHANGES_REQUESTED'
+                                      ? 'bg-orange-100 text-orange-800'
+                                      : sub.view === 'REJECTED'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-slate-200 text-slate-700'
+                                  }`}
+                                >
+                                  {propCount}
+                                </span>
+                              )}
                             </Link>
                           );
                         })}
