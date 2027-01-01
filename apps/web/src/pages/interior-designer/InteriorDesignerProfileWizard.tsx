@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { IndianBankCombobox } from '../../components/common/IndianBankCombobox.js';
 import { OnboardingFeeStep, OnboardingFeePaymentData } from '../../components/common/OnboardingFeeStep.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -2806,12 +2807,9 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Bank Name <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <IndianBankCombobox
                     value={bank.bankName}
-                    onChange={(e) => setBank({ ...bank, bankName: e.target.value })}
-                    placeholder="Type to search Bank (e.g. HDFC, SBI, ICICI, Axis, PNB)..."
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    onChange={(val) => setBank({ ...bank, bankName: val })}
                   />
                 </div>
 
