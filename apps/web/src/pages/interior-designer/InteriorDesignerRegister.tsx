@@ -26,6 +26,8 @@ import { saveInteriorDesignerAccount, getInteriorDesignerByPhone } from '../../d
 export const InteriorDesignerRegister: React.FC = () => {
   const [step, setStep] = useState<'DETAILS' | 'OTP'>('DETAILS');
   const [name, setName] = useState('');
+  const [firmName, setFirmName] = useState('');
+  const [qualificationConfirmed, setQualificationConfirmed] = useState(false);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -233,7 +235,7 @@ export const InteriorDesignerRegister: React.FC = () => {
               >
                 {step === 'OTP' ? <CheckCircle2 className="w-4 h-4" /> : '1'}
               </span>
-              <span className="text-xs font-bold text-slate-700">Mobile & Identity</span>
+              <span className="text-xs font-bold text-slate-700">Phone & Identity</span>
             </div>
             <div className="flex items-center gap-2">
               <span
@@ -250,16 +252,31 @@ export const InteriorDesignerRegister: React.FC = () => {
           {step === 'DETAILS' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
-                <h3 className="text-xl font-black font-display text-navy-950">Interior Designer Sign Up</h3>
+                <h3 className="text-xl font-black font-display text-navy-950">Interior Designer Partner Sign Up</h3>
                 <p className="text-xs text-slate-500 mt-1">
-                  Enter your mobile number to begin Professional Profile onboarding.
+                  Enter your contact details to begin profile verification.
                 </p>
+              </div>
+
+              {/* Firm / Studio Name */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Firm / Studio Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={firmName}
+                  onChange={(e) => setFirmName(e.target.value)}
+                  placeholder="Enter firm / studio name"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500 focus:bg-white transition"
+                />
               </div>
 
               {/* Lead Name */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Professional Full Name <span className="text-rose-500">*</span>
+                  Principal Designer / Full Name <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -268,7 +285,7 @@ export const InteriorDesignerRegister: React.FC = () => {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
+                    placeholder="Enter principal designer full name"
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500 focus:bg-white transition"
                   />
                 </div>
@@ -314,7 +331,7 @@ export const InteriorDesignerRegister: React.FC = () => {
               </div>
 
               {/* Agreements */}
-              <div className="pt-2 text-[11px] text-slate-600">
+              <div className="pt-2 space-y-2 text-[11px] text-slate-600">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -323,7 +340,18 @@ export const InteriorDesignerRegister: React.FC = () => {
                     className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                   />
                   <span>
-                    I agree to the BuildGhar Professional Partner Terms & Conditions, 100% Escrow Milestone Payout Guidelines, and Privacy Policy.
+                    I agree to the BuildGhar Partner Master Terms &amp; 100% Escrow Milestone Payout Guidelines.
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={qualificationConfirmed}
+                    onChange={(e) => setQualificationConfirmed(e.target.checked)}
+                    className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>
+                    I confirm holding a valid Interior Design qualification / diploma / firm registration or verified portfolio.
                   </span>
                 </label>
               </div>
@@ -331,8 +359,16 @@ export const InteriorDesignerRegister: React.FC = () => {
               {/* CTA */}
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 group"
+                disabled={
+                  loading ||
+                  !firmName.trim() ||
+                  !name.trim() ||
+                  phone.length !== 10 ||
+                  !email.trim() ||
+                  !termsAgreed ||
+                  !qualificationConfirmed
+                }
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 hover:from-sky-500 hover:to-blue-600 disabled:opacity-50 text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 group"
               >
                 <span>{loading ? 'Dispatching OTP...' : 'Send Verification OTP'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
