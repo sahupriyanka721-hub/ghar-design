@@ -522,7 +522,12 @@ export const AdminLayout: React.FC = () => {
       path: '/admin/properties',
       icon: Building2,
       subItems: [
-        { label: 'All Property Listings', path: '/admin/properties', view: 'ALL' },
+        { label: 'Property Vendors (KYC & Fees)', path: '/admin/properties?tab=vendors', view: 'VENDORS' },
+        { label: 'All Listings', path: '/admin/properties?status=ALL', view: 'ALL' },
+        { label: 'Pending Approval', path: '/admin/properties?status=PENDING_APPROVAL', view: 'PENDING_APPROVAL' },
+        { label: 'Approved & Live', path: '/admin/properties?status=APPROVED', view: 'APPROVED' },
+        { label: 'Changes Requested', path: '/admin/properties?status=CHANGES_REQUESTED', view: 'CHANGES_REQUESTED' },
+        { label: 'Rejected', path: '/admin/properties?status=REJECTED', view: 'REJECTED' },
       ],
     },
     {

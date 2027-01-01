@@ -32,7 +32,20 @@ export const AdminProperties: React.FC = () => {
 
   const [properties, setProperties] = useState<PropertyListing[]>([]);
   const [vendors, setVendors] = useState<PropertyVendorAccount[]>([]);
-  const [statusFilter, setStatusFilter] = useState<'ALL' | PropertyStatus>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | PropertyStatus>(
+    (searchParams.get('status') as 'ALL' | PropertyStatus) || 'ALL'
+  );
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    const statusParam = searchParams.get('status') as 'ALL' | PropertyStatus | null;
+    if (tabParam === 'vendors') {
+      setActiveTab('vendors');
+    } else {
+      setActiveTab('listings');
+      if (statusParam) setStatusFilter(statusParam);
+    }
+  }, [searchParams]);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Vendors tab filters

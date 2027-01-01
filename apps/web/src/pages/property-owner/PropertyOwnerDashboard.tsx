@@ -61,6 +61,10 @@ export const PropertyOwnerDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<SidebarTab>(
     location.pathname.includes('add-property') ? 'ADD_PROPERTY' : 'OVERVIEW'
   );
+  const [listingStatusFilter, setListingStatusFilter] = useState<
+    'ALL' | 'PENDING_APPROVAL' | 'APPROVED' | 'CHANGES_REQUESTED' | 'REJECTED'
+  >('ALL');
+  const [listingsMenuOpen, setListingsMenuOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -173,13 +177,27 @@ export const PropertyOwnerDashboard: React.FC = () => {
     const active = myListings.filter(
       (p) => p.status === 'APPROVED' || p.status === 'ACTIVE'
     ).length;
+    const pending = myListings.filter((p) => p.status === 'PENDING_APPROVAL').length;
+    const changes = myListings.filter((p) => p.status === 'CHANGES_REQUESTED').length;
+    const rejected = myListings.filter((p) => p.status === 'REJECTED').length;
     return {
       total: myListings.length,
       active,
+      pending,
+      changes,
+      rejected,
       closed: 0,
       leads: myEnquiries.length,
     };
   }, [myListings, myEnquiries]);
+
+  const filteredMyListings = useMemo(() => {
+    if (listingStatusFilter === 'ALL') return myListings;
+    if (listingStatusFilter === 'APPROVED') {
+      return myListings.filter((p) => p.status === 'APPROVED' || p.status === 'ACTIVE');
+    }
+    return myListings.filter((p) => p.status === listingStatusFilter);
+  }, [myListings, listingStatusFilter]);
 
   if (!session) return null;
 
@@ -342,49 +360,96 @@ export const PropertyOwnerDashboard: React.FC = () => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between transition ${
-                    isActive
-                      ? 'bg-[#D95A2B] text-white shadow-sm'
-                      : 'text-slate-700 hover:bg-[#FAF6EE]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <div className="truncate">
-                      <div className="truncate">{item.label}</div>
-                      {item.sub && (
-                        <div
-                          className={`text-[10px] font-normal ${
-                            isActive ? 'text-orange-100' : 'text-slate-400'
-                          }`}
-                        >
-                          {item.sub}
-                        </div>
-                      )}
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (item.id === 'LISTINGS') {
+                        setListingsMenuOpen((o) => !o);
+                      }
+                      setActiveTab(item.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between transition ${
+                      isActive
+                        ? 'bg-[#D95A2B] text-white shadow-sm'
+                        : 'text-slate-700 hover:bg-[#FAF6EE]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <div className="truncate">
+                        <div className="truncate">{item.label}</div>
+                        {item.sub && (
+                          <div
+                            className={`text-[10px] font-normal ${
+                              isActive ? 'text-orange-100' : 'text-slate-400'
+                            }`}
+                          >
+                            {item.sub}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  {item.id === 'LISTINGS' && (
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveTab('ADD_PROPERTY');
-                        navigate('/property-owner/add-property');
-                      }}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                        isActive ? 'bg-white text-[#D95A2B]' : 'bg-orange-100 text-[#D95A2B]'
-                      }`}
-                    >
-                      + Add
-                    </span>
-                  )}
-                </button>
+                    {item.id === 'LISTINGS' && (
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveTab('ADD_PROPERTY');
+                          navigate('/property-owner/add-property');
+                        }}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                          isActive ? 'bg-white text-[#D95A2B]' : 'bg-orange-100 text-[#D95A2B]'
+                        }`}
+                      >
+                        + Add
+                      </span>
+                    )}
+                  </button>
+                  {item.id === 'LISTINGS' &&
+                    (listingsMenuOpen || activeTab === 'LISTINGS' || activeTab === 'ADD_PROPERTY') && (
+                      <div className="ml-6 mt-1 space-y-1 border-l-2 border-amber-200/80 pl-2.5">
+                        {[
+                          { key: 'ALL', label: 'All Listings', count: stats.total },
+                          { key: 'PENDING_APPROVAL', label: 'Pending Approval', count: stats.pending },
+                          { key: 'APPROVED', label: 'Approved & Live', count: stats.active },
+                          { key: 'CHANGES_REQUESTED', label: 'Changes Requested', count: stats.changes },
+                          { key: 'REJECTED', label: 'Rejected', count: stats.rejected },
+                        ].map((sub) => (
+                          <button
+                            key={sub.key}
+                            type="button"
+                            onClick={() => {
+                              setListingStatusFilter(sub.key as any);
+                              setActiveTab('LISTINGS');
+                              setMobileSidebarOpen(false);
+                            }}
+                            className={`w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-between transition ${
+                              activeTab === 'LISTINGS' && listingStatusFilter === sub.key
+                                ? 'bg-orange-50 text-[#D95A2B]'
+                                : 'text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span>{sub.label}</span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">
+                              {sub.count}
+                            </span>
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveTab('ADD_PROPERTY');
+                            navigate('/property-owner/add-property');
+                            setMobileSidebarOpen(false);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-left text-[#D95A2B] hover:bg-orange-50"
+                        >
+                          + Add New Property
+                        </button>
+                      </div>
+                    )}
+                </div>
               );
             })}
           </div>
@@ -633,11 +698,11 @@ export const PropertyOwnerDashboard: React.FC = () => {
                   + Add Property
                 </button>
               </div>
-              {myListings.length === 0 ? (
-                <p className="text-xs text-slate-500">No properties listed yet.</p>
+              {filteredMyListings.length === 0 ? (
+                <p className="text-xs text-slate-500">No properties found for this filter.</p>
               ) : (
                 <div className="space-y-3">
-                  {myListings.map((p) => (
+                  {filteredMyListings.map((p) => (
                     <div
                       key={p.id}
                       className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
