@@ -12,6 +12,8 @@ import {
   FileCheck,
   Eye,
   SlidersHorizontal,
+  Search,
+  X,
 } from 'lucide-react';
 
 const BUILDGHAR_SLIDES = [
@@ -57,6 +59,41 @@ export const Hero: React.FC = () => {
 
   // Interactive Estimator State
   const [selectedService, setSelectedService] = useState('planning');
+  const [serviceSearch, setServiceSearch] = useState('2D Map & 3D Elevation');
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
+
+  const availableServices = React.useMemo(() => {
+    const defaults = [
+      { id: 'planning', label: '2D Map & 3D Elevation', icon: '📐' },
+      { id: 'construction', label: 'New House Construction', icon: '🏠' },
+      { id: 'renovation', label: 'Home Renovation', icon: '🔨' },
+      { id: 'structural', label: 'Structural RCC Engineering', icon: '🏛️' },
+      { id: 'materials', label: 'Bulk Building Materials', icon: '🧱' },
+    ];
+    try {
+      const raw = localStorage.getItem('platform_service_config_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const active = parsed
+            .filter((s: any) => s.active !== false)
+            .map((s: any) => ({
+              id: s.id || s.key || 'planning',
+              label: s.name || s.title || s.label || 'Service',
+              icon: s.icon || '🏗️',
+            }));
+          if (active.length > 0) return active;
+        }
+      }
+    } catch {}
+    return defaults;
+  }, []);
+
+  const filteredServices = React.useMemo(() => {
+    const q = serviceSearch.trim().toLowerCase();
+    if (!q) return availableServices;
+    return availableServices.filter((s) => s.label.toLowerCase().includes(q));
+  }, [availableServices, serviceSearch]);
   const [plotArea, setPlotArea] = useState('1200');
   const [city, setCity] = useState('Delhi NCR');
 
@@ -272,22 +309,68 @@ export const Hero: React.FC = () => {
 
               <form onSubmit={handleGetQuotes} className="space-y-3.5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* Service Selector */}
-                  <div>
+                  {/* Service Selector (Searchable Combobox) */}
+                  <div className="relative">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
                       <span>Select Service</span>
                     </label>
-                    <select
-                      value={selectedService}
-                      onChange={(e) => setSelectedService(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs font-semibold bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-2xs transition hover:border-slate-300"
-                    >
-                      <option value="planning">📐 2D Map & 3D Elevation</option>
-                      <option value="construction">🏠 New House Construction</option>
-                      <option value="renovation">🔨 Home Renovation</option>
-                      <option value="structural">🏛️ Structural RCC Engineering</option>
-                      <option value="materials">🧱 Bulk Building Materials</option>
-                    </select>
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={serviceSearch}
+                        onFocus={() => setServiceDropdownOpen(true)}
+                        onBlur={() => setTimeout(() => setServiceDropdownOpen(false), 180)}
+                        onChange={(e) => {
+                          setServiceSearch(e.target.value);
+                          setServiceDropdownOpen(true);
+                        }}
+                        placeholder="Search services..."
+                        className="w-full pl-8 pr-7 py-2.5 text-xs font-semibold bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-2xs transition hover:border-slate-300"
+                      />
+                      {serviceSearch && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setServiceSearch('');
+                            setServiceDropdownOpen(true);
+                          }}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    {serviceDropdownOpen && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl border border-slate-200 shadow-xl z-50 max-h-52 overflow-y-auto p-1">
+                        {filteredServices.length === 0 ? (
+                          <div className="px-3 py-2.5 text-xs text-slate-500 text-center">
+                            No matching service found
+                          </div>
+                        ) : (
+                          filteredServices.map((svc) => (
+                            <button
+                              key={svc.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setSelectedService(svc.id);
+                                setServiceSearch(svc.label);
+                                setServiceDropdownOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                                selectedService === svc.id
+                                  ? 'bg-amber-50 text-amber-900 font-bold'
+                                  : 'text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <span>{svc.icon}</span>
+                              <span className="truncate">{svc.label}</span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Plot Area */}
