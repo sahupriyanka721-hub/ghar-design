@@ -81,7 +81,18 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
 
   // ---------------- STEP B: BUSINESS INFORMATION ----------------
   const [business, setBusiness] = useState({
-    businessName: '',
+    businessName: (() => {
+      try {
+        const cleanPhone = (user?.phone || '').replace(/\D/g, '').slice(-10);
+        return (
+          (cleanPhone && localStorage.getItem(`registered_interior_designer_firm_${cleanPhone}`)) ||
+          existingAccount?.firmName ||
+          ''
+        );
+      } catch {
+        return '';
+      }
+    })(),
     businessType: 'Interior Design Studio' as InteriorDesignerBusinessType,
     businessRegistrationType: 'Private Limited Company',
     businessAddress: '',
@@ -1797,7 +1808,7 @@ export const InteriorDesignerProfileWizard: React.FC = () => {
                 <div>
                   <h3 className="text-lg font-black text-navy-950 flex items-center gap-2">
                     <Layers className="w-5 h-5 text-blue-600" />
-                    <span>Step D: Services Offered (23 Master Design Services)</span>
+                    <span>Step 3: Services Offered (23 Master Design Services)</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
                     Select all service categories your practice provides to homeowners and commercial clients.

@@ -106,11 +106,15 @@ export const InteriorDesignerRegister: React.FC = () => {
 
       localStorage.setItem(`registered_interior_designer_phone_${cleanPhone}`, 'true');
       localStorage.setItem(`registered_interior_designer_name_${cleanPhone}`, name.trim());
+      if (firmName.trim()) {
+        localStorage.setItem(`registered_interior_designer_firm_${cleanPhone}`, firmName.trim());
+      }
 
       const existing = getInteriorDesignerByPhone(cleanPhone);
       if (!existing) {
         saveInteriorDesignerAccount({
           name: name.trim(),
+          firmName: firmName.trim(),
           phone: cleanPhone,
           email: email.trim(),
           accountStatus: 'PROFILE_INCOMPLETE',
